@@ -1336,7 +1336,7 @@ void CMainFrame::OnClose()
 
     m_OSD.OnHide();
 
-    m_api.m_media_trans_control.close();
+    m_api.m_media_trans_control.close(true);
 
     if (UpdateCachedMediaState() == State_Running) {
         MediaControlPause(true);
@@ -4407,6 +4407,7 @@ LRESULT CMainFrame::OnFilePostOpenmedia(WPARAM wParam, LPARAM lParam)
             FLUSH_LOGGER();
         }
         ASSERT(FALSE);
+        delete (OpenMediaData*)lParam;
         return 1;
     }
 
@@ -12552,8 +12553,12 @@ bool CMainFrame::OpenMediaPrivate(std::unique_ptr<OpenMediaData> pOMD)
         if (!m_bOpenedThroughThread) {
             ASSERT(GetCurrentThreadId() == AfxGetApp()->m_nThreadID);
             OnFilePostOpenmedia(args.first, args.second);
-        } else {
-            PostMessage(WM_POSTOPEN, args.first, args.second);
+        } else if (!PostMessage(WM_POSTOPEN, args.first, args.second)) {
+            if (USE_LOGGER(s)) {
+                PLAYER_LOG(_T("CMainFrame::OpenMediaPrivate - failed to post WM_POSTOPEN (error %lu)"), GetLastError());
+                FLUSH_LOGGER();
+            }
+            delete (OpenMediaData*)args.second;
         }
     } else if (!m_fOpeningAborted) {
         if (USE_LOGGER(s)) {
@@ -12564,8 +12569,12 @@ bool CMainFrame::OpenMediaPrivate(std::unique_ptr<OpenMediaData> pOMD)
         if (!m_bOpenedThroughThread) {
             ASSERT(GetCurrentThreadId() == AfxGetApp()->m_nThreadID);
             OnOpenMediaFailed(args.first, args.second);
-        } else {
-            PostMessage(WM_OPENFAILED, args.first, args.second);
+        } else if (!PostMessage(WM_OPENFAILED, args.first, args.second)) {
+            if (USE_LOGGER(s)) {
+                PLAYER_LOG(_T("CMainFrame::OpenMediaPrivate - failed to post WM_OPENFAILED (error %lu)"), GetLastError());
+                FLUSH_LOGGER();
+            }
+            delete (OpenMediaData*)args.second;
         }
     } else {
         m_bOpenMediaActive = false;
@@ -13831,7 +13840,7 @@ int CMainFrame::GetCurrentAudioTrackIdx(CString *pstrName)
 
     if (GetLoadState() == MLS::LOADED && GetPlaybackMode() == PM_FILE && m_graph.m_pGB) {
         DWORD cStreams = 0;
-        if (m_graph.m_pAudioSwitcherSS && SUCCEEDED(m_graph.m_pAudioSwitcherSS->Count(&cStreams))) {
+        if (m_graph.m_pAudioSwitcherSS && SUCCEEDED(m_graph.m_pAudioSwitcherSS->Count(&cStreams)) && cStreams > 0) {
             for (int i = 0; i < (int)cStreams; i++) {
                 DWORD dwFlags = 0;
                 CComHeapPtr<WCHAR> pName;
@@ -13846,8 +13855,10 @@ int CMainFrame::GetCurrentAudioTrackIdx(CString *pstrName)
                     break;
                 }
             }
+        } else {
+            // without the audio switcher the splitter selects the audio stream
+            return m_graph.GetEnabledNavStream(1, pstrName);
         }
-        // ToDo: use m_graph.m_pSplitterSS
     }
     return -1;
 }
@@ -14090,6 +14101,22 @@ void CMainFrame::DoSeekTo(REFERENCE_TIME rtPos, bool bShowOSD /*= true*/)
     }
 
     m_api.SendCurrentPositionToApi(true);
+}
+
+void CMainFrame::ResetChapterBag()
+{
+    m_pCB.Release();
+    m_pCB = DEBUG_NEW CDSMChapterBag(nullptr, nullptr);
+}
+
+bool CMainFrame::IsGraphThreadRunning() const
+{
+    return m_pGraphThread && m_pGraphThread->m_hThread;
+}
+
+BOOL CMainFrame::PostGraphThreadMessage(UINT message, WPARAM wParam, LPARAM lParam)
+{
+    return m_pGraphThread->PostThreadMessage(message, wParam, lParam);
 }
 
 void CMainFrame::CleanGraph()

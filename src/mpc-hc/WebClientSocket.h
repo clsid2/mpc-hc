@@ -97,5 +97,5 @@ private:
     static CStringA GetSubtitleTracksJSON(CMainFrame* pMainFrame);
     static void BuildStatusJSON(CMainFrame* pMainFrame, CStringA& body);
     static void BuildPlaylistJSON(CMainFrame* pMainFrame, CStringA& body);
-    bool BuildOnUIThread(std::function<void(CMainFrame*, CStringA&)> build, CStringA& hdr, CStringA& body, CStringA& mime);
+    bool BuildOnUIThread(std::function<void(CMainFrame*, CStringA&)> build, CStringA& hdr, CStringA& body, CStringA& mime, LPCSTR newMime = "application/json");
 };
