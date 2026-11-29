@@ -71,7 +71,8 @@ void COSD::SetThemeColors()
         m_colors[OSD_BACKGROUND] = CMPCTheme::ContentBGColor;
         m_colors[OSD_BORDER] = CMPCTheme::EditBorderColor;
         m_colors[OSD_TEXT] = CMPCTheme::TextFGColor;
-        m_colors[OSD_BAR] = CMPCTheme::ScrollProgressColor;
+        m_colors[OSD_BAR] = CMPCTheme::ScrollBGColor;
+        m_colors[OSD_BAR_PLAYED] = CMPCTheme::ScrollProgressColor;
         m_colors[OSD_CURSOR] = CMPCTheme::ScrollThumbDragColor;
         m_colors[OSD_DEBUGCLR] = CMPCTheme::DebugColorRed;
 
@@ -85,6 +86,7 @@ void COSD::SetThemeColors()
         m_colors[OSD_BORDER] = RGB(48, 56, 62);
         m_colors[OSD_TEXT] = RGB(224, 224, 224);
         m_colors[OSD_BAR] = RGB(64, 72, 80);
+        m_colors[OSD_BAR_PLAYED] = OSD_COLOR_BAR2;
         m_colors[OSD_CURSOR] = RGB(192, 200, 208);
         m_colors[OSD_DEBUGCLR] = RGB(128, 136, 144);
     }
@@ -101,7 +103,7 @@ void COSD::SetThemeColors()
     m_brushCursor.CreateSolidBrush(m_colors[OSD_CURSOR]);
     m_brushBack.CreateSolidBrush(m_colors[OSD_BACKGROUND]);
     m_brushBar.CreateSolidBrush (m_colors[OSD_BAR]);
-    m_brushBar2.CreateSolidBrush (m_colors[OSD_BAR]);
+    m_brushBar2.CreateSolidBrush (m_colors[OSD_BAR_PLAYED]);
     m_brushChapter.CreateSolidBrush(m_colors[OSD_CURSOR]);
     m_debugBrushBack.CreateSolidBrush(m_colors[OSD_DEBUGCLR]);
     m_debugPenBorder.CreatePen(PS_SOLID, 1, m_colors[OSD_BORDER]);
