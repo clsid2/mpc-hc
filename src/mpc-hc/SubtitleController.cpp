@@ -2074,29 +2074,8 @@ int CSubtitleController::GetCurrentSubtitleTrackIdx(CString *pstrName)
                 idx += pSubStream->GetStreamCount();
             }
         }
-    } else if (m_graph.m_pSplitterSS) {
-        DWORD cStreams;
-        if (SUCCEEDED(m_graph.m_pSplitterSS->Count(&cStreams))) {
-            int idx = 0;
-            for (int i = 0; i < (int)cStreams; i++) {
-                DWORD dwFlags, dwGroup;
-                CComHeapPtr<WCHAR> pszName;
-
-                if (FAILED(m_graph.m_pSplitterSS->Info(i, nullptr, &dwFlags, nullptr, &dwGroup, &pszName, nullptr, nullptr)))
-                    continue;
-
-                if (dwGroup != 2)
-                    continue;
-
-                if (dwFlags & (AMSTREAMSELECTINFO_ENABLED | AMSTREAMSELECTINFO_EXCLUSIVE)) {
-                    if (pstrName)
-                        *pstrName = pszName;
-                    return idx;
-                }
-
-                idx++;
-            }
-        }
+    } else {
+        return m_graph.GetEnabledNavStream(2, pstrName);
     }
 
     return -1;
