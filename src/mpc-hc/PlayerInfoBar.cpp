@@ -127,6 +127,10 @@ bool CPlayerInfoBar::RemoveLine(CString label)
 
 void CPlayerInfoBar::RemoveAllLines()
 {
+    CToolTipCtrl& tip = AppIsThemeLoaded() ? themedToolTip : m_tooltip;
+    for (size_t i = 0; i < m_info.GetCount(); i++) {
+        tip.DelTool(m_info[i]);
+    }
     m_label.RemoveAll();
     m_info.RemoveAll();
 

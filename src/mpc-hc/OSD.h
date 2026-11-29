@@ -33,6 +33,7 @@ enum OSD_COLORS {
     OSD_BORDER,
     OSD_TEXT,
     OSD_BAR,
+    OSD_BAR_PLAYED,
     OSD_CURSOR,
     OSD_DEBUGCLR,
     OSD_LAST
