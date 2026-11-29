@@ -996,8 +996,10 @@ int CSubtitleController::SetupSubtitleStreams()
                 LCID lcid = 0;
                 int rating = 0;
                 if (pSSF) {
-                    DWORD dwFlags, dwGroup = 2;
-                    pSSF->Info(j, nullptr, &dwFlags, &lcid, &dwGroup, &pName, nullptr, nullptr);
+                    DWORD dwFlags = 0, dwGroup = 2;
+                    if (FAILED(pSSF->Info(j, nullptr, &dwFlags, &lcid, &dwGroup, &pName, nullptr, nullptr))) {
+                        continue;
+                    }
                     if (dwGroup != 2) { // If the track isn't a subtitle track, we skip it
                         continue;
                     } else if (dwFlags & (AMSTREAMSELECTINFO_ENABLED | AMSTREAMSELECTINFO_EXCLUSIVE)) {
