@@ -13840,7 +13840,7 @@ int CMainFrame::GetCurrentAudioTrackIdx(CString *pstrName)
 
     if (GetLoadState() == MLS::LOADED && GetPlaybackMode() == PM_FILE && m_graph.m_pGB) {
         DWORD cStreams = 0;
-        if (m_graph.m_pAudioSwitcherSS && SUCCEEDED(m_graph.m_pAudioSwitcherSS->Count(&cStreams))) {
+        if (m_graph.m_pAudioSwitcherSS && SUCCEEDED(m_graph.m_pAudioSwitcherSS->Count(&cStreams)) && cStreams > 0) {
             for (int i = 0; i < (int)cStreams; i++) {
                 DWORD dwFlags = 0;
                 CComHeapPtr<WCHAR> pName;
@@ -13855,8 +13855,10 @@ int CMainFrame::GetCurrentAudioTrackIdx(CString *pstrName)
                     break;
                 }
             }
+        } else {
+            // without the audio switcher the splitter selects the audio stream
+            return m_graph.GetEnabledNavStream(1, pstrName);
         }
-        // ToDo: use m_graph.m_pSplitterSS
     }
     return -1;
 }

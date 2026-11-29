@@ -97,4 +97,49 @@ struct CPlayerGraph {
     CComPtr<IAMCrossbar> m_pAMXBar;
     CComPtr<IAMTVTuner> m_pAMTuner;
     CComPtr<IAMDroppedFrames> m_pAMDF;
+
+    // The enabled stream of a group as CMainFrame::SetupNavStreamSelectSubMenu()
+    // lists them: from the first of the splitter and the other stream select
+    // filters that has any stream of the group, numbered within the group.
+    int GetEnabledNavStream(DWORD dwSelGroup, CString* pstrName) const {
+        int count = 0;
+
+        auto findInFilter = [&](IAMStreamSelect* pSS) {
+            DWORD cStreams;
+            if (!pSS || FAILED(pSS->Count(&cStreams))) {
+                return -1;
+            }
+
+            for (DWORD i = 0; i < cStreams; i++) {
+                DWORD dwFlags, dwGroup;
+                CComHeapPtr<WCHAR> pszName;
+                if (FAILED(pSS->Info(i, nullptr, &dwFlags, nullptr, &dwGroup, &pszName, nullptr, nullptr))
+                        || !pszName) {
+                    continue;
+                }
+
+                if (dwGroup != dwSelGroup) {
+                    continue;
+                }
+
+                if (dwFlags & (AMSTREAMSELECTINFO_ENABLED | AMSTREAMSELECTINFO_EXCLUSIVE)) {
+                    if (pstrName) {
+                        *pstrName = pszName;
+                    }
+                    return count;
+                }
+                count++;
+            }
+            return -1;
+        };
+
+        int idx = findInFilter(m_pSplitterSS);
+        if (idx < 0 && !count) {
+            idx = findInFilter(m_pOtherSS[0]);
+        }
+        if (idx < 0 && !count) {
+            idx = findInFilter(m_pOtherSS[1]);
+        }
+        return idx;
+    }
 };
