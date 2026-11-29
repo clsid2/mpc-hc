@@ -251,25 +251,13 @@ ShaderC* CShaderController::GetShader(CString path, bool bD3D11)
 
 void CShaderController::TidyShaderCache()
 {
-	CString appsavepath;
-	if (!AfxGetMyApp()->GetAppSavePath(appsavepath)) {
-		return;
-	}
-
 	for (auto it = m_ShaderCache.cbegin(); it != m_ShaderCache.cend(); ) {
-		CString path(appsavepath);
-		path += L"Shaders\\";
-		path += (*it).label + L".hlsl";
+		// the label is the full path GetShader read the shader from
+		WIN32_FILE_ATTRIBUTE_DATA fad;
+		if (GetFileAttributesExW((*it).label, GetFileExInfoStandard, &fad)) {
+			ULONGLONG length = (ULONGLONG(fad.nFileSizeHigh) << 32) | fad.nFileSizeLow;
 
-		CFile file;
-		if (file.Open(path, CFile::modeRead | CFile::modeCreate | CFile::shareDenyNone)) {
-			ULONGLONG length = file.GetLength();
-			FILETIME ftCreate = {}, ftAccess = {}, ftWrite = {};
-			GetFileTime(file.m_hFile, &ftCreate, &ftAccess, &ftWrite);
-
-			file.Close();
-
-			if ((*it).length == length && CompareFileTime(&(*it).ftwrite, &ftWrite) == 0) {
+			if ((*it).length == length && CompareFileTime(&(*it).ftwrite, &fad.ftLastWriteTime) == 0) {
 				it++;
 				continue; // actual shader
 			}
