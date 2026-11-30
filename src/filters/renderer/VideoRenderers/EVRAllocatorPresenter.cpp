@@ -716,7 +716,7 @@ bool CEVRAllocatorPresenter::InputPinIsHLGNow()
 HRESULT CEVRAllocatorPresenter::CreateOptimalOutputType(IMFMediaType* pMixerProposedType, IMFMediaType* pMixerInputType, IMFMediaType** ppType)
 {
     HRESULT hr;
-    IMFMediaType* pOptimalMediaType;
+    CComPtr<IMFMediaType> pOptimalMediaType;
 
     CHECK_HR(fnMFCreateMediaType(&pOptimalMediaType));
     CHECK_HR(pMixerProposedType->CopyAllItems(pOptimalMediaType));
@@ -797,8 +797,7 @@ HRESULT CEVRAllocatorPresenter::CreateOptimalOutputType(IMFMediaType* pMixerProp
         }
     }
 
-    *ppType = pOptimalMediaType;
-    (*ppType)->AddRef();
+    *ppType = pOptimalMediaType.Detach();
 
     return hr;
 }

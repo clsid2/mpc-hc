@@ -50,16 +50,15 @@ GPUDetect::GPUDetect(bool check_hwa_caps /*= true*/, bool skip_d3d11 /*= false*/
 {
     HRESULT hr = E_INVALIDARG;
     ID3D11Device* pD3D11Device = nullptr;
-	ID3D11DeviceContext* pContext = nullptr;
 	D3D_FEATURE_LEVEL fl_available = D3D_FEATURE_LEVEL_9_1;
 	D3D_FEATURE_LEVEL fl_list[] = { D3D_FEATURE_LEVEL_11_1 };
 
     bool win8plus = IsWindowsVersionOrGreaterBuild(8, 0, 0);
     if (!skip_d3d11 && win8plus) {
-		hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, fl_list, _countof(fl_list), D3D11_SDK_VERSION, &pD3D11Device, &fl_available, &pContext);
+		hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, fl_list, _countof(fl_list), D3D11_SDK_VERSION, &pD3D11Device, &fl_available, nullptr);
 	}
 	if (!skip_d3d11 && hr != S_OK) {
-		hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &pD3D11Device, &fl_available, &pContext);
+		hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, &pD3D11Device, &fl_available, nullptr);
 	}
     if (!skip_d3d11 && hr == S_OK && pD3D11Device) {
         IDXGIDevice1* pDXGIDevice1 = nullptr;
