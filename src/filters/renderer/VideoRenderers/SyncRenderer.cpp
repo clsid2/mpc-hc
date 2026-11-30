@@ -3117,7 +3117,7 @@ HRESULT CSyncAP::IsMediaTypeSupported(IMFMediaType* pMixerType)
 HRESULT CSyncAP::CreateOptimalOutputType(IMFMediaType* pMixerProposedType, IMFMediaType* pMixerInputType, IMFMediaType** ppType)
 {
     HRESULT hr;
-    IMFMediaType* pOptimalMediaType;
+    CComPtr<IMFMediaType> pOptimalMediaType;
 
     CHECK_HR(fnMFCreateMediaType(&pOptimalMediaType));
     CHECK_HR(pMixerProposedType->CopyAllItems(pOptimalMediaType));
@@ -3197,8 +3197,7 @@ HRESULT CSyncAP::CreateOptimalOutputType(IMFMediaType* pMixerProposedType, IMFMe
         }
     }
 
-    *ppType = pOptimalMediaType;
-    (*ppType)->AddRef();
+    *ppType = pOptimalMediaType.Detach();
 
     return hr;
 }
