@@ -175,7 +175,7 @@ bool CFGManager::CheckBytes(HANDLE hFile, CString chkbytes)
         LARGE_INTEGER offset;
         offset.QuadPart = _ttoi64(offsetstr);
         if (offset.QuadPart < 0) {
-            offset.QuadPart = size.QuadPart - offset.QuadPart;
+            offset.QuadPart = size.QuadPart + offset.QuadPart;
         }
         SetFilePointerEx(hFile, offset, &offset, FILE_BEGIN);
 

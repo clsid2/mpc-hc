@@ -174,6 +174,7 @@ STDMETHODIMP CMatroskaMuxerFilter::Stop()
     }
 
     CallWorker(CMD_EXIT);
+    CAMThread::Close();
 
     return hr;
 }
@@ -368,9 +369,6 @@ DWORD CMatroskaMuxerFilter::ThreadProc()
     if (!m_pOutput || !(pStream = m_pOutput->GetConnected())) {
         for (;;) {
             DWORD cmd = GetRequest();
-            if (cmd == CMD_EXIT) {
-                CAMThread::m_hThread = nullptr;
-            }
             Reply(S_OK);
             if (cmd == CMD_EXIT) {
                 return 0;
@@ -484,7 +482,6 @@ DWORD CMatroskaMuxerFilter::ThreadProc()
         switch (cmd) {
             default:
             case CMD_EXIT:
-                CAMThread::m_hThread = nullptr;
                 Reply(S_OK);
                 return 0;
 

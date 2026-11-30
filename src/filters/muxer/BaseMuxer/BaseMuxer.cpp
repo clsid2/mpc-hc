@@ -128,7 +128,6 @@ DWORD CBaseMuxerFilter::ThreadProc()
         switch (cmd) {
             default:
             case CMD_EXIT:
-                CAMThread::m_hThread = nullptr;
                 Reply(S_OK);
                 return 0;
 
@@ -354,6 +353,7 @@ STDMETHODIMP CBaseMuxerFilter::Stop()
     }
 
     CallWorker(CMD_EXIT);
+    CAMThread::Close();
 
     return hr;
 }
