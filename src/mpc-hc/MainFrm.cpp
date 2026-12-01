@@ -11633,6 +11633,7 @@ void CMainFrame::OpenSetupInfoBar(bool bClear /*= true*/)
         bRecalcLayout |= m_wndInfoBar.SetLine(StrRes(IDS_INFOBAR_TITLE), title);
         bRecalcLayout |= UpdateChapterInInfoBar(false);
         bRecalcLayout |= m_wndInfoBar.SetLine(StrRes(IDS_INFOBAR_AUTHOR), author);
+        bRecalcLayout |= m_wndInfoBar.SetLine(StrRes(IDS_INFOBAR_ALBUM), GetAlbumTag());
         bRecalcLayout |= m_wndInfoBar.SetLine(StrRes(IDS_INFOBAR_COPYRIGHT), copyright);
         bRecalcLayout |= m_wndInfoBar.SetLine(StrRes(IDS_INFOBAR_RATING), rating);
         bRecalcLayout |= m_wndInfoBar.SetLine(StrRes(IDS_INFOBAR_DESCRIPTION), description);
@@ -16487,6 +16488,25 @@ CString CMainFrame::getBestTitle(bool fTitleBarTextTitle) {
     }
 
     return L"";
+}
+
+CString CMainFrame::GetAlbumTag() const
+{
+    // IAMMediaContent has no album, read the container tag from the splitter instead
+    CString album;
+    for (const auto& pAMMC : m_graph.m_pAMMC) {
+        if (CComQIPtr<IPropertyBag> pPB = pAMMC) {
+            CComVariant var;
+            if (SUCCEEDED(pPB->Read(L"album", &var, nullptr)) && var.vt == VT_BSTR) {
+                CString tag(var.bstrVal);
+                tag.Trim();
+                if (!tag.IsEmpty()) {
+                    album = tag;
+                }
+            }
+        }
+    }
+    return album;
 }
 
 LRESULT CMainFrame::OnSmtcSeek(WPARAM wParam, LPARAM lParam)
