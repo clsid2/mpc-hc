@@ -982,7 +982,7 @@ void CAppSettings::UseMovedSanearDevice() const
         return;
     }
 
-    const CString movedId = AudioDevices::FindMovedEndpoint(AudioDevices::GetRenderEndpoints(DEVICE_STATE_ACTIVE),
+    const CString movedId = AudioDevices::FindMovedEndpoint(AudioDevices::GetRenderEndpoints(DEVICE_STATEMASK_ALL),
                                                             CString(pDeviceId), strSanearDeviceName);
     if (!movedId.IsEmpty()) {
         sanear->SetOutputDevice(movedId, bExclusive, uBufferDuration);
@@ -1421,7 +1421,7 @@ void CAppSettings::SaveSettings(bool write_full_history /* = false */)
                     }
                 }
             }
-            if (deviceFound && deviceName != strSanearDeviceName) {
+            if (deviceFound) {
                 strSanearDeviceName = deviceName;
             }
             pApp->WriteProfileString(IDS_R_SANEAR, IDS_RS_SANEAR_DEVICE_NAME, strSanearDeviceName);

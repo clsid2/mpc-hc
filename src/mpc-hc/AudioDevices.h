@@ -28,13 +28,17 @@ namespace AudioDevices
     struct Endpoint {
         CString name;
         CString id;
+        DWORD state; // one of the DEVICE_STATE_ flags
     };
 
     // The audio output endpoints in the given states, a mask of DEVICE_STATE_ flags.
+    // An endpoint whose name can't be read is still listed, with an empty name.
     std::vector<Endpoint> GetRenderEndpoints(DWORD stateMask);
 
     // Windows can give a device a new endpoint ID, for example when its cable moves to another port.
-    // Returns the new ID when savedId is not among activeEndpoints and exactly one of them has the saved
-    // name. Returns an empty string otherwise, including when two active endpoints have that name.
-    CString FindMovedEndpoint(const std::vector<Endpoint>& activeEndpoints, const CString& savedId, const CString& savedName);
+    // The old ID is then left behind as not present, or is gone altogether.
+    // Takes the endpoints in every state. Returns the new ID when savedId is missing or not present and
+    // exactly one active endpoint has the saved name. Returns an empty string otherwise, including when
+    // the saved endpoint is only unplugged or disabled, and when two active endpoints have that name.
+    CString FindMovedEndpoint(const std::vector<Endpoint>& allEndpoints, const CString& savedId, const CString& savedName);
 }

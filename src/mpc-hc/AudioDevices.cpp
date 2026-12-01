@@ -40,17 +40,26 @@ namespace AudioDevices
             for (UINT i = 0; i < count; i++) {
                 CComPtr<IMMDevice> device;
                 CComHeapPtr<WCHAR> id;
-                CComPtr<IPropertyStore> devicePropertyStore;
-                PROPVARIANT friendlyName;
-                PropVariantInit(&friendlyName);
+                DWORD state = 0;
 
                 if (SUCCEEDED(collection->Item(i, &device)) &&
                         SUCCEEDED(device->GetId(&id)) &&
-                        SUCCEEDED(device->OpenPropertyStore(STGM_READ, &devicePropertyStore)) &&
-                        SUCCEEDED(devicePropertyStore->GetValue(PKEY_Device_FriendlyName, &friendlyName))) {
+                        SUCCEEDED(device->GetState(&state))) {
 
-                    ret.push_back({ friendlyName.pwszVal, static_cast<LPWSTR>(id) });
-                    PropVariantClear(&friendlyName);
+                    CString name;
+                    CComPtr<IPropertyStore> devicePropertyStore;
+                    PROPVARIANT friendlyName;
+                    PropVariantInit(&friendlyName);
+
+                    if (SUCCEEDED(device->OpenPropertyStore(STGM_READ, &devicePropertyStore)) &&
+                            SUCCEEDED(devicePropertyStore->GetValue(PKEY_Device_FriendlyName, &friendlyName))) {
+                        if (friendlyName.vt == VT_LPWSTR) {
+                            name = friendlyName.pwszVal;
+                        }
+                        PropVariantClear(&friendlyName);
+                    }
+
+                    ret.push_back({ name, static_cast<LPWSTR>(id), state });
                 }
             }
         }
@@ -58,7 +67,7 @@ namespace AudioDevices
         return ret;
     }
 
-    CString FindMovedEndpoint(const std::vector<Endpoint>& activeEndpoints, const CString& savedId, const CString& savedName)
+    CString FindMovedEndpoint(const std::vector<Endpoint>& allEndpoints, const CString& savedId, const CString& savedName)
     {
         CString match;
 
@@ -67,11 +76,13 @@ namespace AudioDevices
         }
 
         int matches = 0;
-        for (const auto& endpoint : activeEndpoints) {
+        for (const auto& endpoint : allEndpoints) {
             if (endpoint.id == savedId) {
-                return CString();
-            }
-            if (endpoint.name == savedName) {
+                if (endpoint.state != DEVICE_STATE_NOTPRESENT) {
+                    // The saved device is still there, even if it is unplugged or disabled for now.
+                    return CString();
+                }
+            } else if (endpoint.state == DEVICE_STATE_ACTIVE && endpoint.name == savedName) {
                 match = endpoint.id;
                 matches++;
             }
