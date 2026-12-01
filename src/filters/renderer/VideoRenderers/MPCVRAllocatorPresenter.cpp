@@ -251,6 +251,18 @@ bool CMPCVRAllocatorPresenter::HasInternalMPCVRFilter() {
     return CheckVersion(lPath);
 }
 
+// MPCVR before 0.11.3 offers a padded stride to the capture pin or the Smart Tee in a capture graph, and
+// kswdmcap.ax divides by zero checking it for a device that reports CropAlignY 0 (DrDump problem 793646).
+// Fixed by Aleksoid1978/VideoRenderer#308 and #309. Only the first three parts are compared: the fourth is a
+// commit count, which differs between upstream and forks. So 0.11.2 dev builds are refused, even the ones
+// built after the fixes were merged (2026-12-01): the version can't tell them from the ones before.
+bool CMPCVRAllocatorPresenter::IsSafeForCapture() {
+    // the same file CreateRenderer loads: MPCVR\ beside the player, otherwise the registered one
+    CString path = HasInternalMPCVRFilter() ? CString(GetInternalLibraryPath()) : GetFilterPath(CLSID_MPCVR);
+    QWORD fversion = path.IsEmpty() ? 0 : FileVersionInfo::GetFileVersionNum(path);
+    return fversion >= MPCVR_FILTERS_VERSION(0, 11, 3, 0);
+}
+
 HRESULT CMPCVRAllocatorPresenter::InstantiateInternalMPCVR(CComPtr<IUnknown>& m_pMPCVR, LPUNKNOWN pUnkOuter)
 {
     if (HasInternalMPCVRFilter()) {

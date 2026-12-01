@@ -31,6 +31,7 @@
 #include "NullRenderers.h"
 #include "PathUtils.h"
 #include "SyncAllocatorPresenter.h"
+#include "../VideoRenderers/MPCVRAllocatorPresenter.h"
 #include "mplayerc.h"
 #include "sanear/src/Factory.h"
 #include "../src/thirdparty/MpcAudioRenderer/MpcAudioRenderer.h"
@@ -3003,7 +3004,14 @@ CFGManagerPlayer::CFGManagerPlayer(LPCWSTR pClassName, LPCWSTR pInputFileURL, HW
                 }
                 break;
             case VIDRNDT_DS_MPCVR:
-                m_transform.AddTail(DEBUG_NEW CFGFilterVideoRenderer(m_hWnd, CLSID_MPCVRAllocatorPresenter, StrRes(IDS_PPAGE_OUTPUT_MPCVR), renderer_merit));
+                // MPCVR before 0.11.3 crashes kswdmcap.ax in capture with some devices, see IsSafeForCapture
+                if (!m_bIsCapture || DSObjects::CMPCVRAllocatorPresenter::IsSafeForCapture()) {
+                    m_transform.AddTail(DEBUG_NEW CFGFilterVideoRenderer(m_hWnd, CLSID_MPCVRAllocatorPresenter, StrRes(IDS_PPAGE_OUTPUT_MPCVR), renderer_merit));
+                } else if (IsCLSIDRegistered(CLSID_EnhancedVideoRenderer)) {
+                    m_transform.AddTail(DEBUG_NEW CFGFilterVideoRenderer(m_hWnd, CLSID_EVRAllocatorPresenter, StrRes(IDS_PPAGE_OUTPUT_EVR_CUSTOM), renderer_merit));
+                } else {
+                    m_transform.AddTail(DEBUG_NEW CFGFilterVideoRenderer(m_hWnd, CLSID_VMR9AllocatorPresenter, StrRes(IDS_PPAGE_OUTPUT_VMR9RENDERLESS), renderer_merit));
+                }
                 break;
             case VIDRNDT_DS_NULL_COMP:
                 pFGF = DEBUG_NEW CFGFilterInternal<CNullVideoRenderer>(StrRes(IDS_PPAGE_OUTPUT_NULL_COMP), MERIT64_ABOVE_DSHOW + 2);
