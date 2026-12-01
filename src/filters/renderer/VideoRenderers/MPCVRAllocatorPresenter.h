@@ -101,6 +101,7 @@ namespace DSObjects
         STDMETHODIMP_(bool) ToggleStats() override;
         static bool HasInternalMPCVRFilter();
         static HRESULT InstantiateInternalMPCVR(CComPtr<IUnknown>& m_pMPCVR, LPUNKNOWN pUnkOuter);
+        static bool IsSafeForCapture();
     protected:
         static bool CheckVersion(CString filterPath);
     };
