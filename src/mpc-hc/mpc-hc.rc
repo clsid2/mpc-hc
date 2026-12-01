@@ -3095,6 +3095,7 @@ BEGIN
     IDS_PANSCAN_EDIT        "&Edit..."
     IDS_INFOBAR_TITLE       "Title"
     IDS_INFOBAR_AUTHOR      "Author"
+    IDS_INFOBAR_ALBUM       "Album"
     IDS_INFOBAR_COPYRIGHT   "Copyright"
     IDS_INFOBAR_RATING      "Rating"
     IDS_INFOBAR_DESCRIPTION "Description"
