@@ -1520,6 +1520,10 @@ msgctxt "IDS_INFOBAR_AUTHOR"
 msgid "Author"
 msgstr "Julkaisija"
 
+msgctxt "IDS_INFOBAR_ALBUM"
+msgid "Album"
+msgstr ""
+
 msgctxt "IDS_INFOBAR_COPYRIGHT"
 msgid "Copyright"
 msgstr "Copyright"

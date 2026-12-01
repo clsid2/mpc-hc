@@ -325,6 +325,7 @@ HRESULT CBaseSplitterOutputPin::Inactive()
 
     if (ThreadExists()) {
         CallWorker(CMD_EXIT);
+        CAMThread::Close();
     }
 
     return __super::Inactive();
@@ -466,7 +467,6 @@ DWORD CBaseSplitterOutputPin::ThreadProc()
 
         DWORD cmd;
         if (CheckRequest(&cmd)) {
-            m_hThread = nullptr;
             cmd = GetRequest();
             Reply(S_OK);
             ASSERT(cmd == CMD_EXIT);
@@ -961,9 +961,6 @@ DWORD CBaseSplitterFilter::ThreadProc()
     if (!DemuxInit()) {
         for (;;) {
             DWORD cmd = GetRequest();
-            if (cmd == CMD_EXIT) {
-                CAMThread::m_hThread = nullptr;
-            }
             Reply(S_OK);
             if (cmd == CMD_EXIT) {
                 return 0;
@@ -976,7 +973,6 @@ DWORD CBaseSplitterFilter::ThreadProc()
 
     for (DWORD cmd = DWORD_ERROR; ; cmd = GetRequest()) {
         if (cmd == CMD_EXIT) {
-            m_hThread = nullptr;
             Reply(S_OK);
             return 0;
         }
@@ -1192,6 +1188,7 @@ STDMETHODIMP CBaseSplitterFilter::Stop()
 
     DeliverBeginFlush();
     CallWorker(CMD_EXIT);
+    CAMThread::Close();
     DeliverEndFlush();
 
     HRESULT hr;

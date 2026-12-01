@@ -1535,6 +1535,10 @@ msgctxt "IDS_INFOBAR_AUTHOR"
 msgid "Author"
 msgstr "저작자"
 
+msgctxt "IDS_INFOBAR_ALBUM"
+msgid "Album"
+msgstr ""
+
 msgctxt "IDS_INFOBAR_COPYRIGHT"
 msgid "Copyright"
 msgstr "저작권"

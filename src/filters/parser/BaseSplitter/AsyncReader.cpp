@@ -164,6 +164,7 @@ CAsyncUrlReader::~CAsyncUrlReader()
 {
     if (ThreadExists()) {
         CallWorker(CMD_EXIT);
+        CAMThread::Close();
     }
 
     if (!m_fn.IsEmpty()) {
@@ -233,10 +234,6 @@ DWORD CAsyncUrlReader::ThreadProc()
     cmd = GetRequest();
     ASSERT(cmd == CMD_EXIT);
     Reply(S_OK);
-
-    //
-
-    m_hThread = nullptr;
 
     return S_OK;
 }

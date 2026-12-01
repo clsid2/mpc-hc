@@ -1329,6 +1329,7 @@ public:
      * @return 
     */
     CString getBestTitle(bool fTitleBarTextTitle = true);
+    CString GetAlbumTag() const;
 
     afx_msg LRESULT OnSmtcSeek(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnSmtcAutoRepeat(WPARAM wParam, LPARAM lParam);

@@ -622,6 +622,7 @@ bool CProfile::ReadBinary(const wchar_t* section, const wchar_t* entry, BYTE** p
     std::lock_guard<std::recursive_mutex> lock(m_Mutex);
 
     bool ret = false;
+    *ppdata = nullptr;
 
     if (m_bRegistryMode) {
         OpenRegistryKey();
@@ -631,6 +632,10 @@ bool CProfile::ReadBinary(const wchar_t* section, const wchar_t* entry, BYTE** p
                 *ppdata = new (std::nothrow) BYTE[nbytes];
                 if (*ppdata && ERROR_SUCCESS == regkey.QueryBinaryValue(entry, *ppdata, (ULONG*)&nbytes)) {
                     ret = true;
+                } else {
+                    // the value can grow between the two queries (ERROR_MORE_DATA)
+                    delete[] *ppdata;
+                    *ppdata = nullptr;
                 }
             }
             regkey.Close();
@@ -833,10 +838,16 @@ bool CProfile::WriteString(const wchar_t* section, const wchar_t* entry, const C
             regkey.Close();
         }
     } else {
+        // the ini is line based, so a line break would end the value early
+        // and the rest would be read back as another key or section
+        CStringW line(value);
+        line.Replace(L'\r', L' ');
+        line.Replace(L'\n', L' ');
+
         InitIni();
         CStringW& old = m_ProfileMap[section][entry];
-        if (old != value) {
-            old = value;
+        if (old != line) {
+            old = line;
             m_bIniNeedFlush = true;
         }
         ret = true;

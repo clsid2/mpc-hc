@@ -1004,6 +1004,15 @@ void CApiBridge::MediaTransportControlSetMedia() {
                     ASSERT(ret == S_OK);
                 }
             }
+            CString album = m_frame.GetAlbumTag();
+            if (!album.IsEmpty()) {
+                CComQIPtr<ABI::Windows::Media::IMusicDisplayProperties2> pMusicDisplayProperties2 = pMusicDisplayProperties;
+                HSTRING temp;
+                if (pMusicDisplayProperties2 && WindowsCreateString(album.GetString(), album.GetLength(), &temp) == S_OK) {
+                    pMusicDisplayProperties2->put_AlbumTitle(temp);
+                    WindowsDeleteString(temp);
+                }
+            }
         } else {
             ret = m_media_trans_control.smtc_updater->put_Type(ABI::Windows::Media::MediaPlaybackType_Video);
             if (ret != S_OK) {

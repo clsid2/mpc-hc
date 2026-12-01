@@ -20,7 +20,7 @@
 #pragma once
 
 // Declarations needed to use ISystemMediaTransportControls2 (Windows 10 1607+)
-// when compiling against the Windows 8.1 SDK, whose windows.media.h lacks them.
+// and IMusicDisplayProperties2 (Windows 10) when compiling against the Windows 8.1 SDK, whose windows.media.h lacks them.
 // Copied from the Windows 10 SDK (10.0.26100.0) winrt/windows.media.h.
 // When building with a Windows 10 SDK, windows.media.h already provides these
 // declarations and this whole header compiles to nothing.
@@ -360,3 +360,38 @@ namespace ABI {
 } /* ABI */
 
 #endif /* !defined(____x_ABI_CWindows_CMedia_CISystemMediaTransportControls2_INTERFACE_DEFINED__) */
+
+/*
+ *
+ * Interface Windows.Media.IMusicDisplayProperties2
+ *
+ */
+#if !defined(____x_ABI_CWindows_CMedia_CIMusicDisplayProperties2_INTERFACE_DEFINED__)
+#define ____x_ABI_CWindows_CMedia_CIMusicDisplayProperties2_INTERFACE_DEFINED__
+namespace ABI {
+    namespace Windows {
+        namespace Media {
+            MIDL_INTERFACE("00368462-97d3-44b9-b00f-008afcefaf18")
+            IMusicDisplayProperties2 : public IInspectable
+            {
+            public:
+                virtual HRESULT STDMETHODCALLTYPE get_AlbumTitle(
+                    HSTRING* value
+                    ) = 0;
+                virtual HRESULT STDMETHODCALLTYPE put_AlbumTitle(
+                    HSTRING value
+                    ) = 0;
+                virtual HRESULT STDMETHODCALLTYPE get_TrackNumber(
+                    UINT32* value
+                    ) = 0;
+                virtual HRESULT STDMETHODCALLTYPE put_TrackNumber(
+                    UINT32 value
+                    ) = 0;
+                virtual HRESULT STDMETHODCALLTYPE get_Genres(
+                    __FIVector_1_HSTRING** value
+                    ) = 0;
+            };
+        } /* Media */
+    } /* Windows */
+} /* ABI */
+#endif /* !defined(____x_ABI_CWindows_CMedia_CIMusicDisplayProperties2_INTERFACE_DEFINED__) */
