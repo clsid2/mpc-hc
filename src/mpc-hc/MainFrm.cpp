@@ -5525,11 +5525,13 @@ void CMainFrame::OnFileSaveAs()
         return;
     }
 
-    if (pli.m_bYoutubeDL || PathUtils::IsURL(in)) {
-        // URL
-        if (pli.m_bYoutubeDL) {
-            out = _T("%(title)s.%(ext)s");
-        } else {
+    if (pli.m_bYoutubeDL) {
+        out = _T("%(title)s.%(ext)s");
+    }
+    else if (PathUtils::IsURL(in)) {
+        out = GetFilenameFromURL(in);
+
+        if (out.IsEmpty()) {
             out = _T("choose_a_filename");
         }
     } else {
@@ -16227,6 +16229,16 @@ CString CMainFrame::GetFileName()
         return pli.m_bYoutubeDL ? path : PathUtils::StripPathOrUrl(path);
     }
     return _T("");
+}
+
+static CString GetFilenameFromURL(CString url)
+{
+    int pos = url.FindOneOf(_T("?#"));
+    if (pos >= 0) {
+        url = url.Left(pos);
+    }
+
+    return PathUtils::StripPathOrUrl(url);
 }
 
 GUID CMainFrame::GetTimeFormat()
