@@ -504,14 +504,14 @@ void CPPageCapture::FindAnalogDevices()
         pMoniker->BindToStorage(0, 0, IID_PPV_ARGS(&pPB));
 
         CComVariant var;
-        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))) {
+        CComHeapPtr<OLECHAR> strName;
+        // add to the combo and the name list together, so their indices stay paired
+        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))
+                && SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
             int i = m_cbAnalogVideo.AddString(CString(var.bstrVal));
-            CComHeapPtr<OLECHAR> strName;
-            if (SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
-                m_vidnames.Add(CString(strName));
-                if (s.strAnalogVideo == CString(strName)) {
-                    iSel = i;
-                }
+            m_vidnames.Add(CString(strName));
+            if (s.strAnalogVideo == CString(strName)) {
+                iSel = i;
             }
         }
     }
@@ -538,15 +538,13 @@ void CPPageCapture::FindAnalogDevices()
         pMoniker->BindToStorage(0, 0, IID_PPV_ARGS(&pPB));
 
         CComVariant var;
-        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))) {
+        CComHeapPtr<OLECHAR> strName;
+        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))
+                && SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
             int i = m_cbAnalogAudio.AddString(CString(var.bstrVal));
-
-            CComHeapPtr<OLECHAR> strName;
-            if (SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
-                m_audnames.Add(CString(strName));
-                if (s.strAnalogAudio == CString(strName)) {
-                    iSel = i;
-                }
+            m_audnames.Add(CString(strName));
+            if (s.strAnalogAudio == CString(strName)) {
+                iSel = i;
             }
         }
     }
@@ -648,15 +646,13 @@ void CPPageCapture::FindDigitalDevices()
         pMoniker->BindToStorage(0, 0, IID_PPV_ARGS(&pPB));
 
         CComVariant var;
-        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))) {
+        CComHeapPtr<OLECHAR> strName;
+        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))
+                && SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
             int i = m_cbDigitalTuner.AddString(CString(var.bstrVal));
-
-            CComHeapPtr<OLECHAR> strName;
-            if (SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
-                m_tunernames.Add(CString(strName));
-                if (s.strBDATuner == CString(strName)) {
-                    iSel = i;
-                }
+            m_tunernames.Add(CString(strName));
+            if (s.strBDATuner == CString(strName)) {
+                iSel = i;
             }
         }
     }
@@ -673,15 +669,13 @@ void CPPageCapture::FindDigitalDevices()
         pMoniker->BindToStorage(0, 0, IID_PPV_ARGS(&pPB));
 
         CComVariant var;
-        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))) {
+        CComHeapPtr<OLECHAR> strName;
+        if (SUCCEEDED(pPB->Read(_T("FriendlyName"), &var, nullptr))
+                && SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
             int i = m_cbDigitalReceiver.AddString(CString(var.bstrVal));
-
-            CComHeapPtr<OLECHAR> strName;
-            if (SUCCEEDED(pMoniker->GetDisplayName(nullptr, nullptr, &strName))) {
-                m_receivernames.Add(CString(strName));
-                if (s.strBDAReceiver == CString(strName)) {
-                    iSel = i;
-                }
+            m_receivernames.Add(CString(strName));
+            if (s.strBDAReceiver == CString(strName)) {
+                iSel = i;
             }
         }
     }
