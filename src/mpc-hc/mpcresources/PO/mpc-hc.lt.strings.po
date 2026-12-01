@@ -1499,6 +1499,10 @@ msgctxt "IDS_INFOBAR_AUTHOR"
 msgid "Author"
 msgstr "Autorius"
 
+msgctxt "IDS_INFOBAR_ALBUM"
+msgid "Album"
+msgstr ""
+
 msgctxt "IDS_INFOBAR_COPYRIGHT"
 msgid "Copyright"
 msgstr "Autorinės teisės"

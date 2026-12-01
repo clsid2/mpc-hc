@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
-"POT-Creation-Date: 2026-11-08 20:19:56+0000\n"
+"POT-Creation-Date: 2026-12-01 11:48:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1430,6 +1430,10 @@ msgstr ""
 
 msgctxt "IDS_INFOBAR_AUTHOR"
 msgid "Author"
+msgstr ""
+
+msgctxt "IDS_INFOBAR_ALBUM"
+msgid "Album"
 msgstr ""
 
 msgctxt "IDS_INFOBAR_COPYRIGHT"
