@@ -356,8 +356,12 @@ void CEditWithButton::DrawButtonContent(CDC& dc, CRect rectButton, HTHEME hButto
 
 int CEditWithButton::CalculateButtonWidth()
 {
+    // Measure in the font DrawButtonContent draws with, not the DC's default system font
     CWindowDC dc(this);
-    return dc.GetTextExtent(' ' + m_ButtonText + ' ').cx;
+    CFont* pOldFont = dc.SelectObject(GetFont());
+    int width = dc.GetTextExtent(' ' + m_ButtonText + ' ').cx;
+    dc.SelectObject(pOldFont);
+    return width;
     // Note: For readability, we need some space between the text and the side borders of the button.
     //  A simple way to accomplish this is to pad the string with spaces when calculating the width.
 }

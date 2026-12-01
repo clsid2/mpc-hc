@@ -593,7 +593,9 @@ void CMPCThemePlayerListCtrl::drawItem(CDC* pDC, int nItem, int nSubItem, CRect 
 
         if ((extendedStyle & LVS_EX_CHECKBOXES) && INDEXTOSTATEIMAGEMASK(0) != (itemState & LVIS_STATEIMAGEMASK)) {
             if (nSubItem == 0) {
-                int cbSize = GetSystemMetrics(SM_CXMENUCHECK);
+                DpiHelper dpiWindow;
+                dpiWindow.Override(GetSafeHwnd());
+                int cbSize = dpiWindow.GetSystemMetricsDPI(SM_CXMENUCHECK);
                 int cbYMargin = (rect.Height() - cbSize - 1) / 2;
                 int cbXMargin = (contentLeft - rect.left - cbSize) / 2;
                 CRect rcb = { rect.left + cbXMargin, rect.top + cbYMargin, rect.left + cbXMargin + cbSize, rect.top + cbYMargin + cbSize };

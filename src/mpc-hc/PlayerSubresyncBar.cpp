@@ -245,6 +245,8 @@ void CPlayerSubresyncBar::ReloadSubtitle()
         return;
     }
 
+    m_columnDpi = m_pMainFrame->m_dpi.DPIX();
+
     CLSID clsid;
     m_pSubStream->GetClassID(&clsid);
 
@@ -268,13 +270,13 @@ void CPlayerSubresyncBar::ReloadSubtitle()
 
         pVSF->m_bOnlyShowForcedSubs = false;
 
-        m_list.InsertColumn(COL_START, ResStr(IDS_SUBRESYNC_CLN_TIME), LVCFMT_LEFT, 80);
-        m_list.InsertColumn(COL_END, ResStr(IDS_SUBRESYNC_CLN_END), LVCFMT_LEFT, 80);
-        m_list.InsertColumn(COL_PREVSTART, ResStr(IDS_SUBRESYNC_CLN_PREVIEW), LVCFMT_LEFT, 80);
-        m_list.InsertColumn(COL_PREVEND, ResStr(IDS_SUBRESYNC_CLN_END), LVCFMT_LEFT, 80);
-        m_list.InsertColumn(COL_VOBID, ResStr(IDS_SUBRESYNC_CLN_VOB_ID), LVCFMT_CENTER, 60);
-        m_list.InsertColumn(COL_CELLID, ResStr(IDS_SUBRESYNC_CLN_CELL_ID), LVCFMT_CENTER, 60);
-        m_list.InsertColumn(COL_FORCED, ResStr(IDS_SUBRESYNC_CLN_FORCED), LVCFMT_CENTER, 60);
+        m_list.InsertColumn(COL_START, ResStr(IDS_SUBRESYNC_CLN_TIME), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
+        m_list.InsertColumn(COL_END, ResStr(IDS_SUBRESYNC_CLN_END), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
+        m_list.InsertColumn(COL_PREVSTART, ResStr(IDS_SUBRESYNC_CLN_PREVIEW), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
+        m_list.InsertColumn(COL_PREVEND, ResStr(IDS_SUBRESYNC_CLN_END), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
+        m_list.InsertColumn(COL_VOBID, ResStr(IDS_SUBRESYNC_CLN_VOB_ID), LVCFMT_CENTER, m_pMainFrame->m_dpi.ScaleX(60));
+        m_list.InsertColumn(COL_CELLID, ResStr(IDS_SUBRESYNC_CLN_CELL_ID), LVCFMT_CENTER, m_pMainFrame->m_dpi.ScaleX(60));
+        m_list.InsertColumn(COL_FORCED, ResStr(IDS_SUBRESYNC_CLN_FORCED), LVCFMT_CENTER, m_pMainFrame->m_dpi.ScaleX(60));
     } else if (clsid == __uuidof(CRenderedTextSubtitle)) {
         CRenderedTextSubtitle* pRTS = (CRenderedTextSubtitle*)(ISubStream*)m_pSubStream;
 
@@ -286,18 +288,18 @@ void CPlayerSubresyncBar::ReloadSubtitle()
         m_sts.ConvertToTimeBased(m_fps);
         m_sts.Sort(true);
 
-        m_list.InsertColumn(COL_START, ResStr(IDS_SUBRESYNC_CLN_TIME), LVCFMT_LEFT, 90);
+        m_list.InsertColumn(COL_START, ResStr(IDS_SUBRESYNC_CLN_TIME), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(90));
         m_list.InsertColumn(COL_END, ResStr(IDS_SUBRESYNC_CLN_END), LVCFMT_LEFT, 4);
-        m_list.InsertColumn(COL_PREVSTART, ResStr(IDS_SUBRESYNC_CLN_PREVIEW), LVCFMT_LEFT, 80);
+        m_list.InsertColumn(COL_PREVSTART, ResStr(IDS_SUBRESYNC_CLN_PREVIEW), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
         m_list.InsertColumn(COL_PREVEND, ResStr(IDS_SUBRESYNC_CLN_END), LVCFMT_LEFT, 4);
-        m_list.InsertColumn(COL_TEXT, ResStr(IDS_SUBRESYNC_CLN_TEXT), LVCFMT_LEFT, 275);
-        m_list.InsertColumn(COL_STYLE, ResStr(IDS_SUBRESYNC_CLN_STYLE), LVCFMT_LEFT, 80);
-        m_list.InsertColumn(COL_FONT, ResStr(IDS_SUBRESYNC_CLN_FONT), LVCFMT_LEFT, 60);
-        m_list.InsertColumn(COL_CHARSET, ResStr(IDS_SUBRESYNC_CLN_CHARSET), LVCFMT_CENTER, 20);
-        m_list.InsertColumn(COL_UNICODE, ResStr(IDS_SUBRESYNC_CLN_UNICODE), LVCFMT_CENTER, 40);
-        m_list.InsertColumn(COL_LAYER, ResStr(IDS_SUBRESYNC_CLN_LAYER), LVCFMT_CENTER, 50);
-        m_list.InsertColumn(COL_ACTOR, ResStr(IDS_SUBRESYNC_CLN_ACTOR), LVCFMT_LEFT, 80);
-        m_list.InsertColumn(COL_EFFECT, ResStr(IDS_SUBRESYNC_CLN_EFFECT), LVCFMT_LEFT, 80);
+        m_list.InsertColumn(COL_TEXT, ResStr(IDS_SUBRESYNC_CLN_TEXT), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(275));
+        m_list.InsertColumn(COL_STYLE, ResStr(IDS_SUBRESYNC_CLN_STYLE), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
+        m_list.InsertColumn(COL_FONT, ResStr(IDS_SUBRESYNC_CLN_FONT), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(60));
+        m_list.InsertColumn(COL_CHARSET, ResStr(IDS_SUBRESYNC_CLN_CHARSET), LVCFMT_CENTER, m_pMainFrame->m_dpi.ScaleX(20));
+        m_list.InsertColumn(COL_UNICODE, ResStr(IDS_SUBRESYNC_CLN_UNICODE), LVCFMT_CENTER, m_pMainFrame->m_dpi.ScaleX(40));
+        m_list.InsertColumn(COL_LAYER, ResStr(IDS_SUBRESYNC_CLN_LAYER), LVCFMT_CENTER, m_pMainFrame->m_dpi.ScaleX(50));
+        m_list.InsertColumn(COL_ACTOR, ResStr(IDS_SUBRESYNC_CLN_ACTOR), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
+        m_list.InsertColumn(COL_EFFECT, ResStr(IDS_SUBRESYNC_CLN_EFFECT), LVCFMT_LEFT, m_pMainFrame->m_dpi.ScaleX(80));
     }
 
     m_subtimes.resize(m_sts.GetCount());
@@ -339,17 +341,46 @@ void CPlayerSubresyncBar::ResetSubtitle()
 
         m_list.SetItemCount((int)nCount);
 
-        // Since all items in COL_START and COL_PREVSTART have the same text size,
-        // we can compute it for one sample string. We can't use auto-resize because
-        // the list is in virtual mode so we have to guess the right extra margin.
-        int width = m_list.GetStringWidth(_T("00:00:00.000"));
-        m_list.SetColumnWidth(COL_START, width + 12);
-        m_list.SetColumnWidth(COL_PREVSTART, width + 14);
+        SizeTimeColumns();
     }
 
     m_list.SetRedraw(TRUE);
     m_list.Invalidate();
     m_list.UpdateWindow();
+}
+
+void CPlayerSubresyncBar::SizeTimeColumns()
+{
+    // Since all items in COL_START and COL_PREVSTART have the same text size,
+    // we can compute it for one sample string. We can't use auto-resize because
+    // the list is in virtual mode so we have to guess the right extra margin.
+    int width = m_list.GetStringWidth(_T("00:00:00.000"));
+    m_list.SetColumnWidth(COL_START, width + m_pMainFrame->m_dpi.ScaleX(12));
+    m_list.SetColumnWidth(COL_PREVSTART, width + m_pMainFrame->m_dpi.ScaleX(14));
+}
+
+void CPlayerSubresyncBar::RescaleColumns()
+{
+    int newDpi = m_pMainFrame->m_dpi.DPIX();
+    CHeaderCtrl* hctrl = m_list.GetHeaderCtrl();
+    if (newDpi == m_columnDpi || !hctrl || (m_mode != VOBSUB && m_mode != TEXTSUB)) {
+        m_columnDpi = newDpi;
+        return;
+    }
+
+    m_list.SetRedraw(FALSE);
+    for (int i = 0, count = hctrl->GetItemCount(); i < count; i++) {
+        // the text subtitle END columns start collapsed to 4 pixels, keep them that way
+        if (m_mode == TEXTSUB && (i == COL_END || i == COL_PREVEND) && m_list.GetColumnWidth(i) <= 4) {
+            continue;
+        }
+        m_list.SetColumnWidth(i, MulDiv(m_list.GetColumnWidth(i), newDpi, m_columnDpi));
+    }
+    SizeTimeColumns();
+    m_list.SetRedraw(TRUE);
+    m_list.Invalidate();
+
+    m_columnDpi = newDpi;
 }
 
 void CPlayerSubresyncBar::SaveSubtitle()
@@ -413,6 +444,7 @@ void CPlayerSubresyncBar::EventCallback(MpcEvent ev)
         case MpcEvent::DPI_CHANGED:
             InitializeSize();
             ScaleFont();
+            RescaleColumns();
             m_list.SetWindowPos(nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
             break;
 
