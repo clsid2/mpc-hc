@@ -120,6 +120,10 @@ protected:
 
     bool SetFileAssociation(CString strExt, CString strProgID, bool bRegister);
 
+    // Take the AAR from the caller, so a worker thread can use one from its own apartment
+    bool IsRegistered(CString ext, IApplicationAssociationRegistration* pAAR) const;
+    bool GetAssociatedExtensionsFromRegistry(CAtlList<CString>& exts, IApplicationAssociationRegistration* pAAR) const;
+
     void CheckIconsAssocThread();
 
     const CString m_iconLibPath;
