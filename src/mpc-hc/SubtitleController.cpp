@@ -2559,11 +2559,13 @@ bool CSubtitleController::ApplySubtitleRenderingParameters(ISubStream* pSubStrea
             }
 
             STSStyle style = s.subtitlesDefStyle;
-            if (pRTS->m_bUsingPlayerDefaultStyle) {
-                pRTS->SetDefaultStyle(style);
-            } else if (pRTS->GetDefaultStyle(style) && style.relativeTo == STSStyle::AUTO && s.subtitlesDefStyle.relativeTo != STSStyle::AUTO) {
-                style.relativeTo = s.subtitlesDefStyle.relativeTo;
-                pRTS->SetDefaultStyle(style);
+            if (!s.bSubtitleOverrideDefaultStyle && !s.bSubtitleOverrideAllStyles) { // SetOverride owns the Default style otherwise
+                if (pRTS->m_bUsingPlayerDefaultStyle) {
+                    pRTS->SetDefaultStyle(style);
+                } else if (pRTS->GetDefaultStyle(style) && style.relativeTo == STSStyle::AUTO && s.subtitlesDefStyle.relativeTo != STSStyle::AUTO) {
+                    style.relativeTo = s.subtitlesDefStyle.relativeTo;
+                    pRTS->SetDefaultStyle(style);
+                }
             }
             pRTS->SetOverride(s.bSubtitleOverrideDefaultStyle, s.bSubtitleOverrideAllStyles, s.subtitlesDefStyle);
             if (bSecondary) {

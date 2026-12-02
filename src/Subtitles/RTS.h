@@ -544,6 +544,7 @@ class __declspec(uuid("537DCACA-2812-4a4f-B2C6-1A34C17ADEB0"))
     bool m_bRoundedOpaqueBox;
     CSize m_overridePlacement;
     bool m_bTopAlignedPlacement; // secondary subtitle track: forced top-anchored placement
+    STSStyle m_styleOverrideSource; // unscaled style last applied by SetOverride
 
     void ParseEffect(CSubtitle* sub, CString str);
     void ParseString(CSubtitle* sub, CStringW str, STSStyle& style);

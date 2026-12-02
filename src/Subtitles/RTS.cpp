@@ -2448,10 +2448,11 @@ void CRenderedTextSubtitle::Empty()
 void CRenderedTextSubtitle::SetOverride(bool bOverrideDefault, bool bOverrideAll, const STSStyle& styleOverride) {
     overrideANSICharset = styleOverride.charSet;
     bool bOverride = bOverrideDefault || bOverrideAll;
-    bool changed = (bOverride && !m_bStyleOverrideActive) || (m_SubRendererSettings.overrideDefaultStyle != bOverrideDefault) || (m_SubRendererSettings.overrideAllStyles != bOverrideAll) || bOverride && (m_SubRendererSettings.defaultStyle != styleOverride);
+    bool changed = (bOverride && !m_bStyleOverrideActive) || (m_SubRendererSettings.overrideDefaultStyle != bOverride) || (m_SubRendererSettings.overrideAllStyles != bOverrideAll) || bOverride && (m_styleOverrideSource != styleOverride);
     
     if (changed) {
         m_bStyleOverrideActive = bOverride;
+        m_styleOverrideSource = styleOverride;
         m_SubRendererSettings.defaultStyle = bOverride ? styleOverride : GetOriginalDefaultStyle();
         m_SubRendererSettings.overrideDefaultStyle = bOverride;
         m_SubRendererSettings.overrideAllStyles = bOverrideAll;
