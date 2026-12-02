@@ -1931,9 +1931,13 @@ BOOL CMPlayerCApp::InitInstance()
 
     bHookingSuccessful &= MH_EnableHook(MH_ALL_HOOKS) == MH_OK;
 
+#if MPC_HAVE_API_HOOKS
     if (!bHookingSuccessful) {
         AfxMessageBox(IDS_HOOKS_FAILED);
     }
+#else
+    UNREFERENCED_PARAMETER(bHookingSuccessful);
+#endif
 
     // If those hooks fail it's annoying but try to run anyway without reporting any error in release mode
     VERIFY(Mhook_SetHookEx(&Real_ChangeDisplaySettingsExA, Mine_ChangeDisplaySettingsExA));

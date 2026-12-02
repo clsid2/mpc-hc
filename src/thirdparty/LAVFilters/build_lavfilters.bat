@@ -26,10 +26,13 @@ SET "COMMON=%FILE_DIR%%ROOT_DIR%\common.bat"
 
 CALL "%COMMON%" :SubSetPath
 IF %ERRORLEVEL% NEQ 0 EXIT /B 1
-CALL "%COMMON%" :SubDoesExist gcc.exe
-IF %ERRORLEVEL% NEQ 0 (
-  ECHO ERROR: gcc.exe not found in your MinGW installation
-  EXIT /B 1
+REM ARM64 builds FFmpeg with the MSYS2 CLANGARM64 clang instead of MinGW gcc.
+ECHO %* | FINDSTR /I "ARM64" >NUL || (
+  CALL "%COMMON%" :SubDoesExist gcc.exe
+  IF %ERRORLEVEL% NEQ 0 (
+    ECHO ERROR: gcc.exe not found in your MinGW installation
+    EXIT /B 1
+  )
 )
 
 SET ARG=/%*
@@ -53,6 +56,7 @@ FOR %%G IN (%ARG%) DO (
   IF /I "%%G" == "Win32"    SET "ARCH=x86"            & SET /A ARGPL+=1
   IF /I "%%G" == "x86"      SET "ARCH=x86"            & SET /A ARGPL+=1
   IF /I "%%G" == "x64"      SET "ARCH=x64"            & SET /A ARGPL+=1
+  IF /I "%%G" == "ARM64"    SET "ARCH=arm64"          & SET /A ARGPL+=1
   IF /I "%%G" == "Debug"    SET "RELEASETYPE=Debug"   & SET /A ARGBC+=1
   IF /I "%%G" == "Release"  SET "RELEASETYPE=Release" & SET /A ARGBC+=1
   IF /I "%%G" == "VS2017"   SET "COMPILER=VS2017"     & SET /A ARGCOMP+=1
@@ -99,8 +103,11 @@ GOTO End
 :Main
 IF %ERRORLEVEL% NEQ 0 EXIT /B
 
-IF /I "%ARCH%" == "x86" (SET TOOLSETARCH=x86) ELSE (SET TOOLSETARCH=amd64)
-CALL "%TOOLSET%" -no_logo -arch=%TOOLSETARCH%
+IF /I "%ARCH%" == "x86"   (SET TOOLSETARCH=x86)
+IF /I "%ARCH%" == "x64"   (SET TOOLSETARCH=amd64)
+IF /I "%ARCH%" == "arm64" (SET TOOLSETARCH=arm64)
+IF /I "%PROCESSOR_ARCHITECTURE%" == "ARM64" (SET TOOLSETHOST=arm64) ELSE (SET TOOLSETHOST=amd64)
+CALL "%TOOLSET%" -no_logo -arch=%TOOLSETARCH% -host_arch=%TOOLSETHOST%
 
 SET START_TIME=%TIME%
 SET START_DATE=%DATE%
@@ -133,7 +140,9 @@ EXIT /B
 :SubMake
 IF %ERRORLEVEL% NEQ 0 EXIT /B
 
-IF /I "%ARCH%" == "x86" (SET "ARCHVS=Win32") ELSE (SET "ARCHVS=x64")
+IF /I "%ARCH%" == "x86"   (SET "ARCHVS=Win32")
+IF /I "%ARCH%" == "x64"   (SET "ARCHVS=x64")
+IF /I "%ARCH%" == "arm64" (SET "ARCHVS=ARM64")
 
 REM Build FFmpeg
 sh build_ffmpeg.sh %ARCH% %RELEASETYPE% %BUILDTYPE% %COMPILER%
@@ -145,7 +154,9 @@ IF %ERRORLEVEL% NEQ 0 (
 PUSHD src
 
 REM Build LAVFilters
-IF /I "%ARCH%" == "x86" (SET "ARCHVS=Win32") ELSE (SET "ARCHVS=x64")
+IF /I "%ARCH%" == "x86"   (SET "ARCHVS=Win32")
+IF /I "%ARCH%" == "x64"   (SET "ARCHVS=x64")
+IF /I "%ARCH%" == "arm64" (SET "ARCHVS=ARM64")
 
 MSBuild.exe LAVFilters.sln /nologo /consoleloggerparameters:Verbosity=minimal /nodeReuse:true /m /t:%BUILDTYPE% /property:Configuration=%RELEASETYPE%;Platform=%ARCHVS%
 IF %ERRORLEVEL% NEQ 0 (
@@ -167,10 +178,10 @@ IF /I "%RELEASETYPE%" == "Debug" (
   SET "DESTFOLDER=%BIN_DIR%\mpc-hc_%ARCH%"
 )
 
-IF /I "%ARCH%" == "x64" (
-  SET "DESTFOLDER=%DESTFOLDER%\LAVFilters64"
-) ELSE (
+IF /I "%ARCH%" == "x86" (
   SET "DESTFOLDER=%DESTFOLDER%\LAVFilters"
+) ELSE (
+  SET "DESTFOLDER=%DESTFOLDER%\LAVFilters64"
 )
 
 IF /I "%BUILDTYPE%" == "Build" (

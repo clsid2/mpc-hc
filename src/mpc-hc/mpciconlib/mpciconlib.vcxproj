@@ -9,6 +9,10 @@
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{86251DC4-9298-424C-AE6C-07844F79C0B5}</ProjectGuid>
@@ -33,10 +37,12 @@
   <PropertyGroup>
     <OutDir Condition="'$(Platform)'=='Win32'">$(SolutionDir)bin\mpc-hc_x86\</OutDir>
     <OutDir Condition="'$(Platform)'=='x64'">$(SolutionDir)bin\mpc-hc_x64\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)bin\mpc-hc_arm64\</OutDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(PlatformToolsetVersion)'=='140'">
     <OutDir Condition="'$(Platform)'=='Win32'">$(SolutionDir)bin15\mpc-hc_x86\</OutDir>
     <OutDir Condition="'$(Platform)'=='x64'">$(SolutionDir)bin15\mpc-hc_x64\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)bin15\mpc-hc_arm64\</OutDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>

@@ -42,7 +42,8 @@ typedef unsigned __int8 uint8_t;
 #endif
 
 #if LIBDIVIDE_USE_SSE2
-    #include <emmintrin.h>
+    // Not <emmintrin.h>: on ARM64 the SSE2 intrinsics come from sse2neon.
+    #include "mpc_simd.h"
 #endif
 
 #if LIBDIVIDE_VC

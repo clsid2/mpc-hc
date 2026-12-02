@@ -41,6 +41,8 @@ FOR %%G IN (%ARG%) DO (
   IF /I "%%G" == "Win32"        SET "PPLATFORM=Win32"    & SET /A ARGPL+=1
   IF /I "%%G" == "x86"          SET "PPLATFORM=Win32"    & SET /A ARGPL+=1
   IF /I "%%G" == "x64"          SET "PPLATFORM=x64"      & SET /A ARGPL+=1
+  IF /I "%%G" == "ARM64"        SET "PPLATFORM=ARM64"    & SET /A ARGPL+=1
+  IF /I "%%G" == "arm"          SET "PPLATFORM=ARM64"    & SET /A ARGPL+=1
   IF /I "%%G" == "All"          SET "CONFIG=All"         & SET /A ARGC+=1  & SET "NO_LITE=True"
   IF /I "%%G" == "Main"         SET "CONFIG=Main"        & SET /A ARGC+=1  & SET "NO_INST=True" & SET "NO_ZIP=True"
   IF /I "%%G" == "Filters"      SET "CONFIG=Filters"     & SET /A ARGC+=1  & SET "NO_INST=True" & SET "NO_LITE=True"
@@ -132,17 +134,23 @@ GOTO End
 :Main
 IF %ERRORLEVEL% NEQ 0 EXIT /B
 
-IF /I "%PPLATFORM%" == "x64" (
-  SET "LAVFILTERSDIR=LAVFilters64"
-) ELSE (
+IF /I "%PPLATFORM%" == "Win32" (
   SET "LAVFILTERSDIR=LAVFilters"
+) ELSE (
+  SET "LAVFILTERSDIR=LAVFilters64"
 )
 
 IF /I "%CLEAN%" == "LAVFilters" CALL "src\thirdparty\LAVFilters\build_lavfilters.bat" Clean %PPLATFORM% %BUILDCFG% %COMPILER%
 IF %ERRORLEVEL% NEQ 0 ENDLOCAL & EXIT /B
 
-IF /I "%PPLATFORM%" == "Win32" (SET ARCH=x86) ELSE (SET ARCH=amd64)
-CALL "%TOOLSET%" -no_logo -arch=%ARCH% -winsdk=%MPCHC_WINSDK_VER%
+IF /I "%PPLATFORM%" == "Win32" (SET ARCH=x86)
+IF /I "%PPLATFORM%" == "x64"   (SET ARCH=amd64)
+IF /I "%PPLATFORM%" == "ARM64" (SET ARCH=arm64)
+REM ARM64 needs the Windows 10 SDK; the 8.1 SDK has no ARM64 libraries.
+SET "WINSDK_VER=%MPCHC_WINSDK_VER%"
+IF /I "%PPLATFORM%" == "ARM64" IF "%WINSDK_VER:~0,3%" NEQ "10." SET "WINSDK_VER=10.0"
+IF /I "%PROCESSOR_ARCHITECTURE%" == "ARM64" (SET HOST_ARCH=arm64) ELSE (SET HOST_ARCH=amd64)
+CALL "%TOOLSET%" -no_logo -arch=%ARCH% -host_arch=%HOST_ARCH% -winsdk=%WINSDK_VER%
 IF %ERRORLEVEL% NEQ 0 GOTO MissingVar
 
 IF /I "%CONFIG%" == "Filters" (
@@ -270,7 +278,9 @@ IF %ERRORLEVEL% NEQ 0 (
 )
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC mpciconlib.dll
 
-IF /I "%1" == "Win32" (SET "VS_OUT_DIR=mpc-hc_x86") ELSE (SET "VS_OUT_DIR=mpc-hc_x64")
+IF /I "%1" == "Win32" (SET "VS_OUT_DIR=mpc-hc_x86")
+IF /I "%1" == "x64"   (SET "VS_OUT_DIR=mpc-hc_x64")
+IF /I "%1" == "ARM64" (SET "VS_OUT_DIR=mpc-hc_arm64")
 IF DEFINED MPCHC_LITE (
   PUSHD "%BIN_DIR%"
   COPY /Y /V "%VS_OUT_DIR%\mpciconlib.dll" "%VS_OUT_DIR% Lite" >NUL
@@ -317,6 +327,7 @@ REM %3 is the subfolder
 
 IF /I "%PPLATFORM%" == "Win32" PUSHD "%BIN_DIR%\%~1_x86\%3"
 IF /I "%PPLATFORM%" == "x64"   PUSHD "%BIN_DIR%\%~1_x64\%3"
+IF /I "%PPLATFORM%" == "ARM64" PUSHD "%BIN_DIR%\%~1_arm64\%3"
 
 FOR /F "delims=" %%A IN ('DIR "%2" /b') DO (
   CALL "%FILE_DIR%contrib\sign.bat" "%%A" || (CALL "%COMMON%" :SubMsg "ERROR" "Problem signing %%A" & GOTO Break)
@@ -347,6 +358,9 @@ IF %ERRORLEVEL% NEQ 0 EXIT /B
 IF /I "%~1" == "x64" (
   SET MPCHC_INNO_DEF=%MPCHC_INNO_DEF% /Dx64Build
   SET MPCHC_COPY_DX_DLL_ARGS=x64
+) ELSE IF /I "%~1" == "ARM64" (
+  SET MPCHC_INNO_DEF=%MPCHC_INNO_DEF% /DARM64Build
+  SET MPCHC_COPY_DX_DLL_ARGS=arm64
 ) ELSE SET MPCHC_COPY_DX_DLL_ARGS=x86
 
 
@@ -388,6 +402,8 @@ IF NOT DEFINED SEVENZIP (
 IF /I "%~1" == "Filters" (SET "NAME=MPC-HC_standalone_filters") ELSE (SET "NAME=MPC-HC")
 IF /I "%~2" == "Win32" (
   SET ARCH=x86
+) ELSE IF /I "%~2" == "ARM64" (
+  SET ARCH=arm64
 ) ELSE (
   SET ARCH=x64
 )
@@ -440,7 +456,7 @@ IF /I "%NAME%" == "MPC-HC" (
     )
     IF NOT EXIST "%PCKG_NAME%\%LAVFILTERSDIR%" MD "%PCKG_NAME%\%LAVFILTERSDIR%"
   )
-  IF /I "%ARCH%" == "x64" (
+  IF /I "%ARCH%" NEQ "x86" (
     COPY /Y /V "%VS_OUT_DIR%\mpc-hc64.exe" "%PCKG_NAME%\mpc-hc64.exe" >NUL
   ) ELSE (
     COPY /Y /V "%VS_OUT_DIR%\mpc-hc.exe"   "%PCKG_NAME%\mpc-hc.exe" >NUL
@@ -489,7 +505,7 @@ EXIT /B
 TITLE %~nx0 Help
 ECHO.
 ECHO Usage:
-ECHO %~nx0 [Clean^|Build^|Rebuild] [x86^|x64^|Both] [Main^|Resources^|MPCHC^|IconLib^|Translations^|Filters^|API^|All] [Debug^|Release] [Lite] [Packages^|Installer^|7z] [LAVFilters] [Analyze]
+ECHO %~nx0 [Clean^|Build^|Rebuild] [x86^|x64^|ARM64^|Both] [Main^|Resources^|MPCHC^|IconLib^|Translations^|Filters^|API^|All] [Debug^|Release] [Lite] [Packages^|Installer^|7z] [LAVFilters] [Analyze]
 ECHO.
 ECHO Notes: You can also prefix the commands with "-", "--" or "/".
 ECHO        Debug only applies to mpc-hc.sln.

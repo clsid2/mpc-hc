@@ -18,6 +18,7 @@
 #include "stdafx.h"
 
 #include <cstdint>
+#include <mpc_simd.h>
 typedef uint32_t uint32; // formerly from vd2/system/vdstl.h
 
 #pragma warning(disable: 4799)      // warning C4799: function has no EMMS instruction
@@ -142,7 +143,7 @@ static void asm_blend_row(void *dst0, const void *src0, uint32 w, ptrdiff_t srcp
 }
 #endif
 
-#if defined(_M_IX86) || defined(_M_X64) // formerly VD_CPU_X86/VD_CPU_AMD64 from vd2/system/vdtypes.h
+    // SSE2 everywhere: on ARM64 mpc_simd.h maps these intrinsics onto NEON.
     static void asm_blend_row_SSE2(void *dst, const void *src, uint32 w, ptrdiff_t srcpitch) {
         __m128i zero = _mm_setzero_si128();
         __m128i inv = _mm_cmpeq_epi8(zero, zero);
@@ -161,7 +162,6 @@ static void asm_blend_row(void *dst0, const void *src0, uint32 w, ptrdiff_t srcp
             *dstrow++ = _mm_avg_epu8(_mm_xor_si128(_mm_avg_epu8(_mm_xor_si128(a, inv), _mm_xor_si128(c, inv)), inv), b);
         } while(--w);
     }
-#endif
 
     void Average_scalar(void *dst, ptrdiff_t dstPitch, const void *src1, const void *src2, ptrdiff_t srcPitch, uint32 w16, uint32 h) {
         uint32 w4 = w16 << 2;

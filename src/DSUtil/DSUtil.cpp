@@ -26,7 +26,7 @@
 #include "winddk/ntddcdrm.h"
 #include "DSUtil.h"
 #include "Mpeg2Def.h"
-#include <emmintrin.h>
+#include <mpc_simd.h>
 #include <d3d9.h>
 #include "NullRenderers.h"
 #include "mvrInterfaces.h"
@@ -985,7 +985,11 @@ REFERENCE_TIME HMSF2RT(DVD_HMSF_TIMECODE hmsf, double fps /*= -1.0*/)
 void memsetd(void* dst, unsigned int c, size_t nbytes)
 {
     size_t n = nbytes / 4;
+#if defined(_M_IX86) || defined(_M_X64)
     __stosd((unsigned long*)dst, c, n);
+#else
+    std::fill_n(static_cast<unsigned int*>(dst), n, c);
+#endif
 }
 
 void memsetw(void* dst, unsigned short c, size_t nbytes)

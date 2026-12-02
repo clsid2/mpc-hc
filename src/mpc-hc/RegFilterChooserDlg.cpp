@@ -168,6 +168,10 @@ void CRegFilterChooserDlg::OnBnClickedButton1()
                     _T("DirectShow Filters (*.ax,*.dll)|*.ax;*.dll|"), this, 0);
 
     if (dlg.DoModal() == IDOK) {
+        if (!CFilterMapper2::IsAvailable()) {
+            AfxMessageBox(IDS_HOOKS_FAILED);
+            return;
+        }
         CFilterMapper2 fm2(false);
         fm2.Register(FileDialogUtils::GetSelectedPath(dlg));
         m_filters.AddTail(&fm2.m_filters);

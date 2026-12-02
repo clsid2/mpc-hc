@@ -161,7 +161,10 @@ CDX9AllocatorPresenter::CDX9AllocatorPresenter(HWND hWnd, bool bFullscreen, HRES
         (FARPROC&)m_pD3DXCreateFont             = GetProcAddress(hDll, "D3DXCreateFontW");
         (FARPROC&)m_pD3DXCreateSprite           = GetProcAddress(hDll, "D3DXCreateSprite");
     } else {
+#if !defined(_M_ARM64) && !defined(_M_ARM64EC)
+        // No ARM64 build of D3DX9 exists; there the renderer runs without it.
         _Error += _T("Your system is missing the file d3dx9_43.dll\n\nTo acquire this file you must install \"DirectX End-User Runtime\" or update your MPC-HC installation.");
+#endif
     }
 
     m_hDWMAPI = LoadLibrary(L"dwmapi.dll");
@@ -2155,6 +2158,10 @@ STDMETHODIMP CDX9AllocatorPresenter::GetDIB(BYTE* lpDib, DWORD* size)
     CComPtr<IDirect3DSurface9> pSurface, tSurface;
     // Convert to 8-bit when using 10-bit or full/half processing modes
     if (desc.Format != D3DFMT_X8R8G8B8) {
+        // The conversion needs D3DX9, which is optional (and absent on ARM64).
+        if (!m_pD3DXLoadSurfaceFromSurface) {
+            return E_NOTIMPL;
+        }
         if (FAILED(hr = m_pD3DDev->CreateOffscreenPlainSurface(desc.Width, desc.Height, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &tSurface, nullptr))
                 || FAILED(hr = m_pD3DXLoadSurfaceFromSurface(tSurface, nullptr, nullptr, pVideoSurface, nullptr, nullptr, D3DX_DEFAULT, 0))) {
             return hr;

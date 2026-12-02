@@ -164,9 +164,12 @@ CBaseAP::CBaseAP(HWND hWnd, bool bFullscreen, HRESULT& hr, CString& _Error)
         (FARPROC&)m_pD3DXCreateFont = GetProcAddress(hDll, "D3DXCreateFontW");
         (FARPROC&)m_pD3DXCreateSprite = GetProcAddress(hDll, "D3DXCreateSprite");
     } else {
+#if !defined(_M_ARM64) && !defined(_M_ARM64EC)
+        // No ARM64 build of D3DX9 exists; there the renderer runs without it.
         _Error += _T("The installed DirectX End-User Runtime is outdated. Please download and install the ");
         _Error += MPC_DX_SDK_MONTH _T(" ") MAKE_STR(MPC_DX_SDK_YEAR);
         _Error += _T(" release or newer in order for MPC-HC to function properly.\n");
+#endif
     }
 
     m_hDWMAPI = LoadLibrary(L"dwmapi.dll");
@@ -2428,6 +2431,10 @@ STDMETHODIMP CBaseAP::GetDIB(BYTE* lpDib, DWORD* size)
     CComPtr<IDirect3DSurface9> pSurface, tSurface;
     // Convert to 8-bit when using 10-bit or full/half processing modes
     if (desc.Format != D3DFMT_X8R8G8B8) {
+        // The conversion needs D3DX9, which is optional (and absent on ARM64).
+        if (!m_pD3DXLoadSurfaceFromSurface) {
+            return E_NOTIMPL;
+        }
         if (FAILED(hr = m_pD3DDev->CreateOffscreenPlainSurface(desc.Width, desc.Height, D3DFMT_X8R8G8B8, D3DPOOL_DEFAULT, &tSurface, nullptr))
             || FAILED(hr = m_pD3DXLoadSurfaceFromSurface(tSurface, nullptr, nullptr, pVideoSurface, nullptr, nullptr, D3DX_DEFAULT, 0))) {
             return hr;

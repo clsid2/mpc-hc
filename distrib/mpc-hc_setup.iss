@@ -30,6 +30,8 @@
 
 ; If you want to compile the 64-bit version define "x64build" (uncomment the define below or use build.bat)
 ;#define x64Build
+; Likewise "ARM64Build" for the ARM64 version.
+;#define ARM64Build
 ;#define MPCHC_LITE
 
 ; Include translations by default. You can bypass this by defining localize=whatever or false etc in build.bat or here
@@ -73,6 +75,17 @@
   #define platform      = "x64"
   #define mpcvr_ax      = "MpcVideoRenderer64.ax"
   #define mediainfo_dll = "..\distrib\x64\MediaInfo.dll"
+#elif defined(ARM64Build)
+  #define bindir        = AddBackslash(base_bindir) + "mpc-hc_arm64"
+  ; The ARM64 player is a 64-bit build and keeps the 64-bit file names.
+  #define mpchc_exe     = "mpc-hc64.exe"
+  #define mpchc_ini     = "mpc-hc64.ini"
+  #define lavfiltersdir = "LAVFilters64"
+  #define OutFilename   = app_name + "." + app_ver + ".arm64"
+  #define platform      = "arm64"
+  ; No ARM64 builds exist of the MPC video renderer or of MediaInfo.
+  #define mpcvr_ax      = ""
+  #define mediainfo_dll = ""
 #else
   #define bindir        = AddBackslash(base_bindir) + "mpc-hc_x86"
   #define mpchc_exe     = "mpc-hc.exe"
@@ -115,8 +128,13 @@
 #ifdef x64Build
   #define FullAppNameVer = FullAppNameVer + " " + "(64-bit)"
 #endif
+#ifdef ARM64Build
+  #define FullAppNameVer = FullAppNameVer + " " + "(ARM64)"
+#endif
 
-#ifexist "..\distrib\mpcvr\MpcVideoRenderer.ax"
+#ifdef ARM64Build
+#define INCLUDE_MPCVR = false
+#elif exist("..\distrib\mpcvr\MpcVideoRenderer.ax")
 #define INCLUDE_MPCVR = true
 #else
 #define INCLUDE_MPCVR = false
@@ -139,6 +157,11 @@ AppId                     = {{2ACBF1FA-F5C3-4B19-A774-B22A31F231B9}
 DefaultGroupName          = {#app_name} x64
 ArchitecturesAllowed      = x64compatible
 ArchitecturesInstallIn64BitMode = x64compatible
+#elif defined(ARM64Build)
+AppId                     = {{6BA2C1E0-6C6E-45A1-9C6F-6E2F4E5D1B3A}
+DefaultGroupName          = {#app_name} ARM64
+ArchitecturesAllowed      = arm64
+ArchitecturesInstallIn64BitMode = arm64
 #else
 AppId                     = {{2624B969-7135-4EB1-B0F6-2D8C397B45F7}
 DefaultGroupName          = {#app_name}
@@ -260,8 +283,12 @@ Source: {#bindir}\{#lavfiltersdir}\*.manifest;     DestDir: {app}\{#lavfiltersdi
 	#if INCLUDE_MPCVR
 Source: ..\distrib\mpcvr\{#mpcvr_ax};              DestDir: {app}\MPCVR;            Components: main;         Flags: ignoreversion
 	#endif
+	#if FileExists(AddBackslash(SourcePath) + platform + "\d3dcompiler_" + str(MPC_D3D_COMPILER_VERSION) + ".dll")
 Source: {#platform}\d3dcompiler_{#MPC_D3D_COMPILER_VERSION}.dll; DestDir: {app};    Components: main;         Flags: ignoreversion
+	#endif
+	#if FileExists(AddBackslash(SourcePath) + platform + "\d3dx9_" + str(MPC_DX_SDK_NUMBER) + ".dll")
 Source: {#platform}\d3dx9_{#MPC_DX_SDK_NUMBER}.dll;              DestDir: {app};    Components: main;         Flags: ignoreversion
+	#endif
 	#if INCLUDE_MEDIAINFO
 Source: {#platform}\mediainfo.dll;                 DestDir: {app};                  Components: main;         Flags: ignoreversion
 	#endif

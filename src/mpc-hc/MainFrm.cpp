@@ -5125,7 +5125,7 @@ BOOL CMainFrame::OnCopyData(CWnd* pWnd, COPYDATASTRUCT* pCDS)
         s.nCLSwitches &= ~CLSW_SLAVE;
     }
 
-    POSITION pos = s.slFilters.GetHeadPosition();
+    POSITION pos = CFilterMapper2::IsAvailable() ? s.slFilters.GetHeadPosition() : nullptr;
     while (pos) {
         CString fullpath = MakeFullPath(s.slFilters.GetNext(pos));
 

@@ -92,6 +92,9 @@ public:
     void SetInner(IUnknown* pUnk) { m_pFM2 = pUnk; }
 
     static void Init();
+    // False when the hooks Init() installs are unavailable, in which case a
+    // CFilterMapper2 must not be constructed (see its ENSURE).
+    static bool IsAvailable() { return s_bInitialized; }
 
     static IFilterMapper2* s_pFilterMapper2;
     CList<FilterOverride*> m_filters;

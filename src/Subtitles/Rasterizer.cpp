@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <cmath>
 #include <intrin.h>
+#include <mpc_simd.h>
 #include <vector>
 #include "Rasterizer.h"
 #include "SeparableFilter.h"
@@ -74,6 +75,7 @@ Rasterizer::Rasterizer()
     , mEdgeNext(0)
     , mpScanBuffer(nullptr)
 {
+#if MPC_HAVE_X86_CPUID
     int cpuinfo[4];
     __cpuid(cpuinfo, 1);
     //bool sse2    = cpuinfo[3] & (1 << 26);
@@ -88,6 +90,7 @@ Rasterizer::Rasterizer()
             m_bUseAVX2 = (xcrFeatureMask & 0x6) == 0x6;
         }
     }
+#endif
 }
 
 Rasterizer::~Rasterizer()
@@ -1408,6 +1411,7 @@ namespace
         }
     };
 
+#if MPC_HAVE_AVX2
     struct AVX2 {
 
         // Calculate alpha value AVX2
@@ -1686,6 +1690,7 @@ namespace
             }
         }
     };
+#endif  // MPC_HAVE_AVX2
 
     ///////////////////////////////////////////////////////////////////////////
 
@@ -1859,6 +1864,10 @@ namespace
     template <class... Args>
     __forceinline void DrawInternal(bool bUseAVX2, Args&& ... args)
     {
+#if !MPC_HAVE_AVX2
+        UNREFERENCED_PARAMETER(bUseAVX2);
+        DrawInternal<SSE2>(std::forward<Args>(args)...);
+#else
 #ifndef __AVX2__
         if (bUseAVX2) {
 #endif
@@ -1867,6 +1876,7 @@ namespace
         } else {
             DrawInternal<SSE2>(std::forward<Args>(args)...);
         }
+#endif
 #endif
         // C version is not used, provided only for reference
         // DrawInternal<C>(std::forward<Args>(args)...);

@@ -9,6 +9,15 @@ if [ "${1}" == "x64" ]; then
   cross_prefix=x86_64-w64-mingw32-
   lav_folder=LAVFilters64
   mpc_hc_folder=mpc-hc_x64
+elif [ "${1}" == "arm64" ]; then
+  arch=aarch64
+  archdir=ARM64
+  cross_prefix=
+  lav_folder=LAVFilters64
+  mpc_hc_folder=mpc-hc_arm64
+  # MSYS2's CLANGARM64 toolchain; its binaries run natively on Windows on ARM
+  # and target aarch64-w64-windows-gnu.
+  clangarm64=${CLANGARM64_PREFIX:-/clangarm64}
 else
   arch=x86
   archdir=Win32
@@ -17,11 +26,15 @@ else
   mpc_hc_folder=mpc-hc_x86
 fi
 
-if [ "${2}" == "Debug" ]; then
+if [ "${2}" == "Debug" ] && [ "${arch}" != "aarch64" ]; then
   FFMPEG_DLL_PATH=$(readlink -f ../../..)/bin/${mpc_hc_folder}_Debug/${lav_folder}
   BASEDIR=$(pwd)/src/bin_${archdir}d
   cross_prefix=
   COMPILER=MSVC
+elif [ "${2}" == "Debug" ]; then
+  FFMPEG_DLL_PATH=$(readlink -f ../../..)/bin/${mpc_hc_folder}_Debug/${lav_folder}
+  BASEDIR=$(pwd)/src/bin_${archdir}d
+  COMPILER=GCC
 else
   FFMPEG_DLL_PATH=$(readlink -f ../../..)/bin/${mpc_hc_folder}/${lav_folder}
   BASEDIR=$(pwd)/src/bin_${archdir}
@@ -43,7 +56,10 @@ CV2PDB=$(readlink -f ../../..)/build/cv2pdb.exe
 
 copy_libs() {
   # copy and process .dll/.pdb
-  if [ "${COMPILER}" == "GCC" ]; then
+  if [ "${arch}" == "aarch64" ]; then
+    # cv2pdb only converts x86/x64 images; the ARM64 DLLs keep their DWARF.
+    cp lib*/*-lav-*.dll ${FFMPEG_DLL_PATH}
+  elif [ "${COMPILER}" == "GCC" ]; then
     for file in lib*/*-lav-*.dll; do
       file_basename=$(basename $file)
       file_pdb=$(basename $file .dll).pdb
@@ -115,7 +131,27 @@ configure() {
   EXTRA_LDFLAGS=""
   PKG_CONFIG_PREFIX_DIR=""
   TOOLCHAIN=""
-  if [ "${arch}" == "x86_64" ]; then
+  if [ "${arch}" == "aarch64" ]; then
+    # The AArch64 dependencies come from the MSYS2 clangarm64 packages; the
+    # prebuilt thirdparty/ tree is x86 only. Its AviSynth SDK is header-only
+    # and architecture independent, so that one include is still used.
+    export PKG_CONFIG_PATH="${clangarm64}/lib/pkgconfig"
+    export PATH="${clangarm64}/bin:$PATH"
+    OPTIONS="${OPTIONS} --target-os=mingw32 --cc=clang --cxx=clang++ --ld=clang"
+    OPTIONS="${OPTIONS} --ar=llvm-ar --nm=llvm-nm --ranlib=llvm-ranlib --strip=llvm-strip"
+    OPTIONS="${OPTIONS} --pkg-config=pkg-config"
+    EXTRA_CFLAGS="-fno-tree-vectorize -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -gdwarf-5 -fno-omit-frame-pointer"
+    EXTRA_CFLAGS="${EXTRA_CFLAGS} -I${clangarm64}/include -I../../../thirdparty/64/include"
+    # Link the dependencies statically, as the x86/x64 builds do, so the DLLs
+    # need nothing from MSYS2 at runtime. clangarm64/lib holds both libX.a and
+    # libX.dll.a, and the linker prefers the import library within a directory,
+    # so search a directory holding only the static archives first.
+    STATIC_LIB_PATH=${BASEDIR}/thirdparty/static-lib
+    mkdir -p ${STATIC_LIB_PATH}
+    cp -u ${clangarm64}/lib/lib*.a ${STATIC_LIB_PATH}/
+    rm -f ${STATIC_LIB_PATH}/*.dll.a
+    EXTRA_LDFLAGS="${EXTRA_LDFLAGS} -L${STATIC_LIB_PATH} -L${clangarm64}/lib"
+  elif [ "${arch}" == "x86_64" ]; then
     export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:../../../thirdparty/64/lib/pkgconfig/"
     if [ "${COMPILER}" == "MSVC" ]; then
       OPTIONS="${OPTIONS} --enable-debug"

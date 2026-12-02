@@ -812,6 +812,11 @@ void CPPageExternalFilters::OnDropFiles(CAtlList<CString>& slFiles, DROPEFFECT)
 {
     SetActiveWindow();
 
+    if (!CFilterMapper2::IsAvailable()) {
+        AfxMessageBox(IDS_HOOKS_FAILED);
+        return;
+    }
+
     POSITION pos = slFiles.GetHeadPosition();
 
     while (pos) {

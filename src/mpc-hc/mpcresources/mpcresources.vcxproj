@@ -9,6 +9,10 @@
       <Configuration>Release Arabic</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Arabic|ARM64">
+      <Configuration>Release Arabic</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Armenian|Win32">
       <Configuration>Release Armenian</Configuration>
       <Platform>Win32</Platform>
@@ -16,6 +20,10 @@
     <ProjectConfiguration Include="Release Armenian|x64">
       <Configuration>Release Armenian</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Armenian|ARM64">
+      <Configuration>Release Armenian</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Basque|Win32">
       <Configuration>Release Basque</Configuration>
@@ -25,6 +33,10 @@
       <Configuration>Release Basque</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Basque|ARM64">
+      <Configuration>Release Basque</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Belarusian|Win32">
       <Configuration>Release Belarusian</Configuration>
       <Platform>Win32</Platform>
@@ -32,6 +44,10 @@
     <ProjectConfiguration Include="Release Belarusian|x64">
       <Configuration>Release Belarusian</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Belarusian|ARM64">
+      <Configuration>Release Belarusian</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Bengali|Win32">
       <Configuration>Release Bengali</Configuration>
@@ -41,6 +57,10 @@
       <Configuration>Release Bengali</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Bengali|ARM64">
+      <Configuration>Release Bengali</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Bosnian|Win32">
       <Configuration>Release Bosnian</Configuration>
       <Platform>Win32</Platform>
@@ -48,6 +68,10 @@
     <ProjectConfiguration Include="Release Bosnian|x64">
       <Configuration>Release Bosnian</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Bosnian|ARM64">
+      <Configuration>Release Bosnian</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Bulgarian|Win32">
       <Configuration>Release Bulgarian</Configuration>
@@ -57,6 +81,10 @@
       <Configuration>Release Bulgarian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Bulgarian|ARM64">
+      <Configuration>Release Bulgarian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Catalan|Win32">
       <Configuration>Release Catalan</Configuration>
       <Platform>Win32</Platform>
@@ -64,6 +92,10 @@
     <ProjectConfiguration Include="Release Catalan|x64">
       <Configuration>Release Catalan</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Catalan|ARM64">
+      <Configuration>Release Catalan</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Chinese Simplified|Win32">
       <Configuration>Release Chinese Simplified</Configuration>
@@ -73,6 +105,10 @@
       <Configuration>Release Chinese Simplified</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Chinese Simplified|ARM64">
+      <Configuration>Release Chinese Simplified</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Chinese Traditional|Win32">
       <Configuration>Release Chinese Traditional</Configuration>
       <Platform>Win32</Platform>
@@ -80,6 +116,10 @@
     <ProjectConfiguration Include="Release Chinese Traditional|x64">
       <Configuration>Release Chinese Traditional</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Chinese Traditional|ARM64">
+      <Configuration>Release Chinese Traditional</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Croatian|Win32">
       <Configuration>Release Croatian</Configuration>
@@ -89,6 +129,10 @@
       <Configuration>Release Croatian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Croatian|ARM64">
+      <Configuration>Release Croatian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Czech|Win32">
       <Configuration>Release Czech</Configuration>
       <Platform>Win32</Platform>
@@ -96,6 +140,10 @@
     <ProjectConfiguration Include="Release Czech|x64">
       <Configuration>Release Czech</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Czech|ARM64">
+      <Configuration>Release Czech</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Danish|Win32">
       <Configuration>Release Danish</Configuration>
@@ -105,6 +153,10 @@
       <Configuration>Release Danish</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Danish|ARM64">
+      <Configuration>Release Danish</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Dutch|Win32">
       <Configuration>Release Dutch</Configuration>
       <Platform>Win32</Platform>
@@ -112,6 +164,10 @@
     <ProjectConfiguration Include="Release Dutch|x64">
       <Configuration>Release Dutch</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Dutch|ARM64">
+      <Configuration>Release Dutch</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release English (British)|Win32">
       <Configuration>Release English (British)</Configuration>
@@ -121,6 +177,10 @@
       <Configuration>Release English (British)</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release English (British)|ARM64">
+      <Configuration>Release English (British)</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Finnish|Win32">
       <Configuration>Release Finnish</Configuration>
       <Platform>Win32</Platform>
@@ -128,6 +188,10 @@
     <ProjectConfiguration Include="Release Finnish|x64">
       <Configuration>Release Finnish</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Finnish|ARM64">
+      <Configuration>Release Finnish</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release French|Win32">
       <Configuration>Release French</Configuration>
@@ -137,6 +201,10 @@
       <Configuration>Release French</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release French|ARM64">
+      <Configuration>Release French</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Galician|Win32">
       <Configuration>Release Galician</Configuration>
       <Platform>Win32</Platform>
@@ -144,6 +212,10 @@
     <ProjectConfiguration Include="Release Galician|x64">
       <Configuration>Release Galician</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Galician|ARM64">
+      <Configuration>Release Galician</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release German|Win32">
       <Configuration>Release German</Configuration>
@@ -153,6 +225,10 @@
       <Configuration>Release German</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release German|ARM64">
+      <Configuration>Release German</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Greek|Win32">
       <Configuration>Release Greek</Configuration>
       <Platform>Win32</Platform>
@@ -160,6 +236,10 @@
     <ProjectConfiguration Include="Release Greek|x64">
       <Configuration>Release Greek</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Greek|ARM64">
+      <Configuration>Release Greek</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Hebrew|Win32">
       <Configuration>Release Hebrew</Configuration>
@@ -169,6 +249,10 @@
       <Configuration>Release Hebrew</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Hebrew|ARM64">
+      <Configuration>Release Hebrew</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Hungarian|Win32">
       <Configuration>Release Hungarian</Configuration>
       <Platform>Win32</Platform>
@@ -176,6 +260,10 @@
     <ProjectConfiguration Include="Release Hungarian|x64">
       <Configuration>Release Hungarian</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Hungarian|ARM64">
+      <Configuration>Release Hungarian</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Indonesian|Win32">
       <Configuration>Release Indonesian</Configuration>
@@ -185,6 +273,10 @@
       <Configuration>Release Indonesian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Indonesian|ARM64">
+      <Configuration>Release Indonesian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Italian|Win32">
       <Configuration>Release Italian</Configuration>
       <Platform>Win32</Platform>
@@ -192,6 +284,10 @@
     <ProjectConfiguration Include="Release Italian|x64">
       <Configuration>Release Italian</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Italian|ARM64">
+      <Configuration>Release Italian</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Japanese|Win32">
       <Configuration>Release Japanese</Configuration>
@@ -201,6 +297,10 @@
       <Configuration>Release Japanese</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Japanese|ARM64">
+      <Configuration>Release Japanese</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Korean|Win32">
       <Configuration>Release Korean</Configuration>
       <Platform>Win32</Platform>
@@ -208,6 +308,10 @@
     <ProjectConfiguration Include="Release Korean|x64">
       <Configuration>Release Korean</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Korean|ARM64">
+      <Configuration>Release Korean</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Lithuanian|Win32">
       <Configuration>Release Lithuanian</Configuration>
@@ -217,6 +321,10 @@
       <Configuration>Release Lithuanian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Lithuanian|ARM64">
+      <Configuration>Release Lithuanian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Malay|Win32">
       <Configuration>Release Malay</Configuration>
       <Platform>Win32</Platform>
@@ -224,6 +332,10 @@
     <ProjectConfiguration Include="Release Malay|x64">
       <Configuration>Release Malay</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Malay|ARM64">
+      <Configuration>Release Malay</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Polish|Win32">
       <Configuration>Release Polish</Configuration>
@@ -233,6 +345,10 @@
       <Configuration>Release Polish</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Polish|ARM64">
+      <Configuration>Release Polish</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Portuguese (Brazil)|Win32">
       <Configuration>Release Portuguese (Brazil)</Configuration>
       <Platform>Win32</Platform>
@@ -240,6 +356,10 @@
     <ProjectConfiguration Include="Release Portuguese (Brazil)|x64">
       <Configuration>Release Portuguese (Brazil)</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Portuguese (Brazil)|ARM64">
+      <Configuration>Release Portuguese (Brazil)</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Portuguese (Portugal)|Win32">
       <Configuration>Release Portuguese (Portugal)</Configuration>
@@ -249,6 +369,10 @@
       <Configuration>Release Portuguese (Portugal)</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Portuguese (Portugal)|ARM64">
+      <Configuration>Release Portuguese (Portugal)</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Punjabi|Win32">
       <Configuration>Release Punjabi</Configuration>
       <Platform>Win32</Platform>
@@ -256,6 +380,10 @@
     <ProjectConfiguration Include="Release Punjabi|x64">
       <Configuration>Release Punjabi</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Punjabi|ARM64">
+      <Configuration>Release Punjabi</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Romanian|Win32">
       <Configuration>Release Romanian</Configuration>
@@ -265,6 +393,10 @@
       <Configuration>Release Romanian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Romanian|ARM64">
+      <Configuration>Release Romanian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Russian|Win32">
       <Configuration>Release Russian</Configuration>
       <Platform>Win32</Platform>
@@ -272,6 +404,10 @@
     <ProjectConfiguration Include="Release Russian|x64">
       <Configuration>Release Russian</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Russian|ARM64">
+      <Configuration>Release Russian</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Serbian|Win32">
       <Configuration>Release Serbian</Configuration>
@@ -281,6 +417,10 @@
       <Configuration>Release Serbian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Serbian|ARM64">
+      <Configuration>Release Serbian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Slovak|Win32">
       <Configuration>Release Slovak</Configuration>
       <Platform>Win32</Platform>
@@ -288,6 +428,10 @@
     <ProjectConfiguration Include="Release Slovak|x64">
       <Configuration>Release Slovak</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Slovak|ARM64">
+      <Configuration>Release Slovak</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Slovenian|Win32">
       <Configuration>Release Slovenian</Configuration>
@@ -297,6 +441,10 @@
       <Configuration>Release Slovenian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Slovenian|ARM64">
+      <Configuration>Release Slovenian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Spanish|Win32">
       <Configuration>Release Spanish</Configuration>
       <Platform>Win32</Platform>
@@ -304,6 +452,10 @@
     <ProjectConfiguration Include="Release Spanish|x64">
       <Configuration>Release Spanish</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Spanish|ARM64">
+      <Configuration>Release Spanish</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Swedish|Win32">
       <Configuration>Release Swedish</Configuration>
@@ -313,6 +465,10 @@
       <Configuration>Release Swedish</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Swedish|ARM64">
+      <Configuration>Release Swedish</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Tatar|Win32">
       <Configuration>Release Tatar</Configuration>
       <Platform>Win32</Platform>
@@ -320,6 +476,10 @@
     <ProjectConfiguration Include="Release Tatar|x64">
       <Configuration>Release Tatar</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Tatar|ARM64">
+      <Configuration>Release Tatar</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Thai|Win32">
       <Configuration>Release Thai</Configuration>
@@ -329,6 +489,10 @@
       <Configuration>Release Thai</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Thai|ARM64">
+      <Configuration>Release Thai</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Turkish|Win32">
       <Configuration>Release Turkish</Configuration>
       <Platform>Win32</Platform>
@@ -336,6 +500,10 @@
     <ProjectConfiguration Include="Release Turkish|x64">
       <Configuration>Release Turkish</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Turkish|ARM64">
+      <Configuration>Release Turkish</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
     <ProjectConfiguration Include="Release Ukrainian|Win32">
       <Configuration>Release Ukrainian</Configuration>
@@ -345,6 +513,10 @@
       <Configuration>Release Ukrainian</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Ukrainian|ARM64">
+      <Configuration>Release Ukrainian</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release Vietnamese|Win32">
       <Configuration>Release Vietnamese</Configuration>
       <Platform>Win32</Platform>
@@ -352,6 +524,10 @@
     <ProjectConfiguration Include="Release Vietnamese|x64">
       <Configuration>Release Vietnamese</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release Vietnamese|ARM64">
+      <Configuration>Release Vietnamese</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -377,6 +553,7 @@
   <PropertyGroup>
     <OutDir Condition="'$(Platform)'=='Win32'">$(SolutionDir)bin\mpc-hc_x86\Lang\</OutDir>
     <OutDir Condition="'$(Platform)'=='x64'">$(SolutionDir)bin\mpc-hc_x64\Lang\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)bin\mpc-hc_arm64\Lang\</OutDir>
     <IntDir>$(SolutionDir)bin\obj\Release_$(Platform)\$(ProjectName)\$(Configuration)\</IntDir>
     <TargetName Condition="'$(Configuration)'=='Release Arabic'">$(ProjectName).ar</TargetName>
     <TargetName Condition="'$(Configuration)'=='Release Armenian'">$(ProjectName).hy</TargetName>
@@ -426,6 +603,7 @@
   <PropertyGroup Condition="'$(PlatformToolsetVersion)'=='140'">
     <OutDir Condition="'$(Platform)'=='Win32'">$(SolutionDir)bin15\mpc-hc_x86\Lang\</OutDir>
     <OutDir Condition="'$(Platform)'=='x64'">$(SolutionDir)bin15\mpc-hc_x64\Lang\</OutDir>
+    <OutDir Condition="'$(Platform)'=='ARM64'">$(SolutionDir)bin15\mpc-hc_arm64\Lang\</OutDir>
     <IntDir>$(SolutionDir)bin15\obj\Release_$(Platform)\$(ProjectName)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup>

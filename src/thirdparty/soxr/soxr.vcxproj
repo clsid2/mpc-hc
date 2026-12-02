@@ -9,6 +9,10 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|Win32">
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
@@ -16,6 +20,10 @@
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -44,21 +52,36 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='ARM64'">
+    <ClCompile>
+      <!-- Lets libsoxr recognise the target and use its NEON code paths. -->
+      <ForcedIncludeFiles>$(ProjectDir)soxr-arm64-compat.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="libsoxr\src\cr.c" />
     <ClCompile Include="libsoxr\src\cr32.c" />
     <ClCompile Include="libsoxr\src\cr32s.c" />
     <ClCompile Include="libsoxr\src\cr64.c" />
-    <ClCompile Include="libsoxr\src\cr64s.c" />
+    <ClCompile Include="libsoxr\src\cr64s.c">
+      <!-- 64-bit SIMD core; no NEON implementation exists (WITH_CR64S). -->
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="libsoxr\src\data-io.c" />
     <ClCompile Include="libsoxr\src\dbesi0.c" />
     <ClCompile Include="libsoxr\src\fft4g32.c" />
     <ClCompile Include="libsoxr\src\fft4g64.c" />
     <ClCompile Include="libsoxr\src\filter.c" />
     <ClCompile Include="libsoxr\src\pffft32s.c" />
-    <ClCompile Include="libsoxr\src\pffft64s.c" />
+    <ClCompile Include="libsoxr\src\pffft64s.c">
+      <!-- 64-bit SIMD core; no NEON implementation exists (WITH_CR64S). -->
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="libsoxr\src\util32s.c" />
-    <ClCompile Include="libsoxr\src\util64s.c" />
+    <ClCompile Include="libsoxr\src\util64s.c">
+      <!-- 64-bit SIMD core; no NEON implementation exists (WITH_CR64S). -->
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="libsoxr\src\soxr.c" />
     <ClCompile Include="libsoxr\src\vr32.c" />
   </ItemGroup>

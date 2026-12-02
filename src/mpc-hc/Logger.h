@@ -145,14 +145,17 @@ private:
 };
 
 
-#define MPCHC_LOG(TARGET, fmt, ...)  Logger<LogTargets::TARGET>::Log(__FUNCTION__, fmt, __VA_ARGS__)
-#define MPCHC_LOG2(TARGET, fmt, ...) Logger<LogTargets::TARGET>::Log2(fmt, __VA_ARGS__)
+// The format string travels inside __VA_ARGS__: "fmt, __VA_ARGS__" leaves a
+// trailing comma when there are no arguments, which only MSVC's traditional
+// preprocessor removes (ARM64 builds use the conforming one).
+#define MPCHC_LOG(TARGET, ...)  Logger<LogTargets::TARGET>::Log(__FUNCTION__, __VA_ARGS__)
+#define MPCHC_LOG2(TARGET, ...) Logger<LogTargets::TARGET>::Log2(__VA_ARGS__)
 
 #define PLAYER_LOG(...) MPCHC_LOG2(PLAYER, __VA_ARGS__)
 #define GRAPH_LOG(...) MPCHC_LOG2(GRAPH, __VA_ARGS__)
 #define BDA_LOG(...) MPCHC_LOG(BDA, __VA_ARGS__)
 #define SUBTITLES_LOG(...) MPCHC_LOG(SUBTITLES, __VA_ARGS__)
-#define YDL_LOG(fmt, ...) MPCHC_LOG2(YDL, fmt, __VA_ARGS__)
+#define YDL_LOG(...) MPCHC_LOG2(YDL, __VA_ARGS__)
 
 #define USE_LOGGER(s) (s.DebugLogMask & (int)LogTargets::PLAYER)
 #define USE_GRAPH_LOGGER(s) (s.DebugLogMask & (int)LogTargets::GRAPH)

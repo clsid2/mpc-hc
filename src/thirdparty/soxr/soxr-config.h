@@ -14,7 +14,13 @@
 #define WITH_CR32 1
 #define WITH_CR32S 1
 #define WITH_CR64 1
+/* libsoxr has no double-precision NEON core: dev64s.h only implements AVX,
+   so on ARM64 the 64-bit SIMD core falls back to the scalar one (WITH_CR64). */
+#if defined(_M_ARM64) || defined(_M_ARM64EC)
+#define WITH_CR64S 0
+#else
 #define WITH_CR64S 1
+#endif
 #define WITH_VR32 1
 
 #define WITH_HI_PREC_CLOCK 1

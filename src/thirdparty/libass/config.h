@@ -4,10 +4,17 @@
 
 #define CONFIG_SOURCEVERSION "0.17.1"
 /* ASM enabled */
+/* libass only ships x86 nasm assembly for Windows; on ARM64 its portable C
+   bitmap engine is used instead. */
+#if defined(_M_ARM64) || defined(_M_ARM64EC)
+#define CONFIG_ASM 0
+#define ARCH_X86 0
+#else
 #define CONFIG_ASM 1
 
 /* targeting a 32 - or 64 - bit x86 host architecture */
 #define ARCH_X86 1
+#endif
 
 /* found CoreText in System library */
 /* #undef CONFIG_CORETEXT */

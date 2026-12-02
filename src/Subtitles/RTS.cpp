@@ -22,6 +22,7 @@
 #include "stdafx.h"
 #include <cmath>
 #include <intrin.h>
+#include <mpc_simd.h>
 #include "ColorConvTable.h"
 #include "RTS.h"
 #include "../DSUtil/PathUtils.h"
@@ -411,16 +412,21 @@ void CWord::Transform_quick_SSE2(const CPoint& org)
         // round to integer
         __m128i __pointxRounded = _mm_cvtps_epi32(__pointx);
         __m128i __pointyRounded = _mm_cvtps_epi32(__pointy);
+        // Read the lanes through a plain array: the m128i_i32 union member is
+        // specific to MSVC's x86 __m128i.
+        int32_t __pointxLanes[4], __pointyLanes[4];
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(__pointxLanes), __pointxRounded);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(__pointyLanes), __pointyRounded);
 
         if (i == mPathPointsD4) { // last cycle
             for (int k = 0; k < mPathPointsM4; k++) {
-                mpPathPoints[i * 4 + k].x = __pointxRounded.m128i_i32[3 - k];
-                mpPathPoints[i * 4 + k].y = __pointyRounded.m128i_i32[3 - k];
+                mpPathPoints[i * 4 + k].x = __pointxLanes[3 - k];
+                mpPathPoints[i * 4 + k].y = __pointyLanes[3 - k];
             }
         } else {
             for (int k = 0; k < 4; k++) {
-                mpPathPoints[i * 4 + k].x = __pointxRounded.m128i_i32[3 - k];
-                mpPathPoints[i * 4 + k].y = __pointyRounded.m128i_i32[3 - k];
+                mpPathPoints[i * 4 + k].x = __pointxLanes[3 - k];
+                mpPathPoints[i * 4 + k].y = __pointyLanes[3 - k];
             }
         }
     }
@@ -552,16 +558,21 @@ void CWord::Transform_SSE2(const CPoint& org)
         // round to integer
         __m128i __pointxRounded = _mm_cvtps_epi32(__pointx);
         __m128i __pointyRounded = _mm_cvtps_epi32(__pointy);
+        // Read the lanes through a plain array: the m128i_i32 union member is
+        // specific to MSVC's x86 __m128i.
+        int32_t __pointxLanes[4], __pointyLanes[4];
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(__pointxLanes), __pointxRounded);
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(__pointyLanes), __pointyRounded);
 
         if (i == mPathPointsD4) { // last cycle
             for (int k = 0; k < mPathPointsM4; k++) {
-                mpPathPoints[i * 4 + k].x = __pointxRounded.m128i_i32[3 - k];
-                mpPathPoints[i * 4 + k].y = __pointyRounded.m128i_i32[3 - k];
+                mpPathPoints[i * 4 + k].x = __pointxLanes[3 - k];
+                mpPathPoints[i * 4 + k].y = __pointyLanes[3 - k];
             }
         } else {
             for (int k = 0; k < 4; k++) {
-                mpPathPoints[i * 4 + k].x = __pointxRounded.m128i_i32[3 - k];
-                mpPathPoints[i * 4 + k].y = __pointyRounded.m128i_i32[3 - k];
+                mpPathPoints[i * 4 + k].x = __pointxLanes[3 - k];
+                mpPathPoints[i * 4 + k].y = __pointyLanes[3 - k];
             }
         }
     }

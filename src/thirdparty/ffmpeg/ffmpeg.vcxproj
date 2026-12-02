@@ -9,6 +9,10 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|ARM64">
+      <Configuration>Debug</Configuration>
+      <Platform>ARM64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|Win32">
       <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
@@ -16,6 +20,10 @@
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|ARM64">
+      <Configuration>Release</Configuration>
+      <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
@@ -29,7 +37,11 @@
     <None Include="ffmpeg-msvc.mak" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="config.c" />
+    <ClCompile Include="config.c">
+      <!-- Not part of the library: ffmpeg-msvc.mak never compiles it either,
+           and it is written for GCC. Kept only so it shows up in the IDE. -->
+      <ExcludedFromBuild Condition="'$(Platform)'=='ARM64'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="config.h" />
@@ -45,6 +57,7 @@
   <Import Project="$(SolutionDir)src\platform.props" />
   <PropertyGroup Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
+    <ConfigurationType Condition="'$(Platform)'=='ARM64'">StaticLibrary</ConfigurationType>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
@@ -101,6 +114,597 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
   </ItemDefinitionGroup>
+  <PropertyGroup Condition="'$(Platform)'=='ARM64'">
+    <OutDir>$(SolutionDir)bin\lib\$(Configuration)_$(Platform)\</OutDir>
+    <IntDir>$(SolutionDir)bin\obj\$(Configuration)_$(Platform)\$(ProjectName)\</IntDir>
+    <TargetName>ffmpeg</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Platform)'=='ARM64'">
+    <PreBuildEvent>
+      <Command>"$(ProjectDir)gen_ffversion.bat"</Command>
+      <Message>Generating libavutil/ffversion.h</Message>
+    </PreBuildEvent>
+    <ClCompile>
+      <CompileAs>CompileAsC</CompileAs>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DisableSpecificWarnings>4018;4146;4244;4305;4554;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <!-- The arm64 directory comes first: it shadows the generated x86 config.h. -->
+      <AdditionalIncludeDirectories>$(ProjectDir)arm64;$(ProjectDir);$(ProjectDir)..\LAVFilters\src\ffmpeg;$(ProjectDir)..\LAVFilters\src\ffmpeg\compat\atomics\win32;$(ProjectDir)..\soxr\libsoxr\src;$(ProjectDir)..\zlib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_ISOC99_SOURCE;_FILE_OFFSET_BITS=64;_LARGEFILE_SOURCE;_USE_MATH_DEFINES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;ZLIB_CONST;HAVE_AV_CONFIG_H;WINVER=0x0600;_WIN32_WINNT=0x0600;WIN64=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Lib>
+      <TargetMachine>MachineARM64</TargetMachine>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('Debug')) And '$(Platform)'=='ARM64'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="$(Configuration.Contains('Release')) And '$(Platform)'=='ARM64'">
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup Condition="'$(Platform)'=='ARM64'">
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\ac3_parser.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\adts_parser.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\allcodecs.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\avcodec.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\avdct.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\bitstream.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\bitstream_filters.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\bsf.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\codec_desc.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\codec_par.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\decode.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\encode.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\faandct.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\faanidct.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\fdctdsp.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\file_open.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\get_buffer.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\idctdsp.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\imgconvert.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\jfdctfst.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\jfdctint.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\jni.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\jrevdct.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\mathtables.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\options.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\packet.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\parser.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\parsers.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\profiles.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\pthread.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\pthread_frame.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\pthread_slice.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\raw.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\simple_idct.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavcodec\utils.c">
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavcodec\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Platform)'=='ARM64'">
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\af_aresample.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\af_atempo.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\af_biquads.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\allfilters.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\audio.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\avfilter.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\avfiltergraph.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\buffersink.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\buffersrc.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\formats.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\framepool.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\framequeue.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\graphparser.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\pthread.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavfilter\video.c">
+      <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavfilter\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Platform)'=='ARM64'">
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\adler32.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\aes.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\aes_ctr.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\audio_fifo.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\avsscanf.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\avstring.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\base64.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\blowfish.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\bprint.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\buffer.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\camellia.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\cast5.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\channel_layout.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\cpu.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\crc.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\des.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\dict.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\display.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\dovi_meta.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\downmix_info.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\encryption_info.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\error.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\eval.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\fifo.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\file.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\file_open.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\film_grain_params.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\fixed_dsp.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\float_dsp.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\frame.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\hash.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\hdr_dynamic_metadata.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\hmac.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\hwcontext.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\imgutils.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\integer.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\intmath.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\lfg.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\lls.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\log.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\log2_tab.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\mastering_display_metadata.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\mathematics.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\md5.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\mem.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\murmur3.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\opt.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\parseutils.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\pixdesc.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\pixelutils.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\random_seed.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\rational.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\rc4.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\refstruct.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\reverse.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\ripemd.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\samplefmt.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\sha.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\sha512.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\side_data.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\slicethread.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\spherical.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\stereo3d.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\tea.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\threadmessage.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\time.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\timecode.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\timestamp.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\tree.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\twofish.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\tx.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\tx_double.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\tx_float.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\tx_int32.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\utils.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\video_enc_params.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\xga_font_data.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libavutil\xtea.c">
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)libavutil\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Platform)'=='ARM64'">
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\audioconvert.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\dither.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\options.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\rematrix.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\resample.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\resample_dsp.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\soxr_resample.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\swresample.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\LAVFilters\src\ffmpeg\libswresample\swresample_frame.c">
+      <ObjectFileName>$(IntDir)libswresample\</ObjectFileName>
+    </ClCompile>
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

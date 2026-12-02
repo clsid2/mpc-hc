@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include <MMReg.h>
 #include "AudioHelper.h"
+#include <mpc_simd.h>
 
 #define limit(a, x, b) if (x < a) { x = a; } else if (x > b) { x = b; }
 

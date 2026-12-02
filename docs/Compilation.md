@@ -13,6 +13,7 @@
     - C++ ATL
     - C++ MFC
     - Windows 10 SDK (10.0.17763.0 or any other version)
+    - For ARM64 builds, additionally: "MSVC C++ ARM64/ARM64EC build tools" and "C++ MFC for latest build tools (ARM64/ARM64EC)"
 2. Install the Windows 8.1 SDK → <https://go.microsoft.com/fwlink/p/?LinkId=323507>
     - When choosing which features to install you only need to select "Windows Software Development Kit".
     - Alternatively you can use Windows 10 SDK, but then resulting binaries will require at least Windows 7 SP1, so you lose compatibility with Windows 7 RTM.
@@ -149,6 +150,36 @@ stable version instead of the latest development version.
 9. You now have **mpcresources.XX.dll** under **C:\mpc-hc\bin\mpc-hc_x86\Lang**
 
 Alternatively, you can use **build.bat** that can build everything for you (run: `build.bat help` for more info).
+
+### Building for Windows on ARM (ARM64)
+
+The solutions carry an **ARM64** platform next to Win32 and x64:
+
+```text
+build.bat ARM64
+```
+
+The result is **mpc-hc64.exe** under **C:\mpc-hc\bin\mpc-hc_arm64**. It can be built either
+natively on an ARM64 machine or cross-compiled from an x64 one; **build.bat** picks the host
+tools to match. ARM64 always uses the Windows 10 SDK, since the 8.1 SDK has no ARM64 libraries,
+regardless of `MPCHC_WINSDK_VER`.
+
+Differences from the x86/x64 builds:
+
+* The SSE2 code (subtitle rasteriser, subpicture blending, audio helpers) is compiled through
+  `include/mpc_simd.h`, which maps the `_mm_*` intrinsics onto NEON using
+  [sse2neon](https://github.com/DLTcollab/sse2neon). Code paths wider than 128 bit (AVX2) have
+  no NEON equivalent and are compiled out; `MPC_HAVE_AVX2` marks them.
+* Because sse2neon requires it, ARM64 is compiled with `/Zc:preprocessor`.
+* The internal FFmpeg subset is built by MSBuild straight from the LAV Filters FFmpeg sources
+  (portable C, no assembly), so an MSYS environment is **not** needed for it. The x86/x64
+  builds still go through `ffmpeg-msvc.mak`.
+* libass uses its portable C bitmap engine: the SIMD it ships for Windows is x86 nasm only.
+* API hooking is unavailable - MinHook implements x86/x64 trampolines only. MPC-HC runs
+  unhooked, which disables the "add external filter" dialogs, the `/filter` command line
+  switch, and a handful of GDI/theme drawing workarounds.
+* LAV Filters are not part of the ARM64 configuration yet, so the ARM64 player relies on
+  DirectShow filters registered on the system.
 
 
 ## Part I: Building the installer

@@ -17,6 +17,7 @@
 #include "../DSUtil/DSMPropertyBag.h"
 #include  <comutil.h>
 #include <ppl.h>
+#include <mpc_simd.h>
 
 std::string ConsumeAttribute(const char** ppsz_subtitle, std::string& attribute_value) {
     const char* psz_subtitle = *ppsz_subtitle;

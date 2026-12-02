@@ -22,7 +22,7 @@
 #include "stdafx.h"
 #include "MemSubPic.h"
 
-#include <emmintrin.h>
+#include <mpc_simd.h>
 #include "stb/stb_image.h"
 #include "stb/stb_image_resize2.h"
 
