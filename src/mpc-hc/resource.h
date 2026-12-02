@@ -1909,6 +1909,9 @@
 #define IDS_MODERN_THEME_STYLE_WINDOWS11 58061
 #define IDS_PPAGEADVANCED_SUB_GLYPH_CACHE_MB 58062
 #define IDS_INFOBAR_ALBUM               58063
+#define IDS_FAVORITES_ADD_TITLE         58064
+#define IDS_FAVORITES_ADD_PROMPT        58065
+#define IDS_FAVORITES_ADD_PATH          58066
 
 // Next default values for new objects
 // 
