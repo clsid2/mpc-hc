@@ -52,6 +52,10 @@ private:
     CFont m_font;
     void ScaleFont();
 
+    int m_columnDpi = 96; // DPI the list columns were last sized for
+    void SizeTimeColumns();
+    void RescaleColumns();
+
 	int m_itemHeight = 0;
 	bool createdWindow;
 
