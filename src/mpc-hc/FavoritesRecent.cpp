@@ -435,7 +435,7 @@ void CFavoritesRecent::PlayFavoriteFile(const CString& fav)
     }
 
     if (!m_frame.IsPlaylistFile(CString(firstFile).MakeLower()) || PathUtils::IsURL(firstFile)) {
-        m_frame.m_wndPlaylistBar.SetCurLabel(ff.Name);
+        m_frame.PlaylistBar().SetCurLabel(ff.Name);
     }
     m_frame.PlaylistBar().SetCurLabel(ff.Name);
 
