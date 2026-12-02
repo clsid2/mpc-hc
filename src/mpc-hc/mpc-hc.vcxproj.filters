@@ -417,6 +417,7 @@
     <ClCompile Include="SubtitleController.cpp" />
     <ClCompile Include="ShaderController.cpp" />
     <ClCompile Include="CommandLine.cpp" />
+    <ClCompile Include="CommandLineParse.cpp" />
     <ClCompile Include="mplayerc.cpp" />
     <ClCompile Include="Profile.cpp" />
     <ClCompile Include="Playlist.cpp" />
