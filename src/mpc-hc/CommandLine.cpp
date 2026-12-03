@@ -51,22 +51,6 @@ BOOL CCommandLine::ReceiveCommandLine(const COPYDATASTRUCT* pCDS)
     return TRUE;
 }
 
-void CCommandLine::UnpackCommandLine(const COPYDATASTRUCT* pCDS, std::list<CString>& cmdln)
-{
-    DWORD len = *((DWORD*)pCDS->lpData);
-    TCHAR* pBuff = (TCHAR*)((DWORD*)pCDS->lpData + 1);
-    TCHAR* pBuffEnd = pBuff + (pCDS->cbData - sizeof(DWORD)) / sizeof(TCHAR);
-
-    while (len-- > 0 && pBuff < pBuffEnd) {
-        // the sender is another process, so do not trust it to terminate the last string
-        size_t n = wcsnlen(pBuff, pBuffEnd - pBuff);
-        CString str(pBuff, (int)n);
-        pBuff += n + 1;
-
-        cmdln.push_back(str);
-    }
-}
-
 // Queue a command line and return at once. Everything that acts on it probes the filesystem,
 // and a path on an unreachable share blocks that for half a minute. While it ran inside the
 // WM_COPYDATA handler the window was not pumping messages, so Windows marked it as not
@@ -401,40 +385,12 @@ void CCommandLine::ProcessCommandLine(std::list<CString>& cmdln, ULONGLONG tArri
     }
 }
 
-static const CString ydl_whitelist[] = {
-    _T("youtube.com/"),
-    _T("youtu.be/"),
-    _T("twitch.tv/"),
-    _T("twitch.com/"),
-    _T("instagram.com/"),
-    _T("facebook.com/"),
-    _T("tiktok.com/"),
-    _T("vimeo.com/"),
-    _T("dailymotion.com/"),
-    _T("crunchyroll.com/"),
-    _T("bbc.co.uk/"),
-    _T("pornhub.com/"),
-    _T("xvideos.com/"),
-    _T("xhamster.com/"),
-    _T("youporn.com/"),
-    _T("tnaflix.com/"),
-};
-
 static const CString ydl_blacklist[] = {
     _T("googlevideo.com/videoplayback"), // already processed URL
     _T("googlevideo.com/api/manifest"),
     _T("@127.0.0.1:"), // local URL
     _T("saunalahti.fi/")
 };
-
-bool CCommandLine::IsOnYDLWhitelist(CString url) {
-    for (int i = 0; i < _countof(ydl_whitelist); i++) {
-        if (url.Find(ydl_whitelist[i]) >= 0) {
-            return true;
-        }
-    }
-    return false;
-}
 
 bool CCommandLine::CanSendToYoutubeDL(const CString url)
 {
