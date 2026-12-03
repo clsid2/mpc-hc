@@ -1820,6 +1820,7 @@ void CSubtitleController::SetSubtitle(const SubtitleInput& subInput, bool skip_l
 
     ResetAutoCopySubtitle();
 
+    CComPtr<ISubStream> pSubresyncStream;
     {
         CAutoLock cAutoLock(&m_csSubLock);
 
@@ -1871,22 +1872,23 @@ void CSubtitleController::SetSubtitle(const SubtitleInput& subInput, bool skip_l
 
         if (m_graph.m_pCAP) {
             g_bExternalSubtitle = (std::find(m_ExternalSubstreams.cbegin(), m_ExternalSubstreams.cend(), subInput.pSubStream) != m_ExternalSubstreams.cend());
-            bool use_subresync = false;
             if (auto pRTS = dynamic_cast<CRenderedTextSubtitle*>((ISubStream*)m_pCurrentSubInput.pSubStream)) {
 #if USE_LIBASS
                 if (!pRTS->m_LibassContext.IsLibassActive())
 #endif
-                    use_subresync = true;
-            }
-            if (use_subresync) {
-                m_frame.SubresyncBar().SetSubtitle(subInput.pSubStream, m_graph.m_pCAP->GetFPS(), g_bExternalSubtitle);
-            } else {
-                m_frame.SubresyncBar().SetSubtitle(nullptr, m_graph.m_pCAP->GetFPS(), g_bExternalSubtitle);
+                    pSubresyncStream = m_pCurrentSubInput.pSubStream;
             }
             // an index into the previous track's subresync list means nothing for the new one
             m_nCurSubtitle = -1;
             m_lSubtitleShift = 0;
         }
+    }
+
+    // The subresync bar fills its list with messages sent to the UI thread, so it must not run
+    // under m_csSubLock: during an open this is the graph thread, and a UI thread waiting for the
+    // lock would never answer. The bar takes the lock itself while it copies the subtitle.
+    if (m_graph.m_pCAP) {
+        m_frame.SubresyncBar().SetSubtitle(pSubresyncStream, m_graph.m_pCAP->GetFPS(), g_bExternalSubtitle);
     }
 
     if (m_graph.m_pCAP && s.fEnableSubtitles) {
@@ -2596,9 +2598,18 @@ void CSubtitleController::UpdateSubtitleRenderingParameters()
         return;
     }
 
-    bool bInvalidate = ApplySubtitleRenderingParameters((ISubStream*)m_pCurrentSubInput.pSubStream, false);
-    if (m_pSecondarySubInput.pSubStream) {
-        bInvalidate |= ApplySubtitleRenderingParameters((ISubStream*)m_pSecondarySubInput.pSubStream, true);
+    // An open replaces these on the graph thread, so take references under the lock and apply to
+    // those. Only the copy is locked: ApplySubtitleRenderingParameters locks for its own writes.
+    CComPtr<ISubStream> pSubStream, pSecondarySubStream;
+    {
+        CAutoLock cAutoLock(&m_csSubLock);
+        pSubStream = m_pCurrentSubInput.pSubStream;
+        pSecondarySubStream = m_pSecondarySubInput.pSubStream;
+    }
+
+    bool bInvalidate = ApplySubtitleRenderingParameters(pSubStream, false);
+    if (pSecondarySubStream) {
+        bInvalidate |= ApplySubtitleRenderingParameters(pSecondarySubStream, true);
     }
     if (bInvalidate) {
         m_graph.m_pCAP->Invalidate();

@@ -66,7 +66,6 @@ public:
     CComQIPtr<IDirectVobSub2> m_pDVS2;
 
     CCritSec m_csSubLock;
-    CCritSec m_csSubtitleManagementLock;
 
     CList<SubtitleInput> m_pSubStreams;
     std::list<ISubStream*> m_ExternalSubstreams;
