@@ -5482,13 +5482,14 @@ void CMainFrame::OnDropFiles(std::list<CStringW>& slFiles, DROPEFFECT dropEffect
         return;
     }
 
-    if (GetMediaState() == State_Running) {
+    // an append leaves the current file playing
+    if (!bAppend && GetMediaState() == State_Running) {
         MediaControlPause(true);
     }
 
     // load http url with youtube-dl, if available
     if (m_cmdline.CanSendToYoutubeDL(slFiles.front())) {
-        if (!CloseMediaBeforeOpen()) {
+        if (!bAppend && !CloseMediaBeforeOpen()) {
             return;
         }
         if (m_cmdline.ProcessYoutubeDLURL(slFiles.front(), bAppend)) {
