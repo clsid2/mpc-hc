@@ -261,6 +261,10 @@ CAppSettings::CAppSettings()
     , nJpegQuality(90)
     , bEnableCoverArt(true)
     , nCoverArtSizeLimit(600)
+    , bEnableCasting(true)
+    , nCastServerPort(13580)
+    , bCastIgnoreFormatSupport(false)
+    , bCastAutoPlayNext(true)
     , DebugLogMask(0)
     , iLAVGPUDevice(DWORD_MAX)
     , nCmdVolume(0)
@@ -1372,6 +1376,11 @@ void CAppSettings::SaveSettings(bool write_full_history /* = false */)
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_COVER_ART, bEnableCoverArt);
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_COVER_ART_SIZE_LIMIT, nCoverArtSizeLimit);
 
+    pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_ENABLE_CASTING, bEnableCasting);
+    pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_CAST_SERVER_PORT, nCastServerPort);
+    pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_CAST_IGNORE_FORMAT_SUPPORT, bCastIgnoreFormatSupport);
+    pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_CAST_AUTOPLAYNEXT, bCastAutoPlayNext);
+
     pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_LOGGING, DebugLogMask);
 
     VERIFY(pApp->WriteProfileInt(IDS_R_SETTINGS, IDS_RS_SUBTITLE_RENDERER,
@@ -2347,6 +2356,14 @@ void CAppSettings::LoadSettings()
     bEnableCoverArt = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_COVER_ART, TRUE);
     nCoverArtSizeLimit = pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_COVER_ART_SIZE_LIMIT, 600);
 
+    bEnableCasting = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_ENABLE_CASTING, TRUE);
+    nCastServerPort = pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_CAST_SERVER_PORT, 13580);
+    if (nCastServerPort < 1024 || nCastServerPort > 65535) {
+        nCastServerPort = 13580;
+    }
+    bCastIgnoreFormatSupport = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_CAST_IGNORE_FORMAT_SUPPORT, FALSE);
+    bCastAutoPlayNext = !!pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_CAST_AUTOPLAYNEXT, TRUE);
+
     DebugLogMask = pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_LOGGING, 0);
 
     eSubtitleRenderer = static_cast<SubtitleRenderer>(pApp->GetProfileInt(IDS_R_SETTINGS, IDS_RS_SUBTITLE_RENDERER, static_cast<int>(SubtitleRenderer::INTERNAL)));
@@ -2829,6 +2846,7 @@ void CAppSettings::ParseCommandLine(std::list<CString>& cmdln)
     cmdlnDVBScan.ulSymbolRate = 0;
     cmdlnDVBScan.strOutputPath.Empty();
     cmdlnDVBScan.bSaveChannels = false;
+    strCastTo.Empty();
 
     auto pos = cmdln.begin();
     while (pos != cmdln.end()) {
@@ -2883,6 +2901,14 @@ void CAppSettings::ParseCommandLine(std::list<CString>& cmdln)
                 if (setVolumeVal >= 0 && setVolumeVal <= 100) {
                     nCmdVolume = setVolumeVal;
                     nCLSwitches |= CLSW_VOLUME;
+                } else {
+                    nCLSwitches |= CLSW_UNRECOGNIZEDSWITCH;
+                }
+            } else if (sw == _T("castto") && pos != cmdln.end()) {
+                strCastTo = *pos++;
+                strCastTo.Trim();
+                if (!strCastTo.IsEmpty()) {
+                    nCLSwitches |= CLSW_CASTTO;
                 } else {
                     nCLSwitches |= CLSW_UNRECOGNIZEDSWITCH;
                 }
@@ -3139,6 +3165,148 @@ void CAppSettings::AddFav(favtype ft, CString s)
     SetFav(ft, sl);
 }
 
+// The fields of a saved cast device, in the order they are stored. New ones
+// are only ever appended, so an entry written by an older version simply runs
+// out early and what is missing keeps its default.
+enum {
+    CASTDEV_PROTOCOL, CASTDEV_ID, CASTDEV_NAME, CASTDEV_USERNAME, CASTDEV_ADDRESS,
+    CASTDEV_PORT, CASTDEV_LOCATION, CASTDEV_FLAGS, CASTDEV_FORMATS, CASTDEV_MODEL,
+    CASTDEV_MAXCHANNELS, CASTDEV_REENCODE,
+    CASTDEV_FIELDS
+};
+
+// The Sink list of a chatty renderer runs to kilobytes. What is kept is enough
+// to answer "can this device play this file"; a device whose list is longer
+// than this is simply treated as not having answered.
+#define CASTDEV_MAX_FORMATS 4096
+
+// One entry is its fields joined with ';'. The general ImplodeEsc() escapes
+// the separator but not the escape character itself, so a field ending in a
+// backslash -- a device names itself over the network and may name itself
+// anything -- would be read back as an escaped separator, losing the
+// backslash and merging with the field behind it, which shifts everything
+// after it into the wrong slot. These two escape both characters. They read
+// back everything the old pair wrote, because no field written by it could
+// have held a backslash without already having been broken by one.
+static CString CastImplodeFields(const CAtlList<CString>& fields)
+{
+    CString joined;
+    for (POSITION pos = fields.GetHeadPosition(); pos;) {
+        CString field = fields.GetNext(pos);
+        field.Replace(_T("\\"), _T("\\\\")); // first, or it would escape the escapes
+        field.Replace(_T(";"), _T("\\;"));
+        joined += field;
+        if (pos) {
+            joined += _T(';');
+        }
+    }
+    return joined;
+}
+
+static void CastExplodeFields(const CString& stored, std::vector<CString>& fields)
+{
+    fields.clear();
+    CString field;
+    for (int i = 0; i < stored.GetLength(); i++) {
+        const TCHAR c = stored[i];
+        if (c == _T('\\') && i + 1 < stored.GetLength()) {
+            field += stored[++i]; // whatever follows the escape is literal
+        } else if (c == _T(';')) {
+            fields.emplace_back(field.Trim());
+            field.Empty();
+        } else {
+            field += c;
+        }
+    }
+    fields.emplace_back(field.Trim());
+}
+
+void CAppSettings::GetCastDevices(std::vector<CastSavedDevice>& devices) const
+{
+    devices.clear();
+
+    for (int i = 0; ; i++) {
+        CString entry;
+        entry.Format(_T("Device%d"), i);
+        const CString stored = AfxGetApp()->GetProfileString(IDS_R_CASTDEVICES, entry);
+        if (stored.IsEmpty()) {
+            break;
+        }
+
+        std::vector<CString> fields;
+        CastExplodeFields(stored, fields);
+        fields.resize(CASTDEV_FIELDS);
+
+        CastSavedDevice dev;
+        dev.protocol = fields[CASTDEV_PROTOCOL] == _T("dlna") ? CastProtocol::Dlna : CastProtocol::Chromecast;
+        dev.id = fields[CASTDEV_ID];
+        dev.name = fields[CASTDEV_NAME];
+        dev.userName = fields[CASTDEV_USERNAME];
+        dev.address = fields[CASTDEV_ADDRESS];
+        dev.port = (UINT)_ttoi(fields[CASTDEV_PORT]);
+        dev.location = fields[CASTDEV_LOCATION];
+        const int flags = _ttoi(fields[CASTDEV_FLAGS]);
+        dev.supportsVideo = !!(flags & 1);
+        dev.supportsAudio = !!(flags & 2);
+        dev.formats = fields[CASTDEV_FORMATS];
+        // written since the receiver capabilities became a per-model question;
+        // an older entry has none and picks one up when it is next connected to
+        dev.model = fields[CASTDEV_MODEL];
+        dev.maxAudioChannels = _ttoi(fields[CASTDEV_MAXCHANNELS]);
+        // written since the reactive re-encode override was added; an older
+        // entry has none (empty -> 0 -> off), and picks one up if the user sets it
+        dev.reencodeAudio = _ttoi(fields[CASTDEV_REENCODE]) != 0;
+        if (!dev.id.IsEmpty()) {
+            devices.emplace_back(std::move(dev));
+        }
+    }
+}
+
+void CAppSettings::SetCastDevices(const std::vector<CastSavedDevice>& devices)
+{
+    AfxGetApp()->WriteProfileString(IDS_R_CASTDEVICES, nullptr, nullptr);
+
+    // A device names itself over the network and may name itself anything.
+    // Only the characters that would break the file the settings are written
+    // to in portable mode are taken out; the name is otherwise kept whole,
+    // and what a menu needs doing to it is done where the menu is built.
+    auto storable = [](const CString & text) {
+        CString s(text);
+        for (int i = 0; i < s.GetLength(); i++) {
+            if (s[i] < _T(' ')) {
+                s.SetAt(i, _T(' '));
+            }
+        }
+        return s;
+    };
+
+    int i = 0;
+    for (const CastSavedDevice& dev : devices) {
+        CAtlList<CString> fields;
+        fields.AddTail(dev.protocol == CastProtocol::Dlna ? CString(_T("dlna")) : CString(_T("cc")));
+        fields.AddTail(storable(dev.id));
+        fields.AddTail(storable(dev.name));
+        fields.AddTail(storable(dev.userName));
+        fields.AddTail(storable(dev.address));
+        CString number;
+        number.Format(_T("%u"), dev.port);
+        fields.AddTail(number);
+        fields.AddTail(storable(dev.location));
+        number.Format(_T("%d"), (dev.supportsVideo ? 1 : 0) | (dev.supportsAudio ? 2 : 0));
+        fields.AddTail(number);
+        fields.AddTail(dev.formats.GetLength() <= CASTDEV_MAX_FORMATS ? storable(dev.formats) : CString());
+        fields.AddTail(storable(dev.model));
+        number.Format(_T("%d"), dev.maxAudioChannels);
+        fields.AddTail(number);
+        number.Format(_T("%d"), dev.reencodeAudio ? 1 : 0);
+        fields.AddTail(number);
+
+        CString entry;
+        entry.Format(_T("Device%d"), i++);
+        AfxGetApp()->WriteProfileString(IDS_R_CASTDEVICES, entry, CastImplodeFields(fields));
+    }
+}
+
 CBDAChannel* CAppSettings::FindChannelByPref(int nPrefNumber)
 {
     auto it = find_if(m_DVBChannels.begin(), m_DVBChannels.end(), [&](CBDAChannel const & channel) {
@@ -3379,6 +3547,34 @@ void CAppSettings::CRecentFileListWithMoreInfo::UpdateCurrentFilePosition(REFERE
             WriteMediaHistoryEntry(rfe_array[idx]);
         }
     }
+}
+
+void CAppSettings::CRecentFileListWithMoreInfo::UpdateFilePosition(CStringW fn, REFERENCE_TIME time) {
+    const CStringW hash = getRFEHash(fn);
+    for (size_t i = 0; i < rfe_array.GetCount(); i++) {
+        if (rfe_array[i].hash != hash) {
+            continue;
+        }
+        rfe_array[i].filePosition = time;
+        // Writing another file's entry must not disturb what is remembered
+        // about the one being played, which is what the throttling above reads.
+        const REFERENCE_TIME persisted = persistedFilePosition;
+        WriteMediaHistoryEntry(rfe_array[i]);
+        if (hash != current_rfe_hash) {
+            persistedFilePosition = persisted;
+        }
+        return;
+    }
+}
+
+REFERENCE_TIME CAppSettings::CRecentFileListWithMoreInfo::GetFilePosition(CStringW fn) {
+    const CStringW hash = getRFEHash(fn);
+    for (size_t i = 0; i < rfe_array.GetCount(); i++) {
+        if (rfe_array[i].hash == hash) {
+            return rfe_array[i].filePosition;
+        }
+    }
+    return 0;
 }
 
 REFERENCE_TIME CAppSettings::CRecentFileListWithMoreInfo::GetCurrentFilePosition() {
