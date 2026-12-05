@@ -1999,6 +1999,7 @@
 #define IDS_CASTTEST_BUSY               58105
 #define IDS_CASTTEST_ASK_HEAR           58106
 #define IDS_CASTTEST_ASK_SURROUND       58107
+#define IDS_CAST_DEVICE_LOST            58108
 
 // Next default values for new objects
 // 

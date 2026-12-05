@@ -42,6 +42,10 @@
 // PLAYING must not have its seekbar run away on an extrapolation nothing
 // renews any more.
 #define MAX_EXTRAPOLATION_MS  (3ull * POLL_INTERVAL_MS)
+// How long the clock has to stand still while playing before the log says so;
+// a stall is only declared later, by CastDeviceStalled()
+#define STALL_NOTICE_MS       10000ull
+#define STALL_END_MARGIN_SEC  5.0  // a clock stopped this close to the end is the end, not a stall
 
 namespace
 {
@@ -673,6 +677,7 @@ void CDlnaTarget::StopCasting()
     std::lock_guard<std::mutex> lock(m_mutex);
     m_state = CastTargetState::Idle;
     m_failReason.Empty();
+    m_failKind = CastFailureKind::Refused;
     m_canSeek = true;
     m_position = m_duration = 0.0;
     m_positionTick = 0;
@@ -716,6 +721,12 @@ CString CDlnaTarget::GetFailureReason() const
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     return m_failReason;
+}
+
+CastFailureKind CDlnaTarget::GetFailureKind() const
+{
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_failKind;
 }
 
 double CDlnaTarget::GetPosition() const
@@ -770,14 +781,16 @@ void CDlnaTarget::SetState(CastTargetState state)
     }
 }
 
-void CDlnaTarget::Fail(const CString& reason)
+void CDlnaTarget::Fail(const CString& reason, CastFailureKind kind)
 {
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         m_failReason = reason;
+        m_failKind = kind;
     }
     TRACE(_T("DlnaTarget: failed: %s\n"), reason.GetString());
-    CASTING_LOG(_T("dlna: the session failed: %s"), reason.GetString());
+    CASTING_LOG(_T("dlna: the session failed%s: %s"),
+                kind == CastFailureKind::Lost ? _T(", the device is gone") : _T(""), reason.GetString());
     SetState(CastTargetState::Failed);
 }
 
@@ -927,6 +940,12 @@ void CDlnaTarget::RunCommand(const Command& cmd)
             m_stopIssued = false;
             m_uriConfirmed = false;
             m_foreignURIPolls = 0;
+            m_mediaSize = load.size;
+            m_lastRelTime = -1.0;
+            m_frozenSince = 0;
+            m_clockSeenMoving = false;
+            m_pauseIssued = false;
+            m_stallNoticed = false;
             m_pendingSeek = load.param > 0.0 ? load.param : -1.0;
             UpdatePosition(0.0, load.duration);
 
@@ -959,12 +978,16 @@ void CDlnaTarget::RunCommand(const Command& cmd)
         case Command::Type::Play:
             CASTING_LOG(_T("dlna: -> Play"));
             if (AvTransport("Play", "<InstanceID>0</InstanceID><Speed>1</Speed>", response)) {
+                m_pauseIssued = false;
                 SetState(CastTargetState::Playing);
             }
             break;
         case Command::Type::Pause:
             CASTING_LOG(_T("dlna: -> Pause"));
             if (AvTransport("Pause", "<InstanceID>0</InstanceID>", response)) {
+                // a renderer that goes on saying PLAYING once paused is not
+                // to be taken for one that has stalled
+                m_pauseIssued = true;
                 SetState(CastTargetState::Paused);
             }
             break;
@@ -1014,13 +1037,17 @@ void CDlnaTarget::RunCommand(const Command& cmd)
 bool CDlnaTarget::AvTransport(const CStringA& action, const CStringA& args, CStringA& response)
 {
     CString fault;
-    if (Dlna::SoapCall(m_controlURL, AVTRANSPORT_SERVICE, action, args, response, fault, m_hStopEvent)) {
+    Dlna::SoapStatus status;
+    if (Dlna::SoapCall(m_controlURL, AVTRANSPORT_SERVICE, action, args, response, fault, m_hStopEvent, &status)) {
         return true;
     }
     // A stop on the way out is allowed to fail quietly; anything else the user
-    // asked for has to surface, with whatever the device said about it.
+    // asked for has to surface, with whatever the device said about it. A
+    // device that answered refused the action; one that sent nothing back at
+    // all is not there to refuse anything.
     if (!m_stopIssued && WaitForSingleObject(m_hStopEvent, 0) != WAIT_OBJECT_0) {
-        Fail(fault.IsEmpty() ? CString(action) : fault);
+        Fail(fault.IsEmpty() ? CString(action) : fault,
+             status.httpStatus == 0 ? CastFailureKind::Lost : CastFailureKind::Refused);
     }
     return false;
 }
@@ -1163,7 +1190,7 @@ void CDlnaTarget::Poll()
             return;
         }
         if (++m_pollFailures >= MAX_POLL_FAILURES) {
-            Fail(fault.IsEmpty() ? CString(_T("device stopped responding")) : fault);
+            Fail(fault.IsEmpty() ? CString(_T("device stopped responding")) : fault, CastFailureKind::Lost);
         }
         return;
     }
@@ -1177,6 +1204,7 @@ void CDlnaTarget::Poll()
 
     // GetPositionInfo also tells us whether the device is still on our URI:
     // another controller pointing it elsewhere ends our session.
+    double relTime = -1.0;
     if (Dlna::SoapCall(m_controlURL, AVTRANSPORT_SERVICE, "GetPositionInfo",
                        "<InstanceID>0</InstanceID>", response, fault, m_hStopEvent)) {
         // A renderer does not adopt the new URI the moment SetAVTransportURI
@@ -1208,7 +1236,8 @@ void CDlnaTarget::Poll()
         // device is only believed when we have no length of our own.
         const double trackDuration = m_localDuration > 0.0 ? m_localDuration
                                      : ParseDuration(Dlna::GetElementText(response, "TrackDuration"));
-        UpdatePosition(ParseDuration(Dlna::GetElementText(response, "RelTime")), trackDuration, true);
+        relTime = ParseDuration(Dlna::GetElementText(response, "RelTime"));
+        UpdatePosition(relTime, trackDuration, true);
     } else {
         // The transport may well still say PLAYING, but its clock is out of
         // reach, so the last reading must not be carried forward any further:
@@ -1216,6 +1245,10 @@ void CDlnaTarget::Poll()
         // seekbar racing to the end on an extrapolation nothing renews.
         std::lock_guard<std::mutex> lock(m_mutex);
         m_positionAdvancing = false;
+    }
+
+    if (CheckStall(playing, relTime)) {
+        return;
     }
 
     if (playing) {
@@ -1239,6 +1272,91 @@ void CDlnaTarget::Poll()
             SetState(CastTargetState::Ended);
         }
     }
+}
+
+// A receiver dropped into network standby -- a television switched off with
+// its remote -- can go on answering AVTransport from its network chip with the
+// PLAYING it last had, while its clock stands still and nothing fetches the
+// media any more. Polling alone would keep that session up for good, with the
+// cast window showing a file playing on a screen that is dark.
+bool CDlnaTarget::CheckStall(bool playing, double relTime)
+{
+    const ULONGLONG now = GetTickCount64();
+    if (relTime >= 0.0 && m_lastRelTime >= 0.0 && relTime > m_lastRelTime) {
+        m_clockSeenMoving = true;
+    }
+
+    // The clock only counts as standing still across polls that found the
+    // device playing, not paused by us, and on the reading it gave last time.
+    // Anything else -- including a poll that got no reading -- starts the
+    // wait over, so that what is judged is one unbroken freeze.
+    const bool frozen = playing && !m_pauseIssued && relTime >= 0.0 && relTime == m_lastRelTime;
+    if (relTime >= 0.0) {
+        m_lastRelTime = relTime;
+    }
+    if (!frozen || !m_frozenSince) {
+        if (m_stallNoticed) {
+            CASTING_LOG(_T("dlna: the device clock moved again or the device stopped reporting PLAYING, ")
+                        _T("so it is not taken for stalled"));
+            m_stallNoticed = false;
+        }
+        m_frozenSince = now;
+        return false;
+    }
+
+    const ULONGLONG frozenMs = now - m_frozenSince;
+    const ULONGLONG lastFetch = m_server.GetLastFetchTick();
+    const ULONGLONG sinceFetchMs = !lastFetch ? ULLONG_MAX : now > lastFetch ? now - lastFetch : 0;
+    // A small file can be in the device's buffer whole long before it has
+    // played, and then it fetches nothing for the rest of it, so its silence
+    // proves nothing.
+    const bool fullyFetched = m_mediaSize && m_server.GetFileBytesServed() >= m_mediaSize;
+
+    if (!m_stallNoticed && frozenMs >= STALL_NOTICE_MS) {
+        m_stallNoticed = true;
+        CString fetch;
+        if (fullyFetched) {
+            fetch = _T("it has had the whole file, so only its clock is watched");
+        } else if (lastFetch) {
+            fetch.Format(_T("it last fetched from us %I64u s ago"), sinceFetchMs / 1000);
+        } else {
+            fetch = _T("it never fetched from us");
+        }
+        CASTING_LOG(_T("dlna: the device reports PLAYING but its clock has stood at %.0f s for %I64u s; %s%s"),
+                    relTime, frozenMs / 1000, fetch.GetString(),
+                    m_clockSeenMoving ? _T("") : _T(", and its clock was never seen to move, so it is not judged by it"));
+    }
+
+    if (!CastDeviceStalled(playing, m_pauseIssued, m_hasPlayed, m_clockSeenMoving,
+                           frozenMs, sinceFetchMs, fullyFetched)) {
+        return false;
+    }
+    // Some renderers hold the last frame and go on saying PLAYING when the
+    // file runs out, which looks the same as a stall but is the end of the
+    // media, and the session ends the way any other finished file does.
+    double duration = m_localDuration;
+    if (duration <= 0.0) {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        duration = m_duration;
+    }
+    if (duration > 0.0 && relTime >= duration - STALL_END_MARGIN_SEC) {
+        CASTING_LOG(_T("dlna: the device clock stopped at %.0f s of %.0f s and the device still reports PLAYING, ")
+                    _T("so the media is taken to have ended"), relTime, duration);
+        m_frozenSince = now;
+        m_stallNoticed = false;
+        SetState(CastTargetState::Ended);
+        return true;
+    }
+    CASTING_LOG(_T("dlna: the device clock has not moved for %I64u s and %s, so the device is taken for gone"),
+                frozenMs / 1000, fullyFetched ? _T("it has nothing left to fetch")
+                : _T("it has fetched nothing in that time"));
+    // Waiting out a whole freeze again before saying so a second time, should
+    // the session not be torn down at once.
+    m_frozenSince = now;
+    m_stallNoticed = false;
+    Fail(fullyFetched ? CString(_T("the device stopped playing the media"))
+         : CString(_T("the device stopped playing and fetching the media")), CastFailureKind::Lost);
+    return true;
 }
 
 // --- formatting ---

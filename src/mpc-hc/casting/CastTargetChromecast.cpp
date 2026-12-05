@@ -922,6 +922,20 @@ CString CChromecastTarget::GetFailureReason() const
     return m_failReason;
 }
 
+CastFailureKind CChromecastTarget::GetFailureKind() const
+{
+    // The session dies with its connection: a socket closed under it, a
+    // heartbeat that went unanswered, a frame we could not read, or a bring-up
+    // the receiver would not complete. None of that is about the file, so a
+    // re-encoded copy would fare no better. What fails beside the session --
+    // a LOAD the receiver refused, a transcode that gave up, nothing to serve
+    // -- is about the file, and m_failed is only ever set for those.
+    if (!m_failed && m_session.GetState() == CastSessionState::Dead) {
+        return CastFailureKind::Lost;
+    }
+    return CastFailureKind::Refused;
+}
+
 void CChromecastTarget::OnSessionStateChanged()
 {
     if (!m_casting) {

@@ -368,6 +368,7 @@ void CCastMediaServer::SetFile(const CString& filePath, const CStringA& mime, co
     m_filePath = filePath;
     m_mime = mime;
     m_contentFeatures = contentFeatures;
+    m_fileBytesServed = 0;
     m_urlPath.Format(URL_PATH_PREFIX "%s/media.%s", token.GetString(), ext.GetString());
 }
 
@@ -874,6 +875,8 @@ void CCastMediaServer::ProcessRequests(Client& client)
 
 void CCastMediaServer::HandleRequest(Client& client, const CStringA& header)
 {
+    m_lastFetchTick = GetTickCount64();
+
     int lineEnd = header.Find("\r\n");
     CStringA requestLine = lineEnd >= 0 ? header.Left(lineEnd) : header;
     int sp1 = requestLine.Find(' ');
@@ -1214,6 +1217,7 @@ bool CCastMediaServer::RefillOutBuf(Client& client)
     client.outBuf.resize(read);
     client.fileOffset += read;
     client.bytesRemaining -= read;
+    m_fileBytesServed += read;
     return true;
 }
 
@@ -1328,5 +1332,6 @@ void CCastMediaServer::PumpSend(Client& client)
         }
         client.outPos += sent;
         client.lastActivity = GetTickCount64();
+        m_lastFetchTick = client.lastActivity;
     }
 }

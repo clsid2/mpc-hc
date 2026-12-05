@@ -77,6 +77,7 @@ public:
 
     CastTargetState GetState() const override;
     CString GetFailureReason() const override;
+    CastFailureKind GetFailureKind() const override;
     double GetPosition() const override;
     double GetDuration() const override;
 
@@ -127,7 +128,10 @@ private:
     bool SeekDevice(double& seconds);
     void SetCanSeek(bool canSeek);
     void SetState(CastTargetState state);
-    void Fail(const CString& reason);
+    void Fail(const CString& reason, CastFailureKind kind = CastFailureKind::Refused);
+    // Ends a session whose device reports PLAYING but has stopped, judged by
+    // CastDeviceStalled(); relTime is this poll's reading, < 0 when there was none
+    bool CheckStall(bool playing, double relTime);
     void UpdatePosition(double position, double duration, bool fromPoll = false);
 
     static CastTargetDevice ToTargetDevice(const DlnaDevice& dev);
@@ -174,7 +178,8 @@ private:
     mutable std::mutex m_mutex;
     CastTargetState m_state = CastTargetState::Idle;
     CString m_failReason;
-    bool m_canSeek = true;         // cleared once the device is found unable to seek
+    CastFailureKind m_failKind = CastFailureKind::Refused;
+    bool m_canSeek = true;        // cleared once the device is found unable to seek
     double m_position = 0.0;       // seconds, as last reported by the device
     double m_duration = 0.0;       // seconds, 0 while unknown
     ULONGLONG m_positionTick = 0;  // GetTickCount64() when m_position was read
@@ -195,6 +200,15 @@ private:
     int m_foreignURIPolls = 0;  // consecutive polls naming another URI, before it ever named ours
     double m_pendingSeek = -1.0; // seconds, applied once playback has started
     int m_pollFailures = 0;
+    // What the stall check works from: the file's size, the last clock reading
+    // and since when it has stood still, whether it was ever seen to move, and
+    // whether a pause of ours explains it standing still.
+    ULONGLONG m_mediaSize = 0;     // bytes, 0 when unknown
+    double m_lastRelTime = -1.0;   // seconds, < 0 before the first reading
+    ULONGLONG m_frozenSince = 0;   // GetTickCount64()
+    bool m_clockSeenMoving = false;
+    bool m_pauseIssued = false;
+    bool m_stallNoticed = false;   // the freeze has been logged, so its end is too
     // Seek units the device accepts, in the order they are tried. Taken from
     // the AVTransport service description once per session; a unit the device
     // then faults on is dropped and not tried again.

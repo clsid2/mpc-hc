@@ -92,6 +92,7 @@ public:
     double GetPosition() const override { return m_session.GetPosition(); }
     double GetDuration() const override { return m_session.GetDuration(); }
     CString GetFailureReason() const override;
+    CastFailureKind GetFailureKind() const override;
 
 private:
     static LRESULT CALLBACK MsgWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);

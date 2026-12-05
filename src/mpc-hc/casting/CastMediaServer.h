@@ -21,6 +21,7 @@
 #pragma once
 
 #include <winsock2.h>
+#include <atomic>
 #include <list>
 #include <map>
 #include <mutex>
@@ -95,6 +96,16 @@ public:
     void SetAllowedPeer(const CStringA& ip);
     void ClearAllowedPeer();
 
+    // When the device last asked for anything or was last sent any of it, as
+    // GetTickCount64(), 0 when it never has. Sending counts as much as asking:
+    // a renderer streams a long file through one request on one connection,
+    // and the only sign of it at work is that the bytes keep going out.
+    ULONGLONG GetLastFetchTick() const { return m_lastFetchTick; }
+    // Body bytes of the registered file sent since it was registered. Bytes
+    // the device asks for twice count twice, so this reaching the size of the
+    // file says the device could have had all of it, not that it did.
+    ULONGLONG GetFileBytesServed() const { return m_fileBytesServed; }
+
     // Whether the file can be direct-played by a Chromecast without remuxing.
     // MVP heuristic: container extension whitelist, to grow into codec
     // inspection later. DLNA renderers accept far more than this, so they
@@ -168,6 +179,10 @@ private:
     std::map<CStringA, HlsResource> m_hlsResources; // keyed by name under the prefix
     CStringA m_hlsPrefix;  // "/cast/<hex>/hls/", empty when HLS is not active
     CString m_hlsFilePath; // the raw fragmented MP4 the file-range parts read from
+
+    // written by the server thread, read by the cast target's
+    std::atomic<ULONGLONG> m_lastFetchTick { 0 };
+    std::atomic<ULONGLONG> m_fileBytesServed { 0 };
 
     SOCKET m_listenSocket = INVALID_SOCKET;
     bool m_bWsaInitialized = false;

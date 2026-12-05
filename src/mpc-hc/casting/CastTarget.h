@@ -40,6 +40,46 @@ enum class CastTargetState {
     Ended,      // media finished or was stopped on the device
 };
 
+// Why a session reached the Failed state, which decides what is worth trying
+// next. A device that refused the file may well take it re-encoded; one that
+// is not there any more takes nothing, and handing it a transcode only spends
+// the work and throws away the position the viewer had reached.
+enum class CastFailureKind {
+    Refused, // the device answered and would not play the file, or it could not be served
+    Lost,    // the device stopped answering, or stopped playing and fetching altogether
+};
+
+// How long a device that reports PLAYING may keep its clock still, while it
+// fetches nothing from us, before it is taken for gone. A receiver dropped
+// into network standby -- a television switched off with its remote -- can
+// go on answering from its network chip with the state it last had.
+constexpr ULONGLONG CAST_STALL_LOST_MS = 30000;
+// The same for a device that has already fetched the whole file: having
+// nothing left to fetch, it says nothing by not fetching, so only a still
+// clock counts, and for longer.
+constexpr ULONGLONG CAST_STALL_FETCHED_LOST_MS = 60000;
+
+// Whether a device that says it is playing has in fact stopped. Every input is
+// required to point the same way, because ending a session that is playing is
+// far worse than leaving one that is not on the screen a little longer:
+// reportsPlaying is what the device answered, pausedByUs that we asked it to
+// pause, hasPlayed that it played at all since the file was handed to it, and
+// clockSeenMoving that its clock was ever seen to advance -- a device that
+// does not keep time is never judged by it. frozenMs is how long the clock has
+// stood still while playing, sinceFetchMs how long since the device last asked
+// our server for anything, and fullyFetched that it has had the whole file.
+inline bool CastDeviceStalled(bool reportsPlaying, bool pausedByUs, bool hasPlayed, bool clockSeenMoving,
+                              ULONGLONG frozenMs, ULONGLONG sinceFetchMs, bool fullyFetched)
+{
+    if (!reportsPlaying || pausedByUs || !hasPlayed || !clockSeenMoving) {
+        return false;
+    }
+    if (fullyFetched) {
+        return frozenMs >= CAST_STALL_FETCHED_LOST_MS;
+    }
+    return frozenMs >= CAST_STALL_LOST_MS && sinceFetchMs >= CAST_STALL_LOST_MS;
+}
+
 // Kept beside the states it names, for the log.
 inline LPCTSTR CastTargetStateName(CastTargetState state)
 {
@@ -341,6 +381,8 @@ public:
     virtual CastTargetState GetState() const = 0;
     // Human-readable detail for the Failed state, empty when there is none
     virtual CString GetFailureReason() const { return CString(); }
+    // What kind of failure the Failed state is; meaningless in any other state
+    virtual CastFailureKind GetFailureKind() const { return CastFailureKind::Refused; }
     virtual double GetPosition() const = 0; // seconds, device-derived
     virtual double GetDuration() const = 0; // seconds, 0 while unknown
 

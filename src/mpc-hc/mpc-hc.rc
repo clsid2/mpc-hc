@@ -4468,6 +4468,7 @@ BEGIN
     IDS_CAST_DLG_CHAN_STEREO "Stereo (2)"
     IDS_CAST_DLG_CHAN_51    "5.1 surround (6)"
     IDS_CAST_DLG_CHAN_71    "7.1 surround (8)"
+    IDS_CAST_DEVICE_LOST    "The cast device is no longer reachable"
     IDS_CASTTEST_CONNECTING "Connecting to %s…"
     IDS_CASTTEST_FETCHING   "Downloading the %s test tone…"
     IDS_CASTTEST_PLAYING    "Playing the %s tone on the device — listen…"

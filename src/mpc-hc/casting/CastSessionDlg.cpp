@@ -730,6 +730,17 @@ LRESULT CCastSessionDlg::OnCastStateChanged(WPARAM /*wParam*/, LPARAM lParam)
             break;
         case CastTargetState::Failed: {
             const CString reason = m_pTarget->GetFailureReason();
+            // A device that has gone away -- switched off, asleep, off the
+            // network -- takes no file at all, so it is not handed a re-encoded
+            // one and nothing about it is written into its saved entry. The
+            // session ends where the device got to, which is what the file
+            // resumes from next time.
+            if (m_pTarget->GetFailureKind() == CastFailureKind::Lost) {
+                CASTING_LOG(_T("cast: the device is gone, so the session ends at %.1f s"), GetPosition());
+                EndSession(0);
+                SetStatusText(IDS_CAST_DEVICE_LOST, reason);
+                break;
+            }
             // A device that refuses the file outright may take a re-encoded one.
             // Try that once per file before giving up -- the automatic sibling of
             // the "re-encode audio" button, for the failure the device does

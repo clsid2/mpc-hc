@@ -70,6 +70,10 @@ public:
 
     CastTargetState GetState() const override;
     CString GetFailureReason() const override;
+    CastFailureKind GetFailureKind() const override
+    {
+        return m_pActive ? m_pActive->GetFailureKind() : CastFailureKind::Refused;
+    }
     double GetPosition() const override { return m_pActive ? m_pActive->GetPosition() : 0.0; }
     double GetDuration() const override { return m_pActive ? m_pActive->GetDuration() : 0.0; }
 
