@@ -62,7 +62,11 @@
 #include "Translations.h"
 #include "UpdateChecker.h"
 #include "UpdateCheckerDlg.h"
+#include "VersionInfo.h"
 #include "WebServer.h"
+#include "casting/CastTargetMulti.h"
+#include "casting/CastDevicesDlg.h"
+#include "casting/CastSessionDlg.h"
 #include <ISOLang.h>
 #include <PathUtils.h>
 #include <DSUtil.h>
@@ -126,6 +130,21 @@
 
 #define MIN_LOGO_WIDTH 360
 #define MIN_LOGO_HEIGHT 150
+
+// how long /castto waits for its device to answer discovery
+#define CASTTO_SEARCH_TIMEOUT 15000
+
+// Starting a session with a saved device: first the address it was last seen
+// at is asked directly, and only if nothing is there is it searched for by its
+// stable id. Both are spent on the UI thread, so both are kept short.
+#define CAST_CONNECT_DIRECT_MS 1500
+#define CAST_CONNECT_SEARCH_MS 4000
+
+// How much of a device name a menu item shows, and the labels that tell two
+// devices apart when their names alone would not.
+#define CAST_MENU_NAME_MAX 40
+#define CHROMECAST_LABEL   _T(" (Chromecast)")
+#define DLNA_LABEL         _T(" (DLNA)")
 
 static UINT s_uTaskbarRestart = RegisterWindowMessage(_T("TaskbarCreated"));
 static UINT WM_NOTIFYICON = RegisterWindowMessage(_T("MYWM_NOTIFYICON"));
@@ -478,6 +497,11 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
     ON_UPDATE_COMMAND_UI_RANGE(ID_PLAY_REPEAT_AB, ID_PLAY_REPEAT_AB_MARK_B, OnUpdateABRepeat)
     ON_COMMAND(ID_PLAY_REPEAT_FOREVER, OnPlayRepeatForever)
     ON_UPDATE_COMMAND_UI(ID_PLAY_REPEAT_FOREVER, OnUpdatePlayRepeatForever)
+
+    ON_COMMAND_RANGE(ID_CAST_SUBITEM_START, ID_CAST_SUBITEM_END, OnCastDevice)
+    ON_COMMAND(ID_CAST_MANAGE, OnCastManageDevices)
+    ON_COMMAND(ID_CAST_STOP, OnCastStop)
+    ON_UPDATE_COMMAND_UI(ID_CAST_STOP, OnUpdateCastStop)
 
     ON_COMMAND_RANGE(ID_NAVIGATE_SKIPBACK, ID_NAVIGATE_SKIPFORWARD, OnNavigateSkip)
     ON_UPDATE_COMMAND_UI_RANGE(ID_NAVIGATE_SKIPBACK, ID_NAVIGATE_SKIPFORWARD, OnUpdateNavigateSkip)
@@ -1088,6 +1112,8 @@ LRESULT CMainFrame::OnLAVPropPageCallback(WPARAM, LPARAM lParam)
 void CMainFrame::OnDestroy()
 {
     CrashReporter::LogEvent(CrashEvent::Destroy);
+    ShutdownCasting(); // ends any session, its window and the discovery behind it
+
     WTSUnRegisterSessionNotification();
     ShowTrayIcon(false);
     m_dropTarget.Revoke();
@@ -2836,6 +2862,9 @@ void CMainFrame::OnTimer(UINT_PTR nIDEvent)
                 SeekTo(queuedSeek.rtPos, queuedSeek.bShowOSD);
             }
             break;
+        case TIMER_CASTTO:
+            CastToSearchStep();
+            break;
         default:
             if (nIDEvent >= TIMER_ONETIME_START && nIDEvent <= TIMER_ONETIME_END) {
                 m_timerOneTime.NotifySubscribers(nIDEvent);
@@ -3828,6 +3857,14 @@ void CMainFrame::OnInitMenu(CMenu* pMenu)
 }
 
 void CMainFrame::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu) {
+    if (!bSysMenu && pPopupMenu->m_hMenu == m_castMenu.m_hMenu) {
+        // The cast submenu itself is opening. It is built from the saved
+        // devices alone -- no socket, no thread, nothing to wait for -- and
+        // before the base class, so that its update-UI pass sees the items.
+        SetupCastSubMenu();
+        m_castMenu.fulfillThemeReqs();
+    }
+
     __super::OnInitMenuPopup(pPopupMenu, nIndex, bSysMenu);
 
     if (bSysMenu) {
@@ -3948,6 +3985,9 @@ void CMainFrame::OnInitMenuPopup(CMenu* pPopupMenu, UINT nIndex, BOOL bSysMenu) 
         } else if (itemID == ID_RECENT_FILES) {
             m_favorites.SetupRecentFilesSubMenu();
             pSubMenu = &m_recentFilesMenu;
+        } else if (itemID == ID_CAST) {
+            SetupCastSubMenu();
+            pSubMenu = &m_castMenu;
         } else if (itemID == ID_SHADERS) {
             if (m_shaders.SetupShadersSubMenu()) {
                 pPopupMenu->EnableMenuItem(ID_SHADERS, MF_BYPOSITION | MF_ENABLED);
@@ -4595,6 +4635,15 @@ LRESULT CMainFrame::OnFilePostOpenmedia(WPARAM wParam, LPARAM lParam)
         }
     }
     s.nCLSwitches &= ~CLSW_OPEN;  
+
+    // cast this file if /castto asked for it, or hand it to a session that is
+    // already running -- /castto names a device of its own and wins
+    if (s.nCLSwitches & CLSW_CASTTO) {
+        s.nCLSwitches &= ~CLSW_CASTTO;
+        BeginCastTo(s.strCastTo);
+    } else {
+        RedirectOpenedFileToCast();
+    }
 
     LoadDynamicMenus();
 
@@ -12816,17 +12865,87 @@ bool CMainFrame::SearchInDir(bool bDirForward, bool bLoop /*= false*/)
         filename = pFileData->title;
     }
 
-    if (PathUtils::IsURL(filename)) {
+    std::vector<CString> filelist;
+    size_t idx = 0;
+    if (!GetFilesInDir(filename, filelist, idx)) {
         return false;
     }
 
-    int p = filename.ReverseFind(_T('\\'));
+    if (filelist.size() < 2 && CLongPath(filename).FileExists()) {
+        return false;
+    }
+
+    if (bDirForward) {
+        if (idx + 1 < filelist.size()) {
+            idx++;
+        } else if (bLoop) {
+            idx = 0;
+        } else {
+            return false;
+        }
+    } else {
+        if (idx > 0) {
+            idx--;
+        } else if (bLoop) {
+            idx = filelist.size() - 1;
+        } else {
+            return false;
+        }
+    }
+
+    std::list<CString> sl;
+    sl.push_front(filelist[idx]);
+    m_wndPlaylistBar.Open(sl, false);
+
+    return true;
+}
+
+// Split out of SearchInDir() so that the cast window can step through a folder
+// in the very order the player does, rather than sorting one of its own.
+bool CMainFrame::GetCastNavList(const CString& currentFile, std::vector<CString>& files, size_t& index,
+                               bool& isPlaylist)
+{
+    files.clear();
+    index = 0;
+    isPlaylist = false;
+
+    // A playlist of more than one file is what previous/next follow, in the
+    // playlist's own order. The folder is used only when there is no real list
+    // to follow, so a single dragged-in file still steps through its folder.
+    if (m_wndPlaylistBar.GetCount() > 1) {
+        m_wndPlaylistBar.GetAllFileNames(files);
+        if (files.size() > 1) {
+            isPlaylist = true;
+            for (size_t i = 0; i < files.size(); i++) {
+                if (files[i] == currentFile) {
+                    index = i;
+                    break;
+                }
+            }
+            return true;
+        }
+        files.clear();
+    }
+    return GetFilesInDir(currentFile, files, index);
+}
+
+bool CMainFrame::GetFilesInDir(const CString& filename, std::vector<CString>& files, size_t& index)
+{
+    files.clear();
+    index = 0;
+
+    CString current(filename);
+    if (current.IsEmpty() || PathUtils::IsURL(current)) {
+        return false;
+    }
+
+    int p = current.ReverseFind(_T('\\'));
     if (p < 0) {
         return false;
     }
     const bool bSortByDate = AfxGetAppSettings().bNextFileInFolderSortByDate;
 
-    CString filemask = filename.Left(p + 1) + _T("*.*");
+    CString filemask = current.Left(p + 1) + _T("*.*");
     std::set<CString, CStringUtils::LogicalLess> filelist;
     std::map<CString, ULONGLONG> creationTimes;
     if (!WildcardFileSearch(filemask, filelist, false, bSortByDate ? &creationTimes : nullptr)) {
@@ -12835,13 +12954,7 @@ bool CMainFrame::SearchInDir(bool bDirForward, bool bLoop /*= false*/)
 
     // We make sure that the currently opened file is added to the list
     // even if it's of an unknown format.
-    auto current = filelist.insert(filename).first;
-
-    if (filelist.size() < 2 && CLongPath(filename).FileExists()) {
-        return false;
-    }
-
-    CString nextfile;
+    filelist.insert(current);
 
     if (bSortByDate) {
         std::vector<std::pair<ULONGLONG, CString>> timelist;
@@ -12867,60 +12980,22 @@ bool CMainFrame::SearchInDir(bool bDirForward, bool bLoop /*= false*/)
             return lhs.first < rhs.first;
         });
 
-        size_t idx = 0;
-        for (size_t i = 0; i < timelist.size(); i++) {
-            if (timelist[i].second == filename) {
-                idx = i;
-                break;
-            }
+        files.reserve(timelist.size());
+        for (const auto& entry : timelist) {
+            files.emplace_back(entry.second);
         }
-
-        if (bDirForward) {
-            if (idx + 1 < timelist.size()) {
-                idx++;
-            } else if (bLoop) {
-                idx = 0;
-            } else {
-                return false;
-            }
-        } else {
-            if (idx > 0) {
-                idx--;
-            } else if (bLoop) {
-                idx = timelist.size() - 1;
-            } else {
-                return false;
-            }
-        }
-        nextfile = timelist[idx].second;
     } else {
-        if (bDirForward) {
-            current++;
-            if (current == filelist.end()) {
-                if (bLoop) {
-                    current = filelist.begin();
-                } else {
-                    return false;
-                }
-            }
-        } else {
-            if (current == filelist.begin()) {
-                if (bLoop) {
-                    current = filelist.end();
-                } else {
-                    return false;
-                }
-            }
-            current--;
-        }
-        nextfile = *current;
+        files.assign(filelist.begin(), filelist.end());
     }
 
-    std::list<CString> sl;
-    sl.push_front(nextfile);
-    m_wndPlaylistBar.Open(sl, false);
+    for (size_t i = 0; i < files.size(); i++) {
+        if (files[i] == current) {
+            index = i;
+            break;
+        }
+    }
 
-    return true;
+    return !files.empty();
 }
 
 // dynamic menus
@@ -12941,6 +13016,7 @@ void CMainFrame::CreateDynamicMenus()
     VERIFY(m_favoritesMenu.CreatePopupMenu());
     VERIFY(m_shadersMenu.CreatePopupMenu());
     VERIFY(m_recentFilesMenu.CreatePopupMenu());
+    VERIFY(m_castMenu.CreatePopupMenu());
 }
 
 void CMainFrame::DestroyDynamicMenus()
@@ -12959,6 +13035,7 @@ void CMainFrame::DestroyDynamicMenus()
     VERIFY(m_favoritesMenu.DestroyMenu());
     VERIFY(m_shadersMenu.DestroyMenu());
     VERIFY(m_recentFilesMenu.DestroyMenu());
+    VERIFY(m_castMenu.DestroyMenu());
     m_nJumpToSubMenusCount = 0;
     m_favorites.recentFilesMenuFromMRUSequence = -1;
 }
@@ -13765,6 +13842,545 @@ CString CMainFrame::GetStreamOSDString(CString name, LCID lcid, DWORD dwSelGroup
         strMessage.Format(IDS_SUBTITLE_STREAM, name.Mid(n).Trim().GetString());
     }
     return strMessage;
+}
+
+// The labels the cast submenu shows for a list of devices. A device names
+// itself over the network, so a name is made fit for a menu item before it
+// goes into one; only then are the ones the user could not tell apart told
+// apart by their protocol, because two long names can become the same label
+// once they have been truncated.
+static std::vector<CString> CastMenuLabels(const std::vector<CastSavedDevice>& devices)
+{
+    std::vector<CString> labels;
+    for (const CastSavedDevice& dev : devices) {
+        CString name = dev.DisplayName();
+        name.Trim();
+        if (name.IsEmpty()) {
+            name = dev.address; // a device with no name at all is still reachable
+        }
+        labels.emplace_back(SanitizeMenuLabel(name, CAST_MENU_NAME_MAX));
+    }
+
+    std::vector<bool> ambiguous(labels.size(), false);
+    for (size_t i = 0; i < labels.size(); i++) {
+        for (size_t j = i + 1; j < labels.size(); j++) {
+            if (labels[i] == labels[j]) {
+                ambiguous[i] = ambiguous[j] = true;
+            }
+        }
+    }
+    for (size_t i = 0; i < labels.size(); i++) {
+        if (ambiguous[i]) {
+            labels[i] += devices[i].protocol == CastProtocol::Chromecast
+                         ? CHROMECAST_LABEL : DLNA_LABEL;
+        }
+    }
+    return labels;
+}
+
+void CMainFrame::SetupCastSubMenu()
+{
+    CMenu& subMenu = m_castMenu;
+    // Empty the menu
+    while (subMenu.RemoveMenu(0, MF_BYPOSITION));
+
+    m_castMenuDevices.clear();
+
+    // Switched off in the options: the empty submenu greys "Cast to Device"
+    // out, and nothing that could open a socket is reachable from here.
+    if (!AfxGetAppSettings().bEnableCasting) {
+        return;
+    }
+
+    // Only what the user has kept is offered, which is what makes this menu
+    // instant: it is built from the settings and asks the network nothing.
+    // Devices that only do audio, a speaker or an AV receiver, are worth
+    // offering for an audio file and nothing else. With no file loaded there
+    // is nothing to judge them by, so they are all shown.
+    const bool bAudioDevicesUseful = GetLoadState() != MLS::LOADED || m_fAudioOnly;
+
+    std::vector<CastSavedDevice> saved;
+    AfxGetAppSettings().GetCastDevices(saved);
+    for (CastSavedDevice& dev : saved) {
+        if ((dev.supportsVideo || (bAudioDevicesUseful && dev.supportsAudio))
+                && m_castMenuDevices.size() < size_t(ID_CAST_SUBITEM_END - ID_CAST_SUBITEM_START + 1)) {
+            m_castMenuDevices.emplace_back(std::move(dev));
+        }
+    }
+
+    // The session is the window's, so the device it is on is the window's to say.
+    const CString activeId = m_pCastSessionDlg ? m_pCastSessionDlg->GetActiveDeviceId() : CString();
+    const std::vector<CString> labels = CastMenuLabels(m_castMenuDevices);
+    UINT id = ID_CAST_SUBITEM_START;
+    for (size_t i = 0; i < m_castMenuDevices.size(); i++) {
+        UINT flags = MF_STRING | MF_ENABLED;
+        if (!activeId.IsEmpty() && m_castMenuDevices[i].id == activeId) {
+            flags |= MF_CHECKED;
+        }
+        VERIFY(subMenu.AppendMenu(flags, id++, labels[i]));
+    }
+
+    // With nothing saved yet the submenu is only this one item, which is where
+    // devices are looked for; there is no dead "searching..." to stare at.
+    if (!m_castMenuDevices.empty()) {
+        VERIFY(subMenu.AppendMenu(MF_SEPARATOR | MF_ENABLED));
+    }
+    VERIFY(subMenu.AppendMenu(MF_STRING | MF_ENABLED, ID_CAST_MANAGE, ResStr(IDS_CAST_MANAGE_DEVICES)));
+    VERIFY(subMenu.AppendMenu(MF_SEPARATOR | MF_ENABLED));
+    VERIFY(subMenu.AppendMenu(MF_STRING | MF_ENABLED, ID_CAST_STOP, ResStr(IDS_CAST_STOP_CASTING)));
+}
+
+void CMainFrame::EnsureCastTarget()
+{
+    if (!m_pCastTarget) {
+        m_pCastTarget = std::make_unique<CCastTargetMulti>();
+        // The first line of a log that gets pasted into a bug report should
+        // say which build wrote it.
+        CASTING_LOG(_T("---- casting, MPC-HC %s %s ----"), VersionInfo::GetFullVersionString().GetString(),
+                    VersionInfo::Is64Bit() ? _T("x64") : _T("x86"));
+    }
+    // Only a session ever starts the media server, so picking the port up here
+    // is early enough and follows a change made in the options.
+    CCastMediaServer::preferredPort = (UINT)AfxGetAppSettings().nCastServerPort;
+    CCastTarget::ignoreFormatSupport = AfxGetAppSettings().bCastIgnoreFormatSupport;
+}
+
+// The window a session runs in. It is made before the device is connected, so
+// that it is what the session notifies from the very first message, and it
+// stays hidden until there is a session to show.
+CCastSessionDlg* CMainFrame::EnsureCastWindow()
+{
+    if (m_pCastSessionDlg && !m_pCastSessionDlg->m_hWnd) {
+        m_pCastSessionDlg = nullptr; // the user closed it
+    }
+    if (!m_pCastSessionDlg && m_pCastTarget) {
+        m_pCastSessionDlg = std::make_unique<CCastSessionDlg>(m_pCastTarget.get(), this);
+        if (!m_pCastSessionDlg->Create(IDD_CASTSESSION_DLG, this)) {
+            m_pCastSessionDlg = nullptr;
+        }
+    }
+    return m_pCastSessionDlg.get();
+}
+
+// A device that answered somewhere other than where it was remembered is
+// remembered where it now is, and quietly: a DHCP lease that moved is not
+// something to interrupt anybody about. The name the user gave it is the one
+// thing the network is never allowed to overwrite.
+void CMainFrame::UpdateSavedCastDevice(const CastSavedDevice& device)
+{
+    CAppSettings& s = AfxGetAppSettings();
+    std::vector<CastSavedDevice> saved;
+    s.GetCastDevices(saved);
+
+    for (CastSavedDevice& entry : saved) {
+        if (entry.id != device.id) {
+            continue;
+        }
+        if (entry.address == device.address && entry.port == device.port
+                && entry.location == device.location && entry.name == device.name
+                && entry.model == device.model && entry.formats == device.formats
+                && entry.supportsVideo == device.supportsVideo
+                && entry.supportsAudio == device.supportsAudio) {
+            return; // nothing about it moved
+        }
+        const CString userName = entry.userName;
+        entry = device;
+        entry.userName = userName;
+        s.SetCastDevices(saved);
+        return;
+    }
+}
+
+bool CMainFrame::ReconnectCastDevice(CastSavedDevice& device)
+{
+    // The same guard StartCastingTo() takes: connecting pumps, and a second
+    // attempt must not be torn into the first.
+    if (!m_pCastTarget || m_bCastAttemptInFlight) {
+        return false;
+    }
+    m_bCastAttemptInFlight = true;
+
+    CWaitCursor wait;
+    const bool bConnected = m_pCastTarget->ConnectSaved(device, CAST_CONNECT_DIRECT_MS, CAST_CONNECT_SEARCH_MS);
+    m_bCastAttemptInFlight = false;
+
+    if (bConnected) {
+        UpdateSavedCastDevice(device);
+    } else {
+        CASTING_LOG(_T("cast: \"%s\" did not answer, at %s or anywhere else on the network"),
+                    device.DisplayName().GetString(), device.address.GetString());
+    }
+    return bConnected;
+}
+
+// While a cast session is running the player is a remote for the device, so a
+// file opened here is meant for the device rather than for this screen. This
+// is the one place every route into the player -- Explorer, the Open dialog, a
+// drop on the window, the playlist -- arrives at with the file open and its
+// length known, which is why the redirect is made here and not where a second
+// instance's command line is taken apart. A file the device will not take
+// stays local, and so does everything opened with the option switched off.
+void CMainFrame::RedirectOpenedFileToCast()
+{
+    if (!m_pCastTarget || !m_pCastSessionDlg || !m_pCastSessionDlg->m_hWnd
+            || !m_pCastSessionDlg->IsCasting() || GetPlaybackMode() != PM_FILE) {
+        return;
+    }
+    CString file(lastOpenFile);
+    if (file.IsEmpty() || PathUtils::IsURL(file) || file == m_pCastSessionDlg->GetPath()) {
+        return;
+    }
+
+    const UINT nErr = m_pCastSessionDlg->LoadFile(file);
+    if (nErr) {
+        // Only the redirect is given up on; the file plays here as it would
+        // have with nothing casting.
+        m_OSD.DisplayMessage(OSD_TOPLEFT, ResStr(nErr), 5000);
+        return;
+    }
+
+    CString strDevice;
+    strDevice.Format(IDS_CAST_CASTING_TO, m_pCastTarget->GetDeviceName().GetString());
+    m_OSD.DisplayMessage(OSD_TOPLEFT, strDevice, 5000);
+    CASTING_LOG(_T("cast: \"%s\" was opened in the player and sent to the device instead"),
+                GetFileName().GetString());
+
+    // The device is what plays it now, so the player lets the file go.
+    PostMessage(WM_COMMAND, ID_FILE_CLOSEMEDIA);
+}
+
+UINT CMainFrame::StartCastingTo(CastSavedDevice& device)
+{
+    // Connecting takes seconds and the play commands around it pump: both
+    // OnPlayStop() and OnPlayPlay() dispatch whatever WM_TIMER is waiting, so
+    // the /castto tick lands in the middle of an attempt -- and a second
+    // instance's /castto arrives the same way, as a sent WM_COPYDATA. One
+    // attempt is made at a time; a second is dropped rather than torn into the
+    // first, and reports nothing, because the attempt already running is what
+    // answers for it.
+    if (m_bCastAttemptInFlight) {
+        return 0;
+    }
+
+    if (!m_pCastTarget) {
+        return IDS_CAST_FAILED;
+    }
+
+    // Nothing is cast that cannot be described first, and MediaInfo is the
+    // only thing that describes it.
+    if (!CastMediaInfoAvailable()) {
+        CASTING_LOG(_T("cast: refused, MediaInfo is not there to say what the file holds"));
+        return IDS_CAST_MEDIAINFO_REQUIRED;
+    }
+
+    // What is cast is the file the player has open. Once a session is running
+    // the player has none -- it lets its file go when the cast starts -- and
+    // then the session's own file is what a second device is offered, so that
+    // choosing one from the menu moves the cast rather than being refused for
+    // want of anything to cast.
+    CCastSessionDlg* pRunning = m_pCastSessionDlg && m_pCastSessionDlg->m_hWnd
+                                && m_pCastSessionDlg->IsCasting() ? m_pCastSessionDlg.get() : nullptr;
+    const bool bFromPlayer = GetLoadState() == MLS::LOADED && GetPlaybackMode() == PM_FILE
+                             && !lastOpenFile.IsEmpty() && !PathUtils::IsURL(lastOpenFile);
+
+    // Everything the session needs is read now, while the player still has the
+    // file open: from here on the window has no use for the player at all. The
+    // file is read once: what it holds is both what decides whether the device
+    // can play it and what the device is told it is being handed.
+    CastSessionMedia media;
+    if (bFromPlayer) {
+        media.path = lastOpenFile;
+        media.title = GetFileName();
+        media.info = GetCastMediaInfo(lastOpenFile);
+        media.rememberPosition = m_bRememberFilePos;
+
+        REFERENCE_TIME rtDur = 0;
+        if (m_graph.m_pMS) {
+            m_graph.m_pMS->GetDuration(&rtDur);
+        }
+        media.durationSec = rtDur / 10000000.0;
+
+        // Resume position: switching devices keeps the device clock, otherwise
+        // the file is picked up where the player is.
+        media.startSec = pRunning && pRunning->GetPath() == media.path
+                         ? pRunning->GetPosition()
+                         : m_wndSeekBar.GetPos() / 10000000.0;
+    } else if (pRunning) {
+        media = pRunning->GetMedia();
+        media.startSec = pRunning->GetPosition();
+    } else {
+        CASTING_LOG(_T("cast: refused, only a local file open in the player can be cast"));
+        return IDS_CAST_UNSUPPORTED_FILE;
+    }
+
+    if (CASTING_LOGGING()) {
+        // The name of the file and nothing more of it: this log is written to
+        // be pasted into a public bug report.
+        CASTING_LOG(_T("cast: \"%s\" asked for, container %s, %s"), media.title.GetString(),
+                    PathUtils::FileExt(media.path).GetString(), CastDescribeMedia(media.info).GetString());
+        CastLogDeviceCapabilities(device);
+    }
+    if (!m_pCastTarget->CanCastFileSaved(device, media.path, media.info)) {
+        return IDS_CAST_UNSUPPORTED_FILE;
+    }
+
+    CCastSessionDlg* pSession = EnsureCastWindow();
+    if (!pSession) {
+        return IDS_CAST_FAILED;
+    }
+
+    // Nothing above this pumps; from here on the player does, so the attempt
+    // is marked as in flight until it is over either way.
+    m_bCastAttemptInFlight = true;
+
+    // A session that is up has to end before the next device is connected: a
+    // target refuses to connect while it is casting. The position the new
+    // device starts at was taken above, so it survives the handover, and the
+    // player is left where the old device got to in case nothing answers.
+    pSession->EndSession();
+
+    // The local graph is only paused for the connect, so that nothing is lost
+    // if the device turns out not to answer.
+    const bool bWasPlaying = GetMediaState() == State_Running;
+    if (bWasPlaying) {
+        SendMessage(WM_COMMAND, ID_PLAY_PAUSE);
+    }
+
+    // The device is looked for where it was last seen, and only if it is not
+    // there any more is it searched for by its id. Both are bounded, and both
+    // happen here rather than on a thread because there is nothing for the
+    // player to do until the answer is in.
+    CWaitCursor wait;
+    if (!m_pCastTarget->ConnectSaved(device, CAST_CONNECT_DIRECT_MS, CAST_CONNECT_SEARCH_MS)) {
+        CASTING_LOG(_T("cast: \"%s\" did not answer, at %s or anywhere else on the network"),
+                    device.DisplayName().GetString(), device.address.GetString());
+        if (bWasPlaying) {
+            SendMessage(WM_COMMAND, ID_PLAY_PLAY); // leave playback as we found it
+        }
+        m_bCastAttemptInFlight = false;
+        return IDS_CAST_NOT_REACHABLE;
+    }
+
+    // Local playback is over, and the player lets the file go rather than
+    // sitting stopped on it: the device is what plays it now, this window is
+    // free to open something else, and closing is what writes the position the
+    // file had reached to the history. The close is posted because a /castto
+    // arrives here from inside the open it is about.
+    if (bFromPlayer) {
+        PostMessage(WM_COMMAND, ID_FILE_CLOSEMEDIA);
+    }
+
+    CASTING_LOG(_T("cast: the session is up, playing from %.1f s"), media.startSec);
+    pSession->StartSession(device, media);
+    m_bCastAttemptInFlight = false;
+    return 0;
+}
+
+void CMainFrame::OnCastDevice(UINT nID)
+{
+    const size_t i = nID - ID_CAST_SUBITEM_START;
+    if (!AfxGetAppSettings().bEnableCasting || i >= m_castMenuDevices.size()) {
+        return;
+    }
+    EnsureCastTarget();
+    EndCastTo(CString()); // the device has been chosen by hand, stop looking for one
+
+    CastSavedDevice device(m_castMenuDevices[i]);
+    const UINT nErr = StartCastingTo(device);
+    if (nErr) {
+        AfxMessageBox(nErr, (nErr == IDS_CAST_UNSUPPORTED_FILE ? MB_ICONINFORMATION : MB_ICONWARNING) | MB_OK);
+    } else {
+        UpdateSavedCastDevice(device);
+    }
+}
+
+void CMainFrame::OnCastManageDevices()
+{
+    CAppSettings& s = AfxGetAppSettings();
+    if (!s.bEnableCasting) {
+        return;
+    }
+    EnsureCastTarget();
+
+    // A discovery runs while this dialog is open, and is let go of when it
+    // closes. It is only stopped then if a /castto search is not holding it
+    // as well.
+    CCastDevicesDlg dlg(m_pCastTarget.get(), this);
+    s.GetCastDevices(dlg.m_devices);
+    if (dlg.DoModal() == IDOK) {
+        s.SetCastDevices(dlg.m_devices);
+    }
+}
+
+// Matches the /castto argument against a device: its prefixed id or its
+// address exactly, or any part of either of its names, so "Family Room" is
+// enough to name "Family Room Speaker".
+static bool CastDeviceMatches(const CastSavedDevice& device, const CString& query)
+{
+    if (device.id.CompareNoCase(query) == 0 || device.address == query) {
+        return true;
+    }
+    CString needle(query);
+    needle.MakeLower();
+
+    auto contains = [&needle](const CString & name) {
+        CString lower(name);
+        lower.MakeLower();
+        return !lower.IsEmpty() && lower.Find(needle) >= 0;
+    };
+    return contains(device.name) || contains(device.userName);
+}
+
+void CMainFrame::BeginCastTo(const CString& device)
+{
+    if (device.IsEmpty()) {
+        return;
+    }
+
+    if (!AfxGetAppSettings().bEnableCasting) {
+        EndCastTo(ResStr(IDS_CAST_DISABLED)); // say so rather than ignore the switch
+        return;
+    }
+
+    // Said here as well as in StartCastingTo(), so that a device that has to be
+    // searched for is not searched for at all when nothing could be cast to it.
+    if (!CastMediaInfoAvailable()) {
+        EndCastTo(ResStr(IDS_CAST_MEDIAINFO_REQUIRED));
+        return;
+    }
+
+    EnsureCastTarget();
+
+    // A device the user has kept is cast to at once, with no discovery at all;
+    // ConnectSaved() looks for it by id itself when it has moved. Only a name
+    // that is in no saved entry is worth spending a search on.
+    std::vector<CastSavedDevice> saved;
+    AfxGetAppSettings().GetCastDevices(saved);
+    for (CastSavedDevice& entry : saved) {
+        if (!CastDeviceMatches(entry, device)) {
+            continue;
+        }
+        const UINT nErr = StartCastingTo(entry);
+        if (!nErr) {
+            UpdateSavedCastDevice(entry);
+        }
+        EndCastTo(nErr ? ResStr(nErr) : CString());
+        return;
+    }
+
+    m_bCastToDiscovery = m_pCastTarget->AcquireDiscovery();
+
+    m_strCastToPending = device;
+    m_castToDeadline = GetTickCount64() + CASTTO_SEARCH_TIMEOUT;
+    VERIFY(SetTimer(TIMER_CASTTO, 500, nullptr));
+    CastToSearchStep(); // the device may have answered already
+}
+
+void CMainFrame::CastToSearchStep()
+{
+    if (m_strCastToPending.IsEmpty()) {
+        return;
+    }
+    if (!m_pCastTarget || GetLoadState() != MLS::LOADED) {
+        TRACE(_T("/castto: the file was closed before a device answered\n"));
+        EndCastTo(CString());
+        return;
+    }
+
+    // The menu offers a device that only does audio for an audio file and for
+    // nothing else; the same rule decides here. A device that has not yet said
+    // what it accepts is passed over and looked at again on the next tick.
+    CastSavedDevice match;
+    CastMediaInfo info;
+    bool bMatched = false;
+    bool bNameMatched = false;
+    bool bInfoRead = false;
+    for (const CastTargetDevice& device : m_pCastTarget->GetDevices()) {
+        CastSavedDevice candidate;
+        static_cast<CastTargetDevice&>(candidate) = device;
+        if (!CastDeviceMatches(candidate, m_strCastToPending)) {
+            continue;
+        }
+        bNameMatched = true;
+        if (!bInfoRead) {
+            // read at most once a tick, and only once something answered to
+            // the name: this runs on a timer while the search is open
+            info = GetCastMediaInfo(lastOpenFile);
+            bInfoRead = true;
+        }
+        if ((device.supportsVideo || (m_fAudioOnly && device.supportsAudio))
+                && m_pCastTarget->CanCastFileSaved(candidate, lastOpenFile, info)) {
+            match = candidate;
+            bMatched = true;
+            break;
+        }
+    }
+
+    if (bMatched) {
+        const UINT nErr = StartCastingTo(match);
+        EndCastTo(nErr ? ResStr(nErr) : CString());
+    } else if (GetTickCount64() >= m_castToDeadline) {
+        CString strReason;
+        if (bNameMatched) {
+            strReason = ResStr(IDS_CAST_UNSUPPORTED_FILE);
+        } else {
+            strReason.Format(IDS_CAST_NO_DEVICE, m_strCastToPending.GetString());
+            CASTING_LOG(_T("cast: /castto gave up, no device named \"%s\" answered in time"),
+                        m_strCastToPending.GetString());
+        }
+        EndCastTo(strReason);
+    }
+}
+
+void CMainFrame::EndCastTo(const CString& strReason)
+{
+    KillTimer(TIMER_CASTTO);
+    m_strCastToPending.Empty();
+    m_castToDeadline = 0;
+
+    // The search is over, so what it took of the discovery is given back. It
+    // only stops if nothing else is holding it: the device dialog may be open
+    // over this and is entitled to go on scanning.
+    if (m_bCastToDiscovery) {
+        m_bCastToDiscovery = false;
+        if (m_pCastTarget) {
+            m_pCastTarget->ReleaseDiscovery();
+        }
+    }
+
+    if (!strReason.IsEmpty()) {
+        // only the casting is given up on; local playback carries on
+        TRACE(_T("/castto: %s\n"), strReason.GetString());
+        m_OSD.DisplayMessage(OSD_TOPLEFT, strReason, 5000);
+    }
+}
+
+void CMainFrame::OnCastStop()
+{
+    EndCastTo(CString()); // casting was declined, so is any /castto still looking
+    if (m_pCastSessionDlg && m_pCastSessionDlg->m_hWnd) {
+        m_pCastSessionDlg->EndSession();
+        VERIFY(m_pCastSessionDlg->DestroyWindow());
+    }
+}
+
+void CMainFrame::OnUpdateCastStop(CCmdUI* pCmdUI)
+{
+    pCmdUI->Enable(m_pCastSessionDlg && m_pCastSessionDlg->IsCasting());
+}
+
+void CMainFrame::ShutdownCasting()
+{
+    EndCastTo(CString()); // a /castto search may still be running
+    // The window owns the session, so taking it down is what ends the cast.
+    if (m_pCastSessionDlg && IsWindow(m_pCastSessionDlg->m_hWnd)) {
+        VERIFY(m_pCastSessionDlg->DestroyWindow());
+    }
+    m_pCastSessionDlg = nullptr;
+    if (m_pCastTarget) {
+        m_pCastTarget->StopDiscovery();
+        m_pCastTarget = nullptr;
+    }
 }
 
 /////////////
@@ -15216,7 +15832,7 @@ void CMainFrame::SetPlayState(MPC_PLAYSTATE iState)
     }
 
     if (iState == PS_PLAY) {
-        // Prevent sleep when playing audio and/or video, but allow screensaver when only audio
+        // Prevent sleep when playing audio and/or video, but allow screensaver when only audio.
         if (!m_fAudioOnly && AfxGetAppSettings().bPreventDisplaySleep) {
             SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
         } else {

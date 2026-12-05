@@ -238,12 +238,13 @@ BEGIN
     CONTROL         "File name only",IDC_RADIO4,"Button",BS_AUTORADIOBUTTON,12,184,126,8
     CONTROL         "Don't prefix anything",IDC_RADIO5,"Button",BS_AUTORADIOBUTTON,12,198,126,8
     CONTROL         "Replace file name with title",IDC_CHECK13,"Button",BS_AUTOCHECKBOX | BS_TOP | BS_MULTILINE | WS_TABSTOP | WS_GROUP,12,212,126,18
-    GROUPBOX        "Other",IDC_STATIC,149,6,200,90,WS_GROUP
+    GROUPBOX        "Other",IDC_STATIC,149,6,200,105,WS_GROUP
     CONTROL         "Tray icon",IDC_CHECK3,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,20,192,8
     CONTROL         "Store settings in .ini file",IDC_CHECK8,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,35,192,8
     CONTROL         "Disable ""Open Disc"" menu",IDC_CHECK10,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,50,192,8
     CONTROL         "Process priority above normal",IDC_CHECK9,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,65,192,8
     CONTROL         "Enable cover-art support",IDC_CHECK14,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,80,192,8
+    CONTROL         "Enable casting to network devices",IDC_CHECK15,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,95,192,8
     GROUPBOX        "History",IDC_STATIC,149,155,200,124
     CONTROL         "Keep history of recently opened files",IDC_CHECK1,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,155,169,192,8
@@ -1161,6 +1162,69 @@ BEGIN
     PUSHBUTTON      "Open new window",IDCANCEL,166,55,86,14
 END
 
+IDD_CASTDEVICES_DLG DIALOGEX 0, 0, 420, 274
+STYLE DS_SETFONT | DS_MODALFRAME | WS_MAXIMIZEBOX | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Cast Devices"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    CONTROL         "",IDC_CASTDEV_LIST,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_ALIGNLEFT | LVS_NOSORTHEADER | WS_BORDER | WS_TABSTOP,6,6,408,120,WS_EX_CLIENTEDGE
+    LTEXT           "",IDC_CASTDEV_STATUS,6,131,342,10
+    PUSHBUTTON      "&Add",IDC_CASTDEV_ADD,6,144,60,14
+    PUSHBUTTON      "&Remove",IDC_CASTDEV_REMOVE,70,144,60,14
+    PUSHBUTTON      "Re&scan",IDC_CASTDEV_RESCAN,354,144,60,14
+    LTEXT           "Dis&play name:",IDC_CASTDEV_NAMELABEL,6,167,60,8
+    EDITTEXT        IDC_CASTDEV_NAME,70,164,278,14,ES_AUTOHSCROLL
+    PUSHBUTTON      "Re&name",IDC_CASTDEV_RENAME,354,164,60,14
+    LTEXT           "Audio &channels:",IDC_CASTDEV_CHANLABEL,6,183,58,8
+    COMBOBOX        IDC_CASTDEV_MAXCHANNELS,70,180,96,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "T&est...",IDC_CASTDEV_TEST,172,180,50,14
+    GROUPBOX        "Add a device by address",IDC_CASTDEV_MANUAL_GRP,6,200,408,44
+    LTEXT           "A&ddress:",IDC_CASTDEV_HOSTLABEL,14,219,40,8
+    EDITTEXT        IDC_CASTDEV_HOST,56,216,110,14,ES_AUTOHSCROLL
+    LTEXT           "Por&t:",IDC_CASTDEV_PORTLABEL,174,219,24,8
+    EDITTEXT        IDC_CASTDEV_PORT,200,216,36,14,ES_AUTOHSCROLL | ES_NUMBER
+    LTEXT           "Pr&otocol:",IDC_CASTDEV_PROTOLABEL,244,219,38,8
+    COMBOBOX        IDC_CASTDEV_PROTOCOL,284,216,64,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Find",IDC_CASTDEV_ADDMANUAL,354,216,54,14
+    DEFPUSHBUTTON   "OK",IDOK,296,252,56,14
+    PUSHBUTTON      "Cancel",IDCANCEL,358,252,56,14
+END
+
+IDD_CASTTEST_DLG DIALOGEX 0, 0, 300, 152
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Test Audio Channels"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "Plays a short, known-good surround tone on the device, one speaker at a time. Tell MPC-HC what you hear and it records how many audio channels this device can output.",IDC_CASTTEST_INFO,7,7,286,32
+    LTEXT           "Audio &format:",IDC_CASTTEST_CODECLABEL,7,48,50,8
+    COMBOBOX        IDC_CASTTEST_CODEC,60,46,100,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "",IDC_CASTTEST_STATUS,7,70,286,58
+    DEFPUSHBUTTON   "&Start test",IDC_CASTTEST_START,176,131,55,14
+    PUSHBUTTON      "Close",IDOK,237,131,56,14
+END
+
+IDD_CASTSESSION_DLG DIALOGEX 0, 0, 300, 140
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Casting"
+FONT 9, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "",IDC_CASTSESS_DEVICE,7,7,286,10
+    LTEXT           "",IDC_CASTSESS_TITLE,7,20,286,10
+    CONTROL         "",IDC_CASTSESS_SEEK,"msctls_trackbar32",TBS_HORZ | TBS_NOTICKS | TBS_BOTH | WS_TABSTOP,5,34,290,16
+    LTEXT           "",IDC_CASTSESS_TIME,7,53,73,10
+    RTEXT           "",IDC_CASTSESS_STATUS,83,53,210,10
+    PUSHBUTTON      "&Previous",IDC_CASTSESS_PREV,7,69,60,14
+    PUSHBUTTON      "Play",IDC_CASTSESS_PLAYPAUSE,71,69,60,14
+    PUSHBUTTON      "Ne&xt",IDC_CASTSESS_NEXT,135,69,60,14
+    PUSHBUTTON      "&Stop",IDC_CASTSESS_STOP,199,69,60,14
+    PUSHBUTTON      "&Load file...",IDC_CASTSESS_LOADFILE,7,88,60,14
+    LTEXT           "&Volume:",IDC_CASTSESS_VOLLABEL,142,91,32,8
+    CONTROL         "",IDC_CASTSESS_VOLUME,"msctls_trackbar32",TBS_HORZ | TBS_NOTICKS | TBS_BOTH | WS_TABSTOP,176,87,117,16
+    CONTROL         "Auto-play &next file",IDC_CASTSESS_AUTONEXT,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,110,150,10
+    DEFPUSHBUTTON   "Close",IDCANCEL,237,107,56,14
+    CONTROL         "&Re-encode audio for this device",IDC_CASTSESS_REENCODE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,124,226,10
+END
+
 IDD_PPAGETHEME DIALOGEX 0, 0, 356, 289
 STYLE DS_SETFONT | DS_NOFAILCREATE | WS_CHILD
 FONT 9, "Segoe UI", 400, 0, 0x1
@@ -1583,6 +1647,7 @@ BEGIN
         MENUITEM "Open Dir&ectory...",          ID_FILE_OPENDIRECTORY
         MENUITEM "O&pen Disc",                  ID_FILE_OPENDISC
         MENUITEM "Recent &Files",               ID_RECENT_FILES
+        MENUITEM "Cast to Device",              ID_CAST
         MENUITEM "&Close",                      ID_FILE_CLOSE_AND_RESTORE
         MENUITEM SEPARATOR
         MENUITEM "&Save a Copy...",             ID_FILE_SAVE_COPY
@@ -1861,6 +1926,7 @@ BEGIN
             MENUITEM "Open Dir&ectory...",          ID_FILE_OPENDIRECTORY
             MENUITEM "O&pen Disc",                  ID_FILE_OPENDISC
             MENUITEM "Recent &Files",               ID_RECENT_FILES
+            MENUITEM "Cast to Device",              ID_CAST
             MENUITEM "&Close",                      ID_FILE_CLOSE_AND_RESTORE
             MENUITEM SEPARATOR
             MENUITEM "&Save a Copy...",             ID_FILE_SAVE_COPY
@@ -2128,6 +2194,7 @@ BEGIN
             MENUITEM "Open Dir&ectory...",          ID_FILE_OPENDIRECTORY
             MENUITEM "O&pen Disc",                  ID_FILE_OPENDISC
             MENUITEM "Recent &Files",               ID_RECENT_FILES
+            MENUITEM "Cast to Device",              ID_CAST
             MENUITEM "&Close",                      ID_FILE_CLOSE_AND_RESTORE
             MENUITEM SEPARATOR
             MENUITEM "&Save a Copy...",             ID_FILE_SAVE_COPY
@@ -3208,7 +3275,7 @@ BEGIN
     IDS_MEDIAINFO_NO_INFO_AVAILABLE "No information available"
     IDS_MEDIAINFO_ANALYSIS_IN_PROGRESS "Please wait, analysis in progress..."
     IDS_ASPECT_RATIO_FMT    "AR %d:%d"
-    IDS_PPAGEADVANCED_LOGGER "Enables logging to file (requires restart).\nThis option is for debugging purposes only and should not be enabled during normal use!\nLogs are saved in folder: %appdata%\\MPC-HC\nValue to set is the sum of the loggers that you want to enable:\n1: General\n2: Graph builder\n4: yt-dlp processing\n8: Subtitle search\n16: DVB scanning"
+    IDS_PPAGEADVANCED_LOGGER "Enables logging to file (requires restart).\nThis option is for debugging purposes only and should not be enabled during normal use!\nLogs are saved in folder: %appdata%\\MPC-HC\nValue to set is the sum of the loggers that you want to enable:\n1: General\n2: Graph builder\n4: yt-dlp processing\n8: Subtitle search\n16: DVB scanning\n32: Casting"
     IDS_TIMER_REMAINING_TIME "Remaining time"
     IDS_TIMER_HIGH_PRECISION "High precision"
     IDS_AFTERPLAYBACK_REWIND "After Playback: Rewind current file"
@@ -4292,6 +4359,7 @@ END
 STRINGTABLE
 BEGIN
     IDS_CMD_THUMBNAILS      "/thumbnails\tCreate thumbnails"
+    IDS_CMD_CASTTO          "/castto ""device""\tCast the file to a device, by name, address or id"
     IDS_CUSTOM_ACTION1      "Custom Action 1"
     IDS_CUSTOM_ACTION2      "Custom Action 2"
     IDS_CUSTOM_ACTION3      "Custom Action 3"
@@ -4368,6 +4436,49 @@ BEGIN
     IDS_MODERN_THEME_STYLE_WINDOWS11 "Windows 11"
     IDS_PPAGEADVANCED_SUB_GLYPH_CACHE_MB "Subtitle glyph cache limit in MB. The internal subtitle renderer's cache grows up to this limit on scripts that need it."
     IDS_AUDIO_BOOST_WARNING "WARNING: Boosting audio volume can in some situations have a negative effect on audio quality due to overflow.\n\nThere are two better and safer methods for increasing volume:\n1) Enabling mixing in the internal audio decoder settings.\nInternal Filters > Audio Decoder > Mixing\nThis is recommended if you have stereo speakers or headphones.\nTo increase loudness of voices, set center mix level to 1.0 in the mixing settings.\n2) Enable Normalize"
+END
+
+STRINGTABLE
+BEGIN
+    IDS_CAST_STOP_CASTING   "Stop &casting"
+    IDS_CAST_CASTING_TO     "Casting to %s"
+    IDS_CAST_STOPPED        "Stopped casting"
+    IDS_CAST_UNSUPPORTED_FILE "Casting is not supported for this file. The device cannot play this format directly."
+    IDS_CAST_FAILED         "Casting failed"
+    IDS_CAST_TAKEN_OVER     "Another device took over casting"
+    IDS_CAST_NO_DEVICE      "No cast device named ""%s"" was found"
+    IDS_CAST_DISABLED       "Casting is disabled in the options"
+    IDS_CAST_MANAGE_DEVICES "&Manage Devices..."
+    IDS_CAST_NOT_REACHABLE  "The cast device did not answer"
+    IDS_CAST_DLG_COL_NAME   "Name"
+    IDS_CAST_DLG_COL_ADVERTISED "Advertised name"
+    IDS_CAST_DLG_COL_PROTOCOL "Protocol"
+    IDS_CAST_DLG_COL_ADDRESS "Address"
+    IDS_CAST_DLG_COL_STATUS "Status"
+    IDS_CAST_DLG_SEARCHING  "Searching for devices... (%d found, %d s)"
+    IDS_CAST_DLG_STATUS_SAVED "Saved"
+    IDS_CAST_DLG_STATUS_SAVED_FOUND "Saved, found"
+    IDS_CAST_DLG_STATUS_FOUND "Found"
+    IDS_CAST_DLG_NO_ANSWER  "No cast device answered at that address."
+    IDS_CAST_CONNECTING     "Connecting..."
+    IDS_CAST_BUFFERING      "Buffering..."
+    IDS_CAST_MEDIAINFO_REQUIRED "MediaInfo is required for casting, but it could not be loaded."
+    IDS_CAST_NO_MORE_FILES  "No other file in this folder can be cast to this device"
+    IDS_CAST_DLG_CHAN_UNKNOWN "Unknown"
+    IDS_CAST_DLG_CHAN_STEREO "Stereo (2)"
+    IDS_CAST_DLG_CHAN_51    "5.1 surround (6)"
+    IDS_CAST_DLG_CHAN_71    "7.1 surround (8)"
+    IDS_CASTTEST_CONNECTING "Connecting to %s…"
+    IDS_CASTTEST_FETCHING   "Downloading the %s test tone…"
+    IDS_CASTTEST_PLAYING    "Playing the %s tone on the device — listen…"
+    IDS_CASTTEST_NOCONNECT  "Could not connect to the device. Make sure it is switched on and on the same network, then try again."
+    IDS_CASTTEST_NOTONE     "Could not download the test tone. Check the network connection and try again."
+    IDS_CASTTEST_RESULT     "Recorded: this device can output up to %s."
+    IDS_CASTTEST_RESULT_STEREO "Recorded: this device outputs stereo only."
+    IDS_CASTTEST_STOPPED    "The test was stopped."
+    IDS_CASTTEST_BUSY       "Stop casting before testing a device."
+    IDS_CASTTEST_ASK_HEAR   "A %s test tone is playing on the device, one speaker at a time.\n\nDo you hear any sound coming from the device?"
+    IDS_CASTTEST_ASK_SURROUND "Do you hear the surround and back speakers playing separately from the front pair?\n\nChoose No if the sound came only from the front speakers, or you heard nothing extra."
 END
 
 #endif    // English (United States) resources
