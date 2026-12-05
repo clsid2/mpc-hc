@@ -57,7 +57,10 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <CompileAs>CompileAsC</CompileAs>
       <AdditionalIncludeDirectories>$(FFmpegCfg);$(FFmpegSrc);$(FFmpegSrc)compat\atomics;$(FFmpegSrc)compat\atomics\win32;$(SoxrSrc);$(MSBuildThisFileDirectory)..\zlib;$(MSBuildThisFileDirectory)..\LAVFilters\src\thirdparty\$(LavArch)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_ISOC99_SOURCE;_FILE_OFFSET_BITS=64;_LARGEFILE_SOURCE;_USE_MATH_DEFINES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;ZLIB_CONST;HAVE_AV_CONFIG_H;_WIN32_WINNT=0x0600;WINVER=0x0600;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <!-- WIN32_LEAN_AND_MEAN: under /std:c11 __STDC__ is 1, and the Windows 8.1 SDK's wtypes.h then
+           defines _VARIANT_BOOL as a /##/ comment trick the conforming preprocessor rejects, so
+           oaidl.h breaks in any source whose windows.h pulls in the OLE headers. Nothing here uses them. -->
+      <PreprocessorDefinitions>_ISOC99_SOURCE;_FILE_OFFSET_BITS=64;_LARGEFILE_SOURCE;_USE_MATH_DEFINES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;ZLIB_CONST;HAVE_AV_CONFIG_H;_WIN32_WINNT=0x0600;WINVER=0x0600;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Platform)'=='x64'">WIN64=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Platform)'=='Win32'">WIN32=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>-wd4018 -wd4146 -wd4244 -wd4305 -wd4554 -utf-8 %(AdditionalOptions)</AdditionalOptions>
