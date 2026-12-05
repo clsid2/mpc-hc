@@ -213,6 +213,7 @@ bool CChromecastTarget::Connect(const CString& deviceId)
     }
 
     m_maxAudioChannels = 0; // a device picked out of a live scan carries no saved cap
+    m_reencodeAudio = false; // nor a re-encode override
     for (const CastDevice& dev : m_discovery.GetDevices()) {
         if (DeviceKey(dev) == deviceId) {
             return StartSession(dev, deviceId, DeviceDisplayName(dev));
@@ -257,6 +258,7 @@ bool CChromecastTarget::ConnectSaved(CastSavedDevice& saved, DWORD directMs, DWO
         return false;
     }
     m_maxAudioChannels = saved.maxAudioChannels; // the user's cap for this device
+    m_reencodeAudio = saved.reencodeAudio;       // and the user's re-encode override
 
     // The address the device was last seen at is asked first; only when it
     // does not answer, or answers as somebody else, is a full search worth
@@ -568,12 +570,24 @@ void CChromecastTarget::LoadMedia(const CString& filePath, const CString& title,
     const int target = DownmixTargetChannels(info, m_model, m_maxAudioChannels);
     // The file needs transcoding when it has more channels than the device will
     // output, or its audio is a codec the receiver does not decode at all
-    // (AC-3/E-AC-3/DTS/TrueHD) -- re-encoding to AAC fixes both.
+    // (AC-3/E-AC-3/DTS/TrueHD) -- re-encoding to AAC fixes both. The user's
+    // re-encode override, or the automatic retry after the receiver refused the
+    // file, sends even audio the receiver is assumed to take the same way.
     const bool rejectedCodec = info.audio == CastMediaInfo::Audio::AC3
                                || info.audio == CastMediaInfo::Audio::EAC3
                                || info.audio == CastMediaInfo::Audio::DTS
                                || info.audio == CastMediaInfo::Audio::TrueHD;
-    if ((info.channels > target || rejectedCodec) && CastCanDownmix(filePath, info)) {
+    const bool transcode = info.channels > target || rejectedCodec || m_reencodeAudio;
+    if (transcode && !CastCanDownmix(filePath, info)) {
+        if (m_reencodeAudio) {
+            CASTING_LOG(_T("cast: re-encoding the audio is on for this device, but this file cannot be ")
+                        _T("transcoded; handing it over as it is"));
+        }
+    } else if (transcode) {
+        if (m_reencodeAudio && info.channels <= target && !rejectedCodec) {
+            CASTING_LOG(_T("cast: re-encoding the audio is on for this device, so the file's %s audio is ")
+                        _T("transcoded although the receiver should take it"), CastAudioCodecName(info.audio));
+        }
         // When the device has been told it can output surround (its channel cap
         // is 5.1 or higher) and the file carries more than two channels, the audio
         // is kept in its 5.1 layout by encoding it to E-AC-3 rather than folded
@@ -720,6 +734,9 @@ void CChromecastTarget::ServeFileAndLoad(const CString& servePath)
         case CastSessionState::Playing:
         case CastSessionState::Paused:
         case CastSessionState::Stopped:
+        // A refused LOAD leaves the receiver application running, so the next
+        // one -- the re-encoded retry among them -- goes straight out as well.
+        case CastSessionState::LoadFailed:
             SendLoad();
             break;
         default:
@@ -964,7 +981,13 @@ void CChromecastTarget::OnSessionStateChanged()
         m_pendingSeek = -1.0;
     }
 
-    const CastTargetState simplified = SimplifyState(state);
+    // What is reported is the target's state, not the session's alone. While a
+    // new load waits on its transcode the session still sits where the last one
+    // left it -- LoadFailed, after a refused file -- and a notification queued
+    // back then would report that failure again over the load now under way.
+    // The new load's own failure would then look like no change at all, and
+    // the window would never hear of it.
+    const CastTargetState simplified = GetState();
     if (simplified != m_lastNotifiedState) {
         NotifyState(simplified);
     }
@@ -990,6 +1013,7 @@ void CChromecastTarget::OnHlsEvent(int notify)
                 case CastSessionState::Playing:
                 case CastSessionState::Paused:
                 case CastSessionState::Stopped:
+                case CastSessionState::LoadFailed:
                     SendLoad();
                     break;
                 default:

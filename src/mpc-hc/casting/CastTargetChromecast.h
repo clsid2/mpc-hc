@@ -86,6 +86,7 @@ public:
     void Pause() override;
     void Seek(double seconds) override;
     void SetVolume(double level, bool muted) override;
+    void SetReencodeAudio(bool reencode) override { m_reencodeAudio = reencode; }
     void StopCasting() override;
 
     CastTargetState GetState() const override;
@@ -146,6 +147,9 @@ private:
     // rules, the cap is the user's per-device channel limit (0 = none).
     CString m_model;
     int m_maxAudioChannels = 0;
+    // The device's "re-encode the audio" override: transcode even a file whose
+    // audio the receiver is assumed to take, the video copied as for a downmix.
+    bool m_reencodeAudio = false;
     // The transcode behind the file being served. An H.264 file is handed to
     // the device as an HLS stream that is produced while the device plays it
     // (m_hls); everything the stream cannot take -- HEVC video, which its
