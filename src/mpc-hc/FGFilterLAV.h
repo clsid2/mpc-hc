@@ -58,6 +58,7 @@ public:
         AUDIO_DECODER
     };
 
+    static CString GetFolderPath();
     static CString GetFilterPath(LAVFILTER_TYPE filterType);
     static bool CheckVersion(CString filtersPath);
     static CString GetVersion(LAVFILTER_TYPE filterType = INVALID);

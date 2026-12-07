@@ -50,10 +50,15 @@ CFGFilterLAV::CFGFilterLAV(const CLSID& clsid, CString path, CStringW name, bool
 {
 }
 
+CString CFGFilterLAV::GetFolderPath()
+{
+    return PathUtils::CombinePaths(PathUtils::GetProgramPath(), LAVFILTERS_DIR);
+}
+
 CString CFGFilterLAV::GetFilterPath(LAVFILTER_TYPE filterType)
 {
     // Default path
-    CString filterPath = PathUtils::CombinePaths(PathUtils::GetProgramPath(), LAVFILTERS_DIR);
+    CString filterPath = GetFolderPath();
     CLSID filterCLSID;
 
     switch (filterType) {
