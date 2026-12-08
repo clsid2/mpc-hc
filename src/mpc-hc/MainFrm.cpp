@@ -5477,7 +5477,7 @@ void CMainFrame::OnDropFiles(std::list<CStringW>& slFiles, DROPEFFECT dropEffect
             CString statusmsg(static_cast<LPCTSTR>(fn));
             SendStatusMessage(statusmsg + ResStr(IDS_SUB_LOADED_SUCCESS), 3000);
         } else {
-            SendStatusMessage(_T("Failed to load subtitle file"), 3000, true);
+            SendStatusMessage(_T("Failed to load subtitle file"), 3000, true, true);
         }
         return;
     }
