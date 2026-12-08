@@ -23,47 +23,10 @@
 
 #include "mplayerc.h"
 #include "VersionInfo.h"
+#include "AudioDevices.h"
 
-#include <FunctionDiscoveryKeys_devpkey.h>
-#include <Mmdeviceapi.h>
 #include <sanear/src/Settings.h>
 #include "AppSettings.h"
-
-namespace
-{
-    std::vector<std::pair<CString, CString>> GetDevices()
-    {
-        std::vector<std::pair<CString, CString>> ret;
-
-        CComPtr<IMMDeviceEnumerator> enumerator;
-        CComPtr<IMMDeviceCollection> collection;
-        UINT count = 0;
-
-        if (SUCCEEDED(enumerator.CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_INPROC_SERVER)) &&
-                SUCCEEDED(enumerator->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE | DEVICE_STATE_UNPLUGGED, &collection)) &&
-                SUCCEEDED(collection->GetCount(&count))) {
-
-            for (UINT i = 0; i < count; i++) {
-                CComPtr<IMMDevice> device;
-                CComHeapPtr<WCHAR> id;
-                CComPtr<IPropertyStore> devicePropertyStore;
-                PROPVARIANT friendlyName;
-                PropVariantInit(&friendlyName);
-
-                if (SUCCEEDED(collection->Item(i, &device)) &&
-                        SUCCEEDED(device->GetId(&id)) &&
-                        SUCCEEDED(device->OpenPropertyStore(STGM_READ, &devicePropertyStore)) &&
-                        SUCCEEDED(devicePropertyStore->GetValue(PKEY_Device_FriendlyName, &friendlyName))) {
-
-                    ret.emplace_back(friendlyName.pwszVal, static_cast<LPWSTR>(id));
-                    PropVariantClear(&friendlyName);
-                }
-            }
-        }
-
-        return ret;
-    }
-}
 
 IMPLEMENT_DYNAMIC(CPPageAudioRenderer, CMPCThemePPageBase)
 CPPageAudioRenderer::CPPageAudioRenderer()
@@ -89,6 +52,7 @@ void CPPageAudioRenderer::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CPPageAudioRenderer, CMPCThemePPageBase)
     ON_WM_HSCROLL()
+    ON_CBN_SELCHANGE(IDC_COMBO1, OnDeviceSelChange)
     ON_UPDATE_COMMAND_UI(IDC_BUTTON1, OnUpdateCrossfeedGroup)
     ON_BN_CLICKED(IDC_BUTTON1, OnCMoyButton)
     ON_UPDATE_COMMAND_UI(IDC_BUTTON2, OnUpdateCrossfeedGroup)
@@ -114,13 +78,15 @@ BOOL CPPageAudioRenderer::OnInitDialog()
     m_combo1.SetItemData(0, 0);
     m_combo1.SetCurSel(0);
 
-    for (const auto& device : GetDevices()) {
-        int idx = m_combo1.AddString(device.first);
+    for (const auto& device : AudioDevices::GetRenderEndpoints(DEVICE_STATE_ACTIVE | DEVICE_STATE_UNPLUGGED)) {
+        int idx = device.name.IsEmpty() ? -1 : m_combo1.AddString(device.name);
         if (idx >= 0) {
-            m_deviceIds.emplace_back(device.second);
+            m_deviceIds.emplace_back(device.id);
             m_combo1.SetItemData(idx, m_deviceIds.size() - 1);
         }
     }
+
+    s.UseMovedSanearDevice();
 
     CComHeapPtr<WCHAR> pDeviceId;
     if (SUCCEEDED(s.sanear->GetOutputDevice(&pDeviceId, &m_bExclusiveMode, nullptr))) {
@@ -138,8 +104,9 @@ BOOL CPPageAudioRenderer::OnInitDialog()
                 }
             }
             if (!found) {
-                // device does not exist anymore or is invalid, reset to default
-                s.sanear->SetOutputDevice(nullptr, m_bExclusiveMode, 200);
+                // The device is missing for now. The list shows the system default, which is what playback
+                // uses meanwhile, but the setting is kept so that the device can still be found again.
+                m_missingDeviceId = pDeviceId;
             }
         }
     }
@@ -176,6 +143,9 @@ BOOL CPPageAudioRenderer::OnApply()
     if (idx != CB_ERR) {
         deviceId = m_deviceIds[idx];
     }
+    if (deviceId.IsEmpty() && !m_missingDeviceId.IsEmpty()) {
+        deviceId = m_missingDeviceId;
+    }
 
     UINT32 buffer;
     s.sanear->GetOutputDevice(nullptr, nullptr, &buffer);
@@ -193,6 +163,13 @@ void CPPageAudioRenderer::OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScroll
     if (pScrollBar && (*pScrollBar == m_slider1 || *pScrollBar == m_slider2)) {
         SetModified(TRUE);
     }
+}
+
+void CPPageAudioRenderer::OnDeviceSelChange()
+{
+    // a device was picked, the system default included, so the missing one is not kept any longer
+    m_missingDeviceId.Empty();
+    SetModified(TRUE);
 }
 
 void CPPageAudioRenderer::OnCMoyButton()

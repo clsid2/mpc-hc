@@ -14496,6 +14496,9 @@ void CMainFrame::OpenMediaInternal(std::unique_ptr<OpenMediaData> pOMD)
     // don't set video renderer output rect until the window is repositioned
     m_bDelaySetOutputRect = true;
 
+    // done here and not while the graph is built, so the audio device setting is only changed on the main thread
+    s.UseMovedSanearDevice();
+
 #if 0
     // display corresponding media icon in status bar
     if (pFileData) {
