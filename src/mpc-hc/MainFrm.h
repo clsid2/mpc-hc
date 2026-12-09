@@ -61,6 +61,7 @@
 #include "MediaTransControls.h"
 #include "FavoriteOrganizeDlg.h"
 #include "AllocatorCommon.h"
+#include "casting/CastTarget.h"
 #include <deque>
 #include <functional>
 #include <optional>
@@ -72,6 +73,7 @@ class CDebugShadersDlg;
 class CColorControlsDlg;
 class CHistoryDlg;
 class UpdateCheckerDlg;
+class CCastSessionDlg;
 class CFullscreenWnd;
 struct DisplayMode;
 enum MpcCaptionState;
@@ -198,6 +200,7 @@ private:
         TIMER_HIDER,
         TIMER_WINDOW_FULLSCREEN,
         TIMER_DELAYEDSEEK,
+        TIMER_CASTTO,
         TIMER_ONETIME_START,
         TIMER_ONETIME_END = TIMER_ONETIME_START + 127,
     };
@@ -274,6 +277,7 @@ private:
     void SetupAudioSubMenu();
     void SetupVideoStreamsSubMenu();
     void SetupJumpToSubMenus(CMenu* parentMenu = nullptr, int iInsertPos = -1);
+    void SetupCastSubMenu();
 
     void CreateOSDBar();
     bool OSDBarSetPos();
@@ -286,6 +290,50 @@ private:
     CMPCThemeMenu m_favoritesMenu;
     CMPCThemeMenu m_shadersMenu;
     CMPCThemeMenu m_recentFilesMenu;
+    CMPCThemeMenu m_castMenu;
+
+    // casting (Chromecast and DLNA)
+    std::unique_ptr<CCastTarget> m_pCastTarget;
+    // A cast session is a window of its own and everything about it belongs to
+    // that window: the player starts one and is an ordinary player again.
+    std::unique_ptr<CCastSessionDlg> m_pCastSessionDlg;
+    // The saved devices the cast submenu shows, by position. Read from the
+    // settings whenever the menu is built: no discovery is involved, which is
+    // what makes opening the menu instant and silent.
+    std::vector<CastSavedDevice> m_castMenuDevices;
+    // Set while StartCastingTo() is connecting, which pumps: it is what keeps a
+    // second attempt arriving on the pump out of the middle of the first.
+    bool m_bCastAttemptInFlight = false;
+    void EnsureCastTarget(); // builds the target on first use; touches no socket
+    CCastSessionDlg* EnsureCastWindow(); // the session window, created hidden
+    UINT StartCastingTo(CastSavedDevice& device); // 0, or the string id of what went wrong
+    // A file just opened here, offered to a running session instead of being
+    // played on this screen. Does nothing when nothing is casting.
+    void RedirectOpenedFileToCast();
+public:
+    // Ends casting and the discovery behind it, releasing every socket the
+    // feature holds. Called when casting is switched off in the options.
+    void ShutdownCasting();
+    // Puts a session's device back on the line after the session ended, so
+    // that the cast window can go on loading files into it rather than sending
+    // the user back to the menu. device is updated, and the saved list follows
+    // it if it moved, the same way starting a cast does.
+    bool ReconnectCastDevice(CastSavedDevice& device);
+    // Writes a saved device back to settings (its stable id matched), so a
+    // change made from the session window -- the re-encode override -- is kept.
+    void UpdateSavedCastDevice(const CastSavedDevice& device);
+    // /castto: casts what is playing to the named device. Public so that a
+    // second instance's command line (CCommandLine) can reach it.
+    void BeginCastTo(const CString& device);
+private:
+
+    // /castto: the device is only discovered a second or two after the file is
+    // open, so the search runs on a timer instead of blocking the UI thread.
+    CString m_strCastToPending;        // device asked for, empty when not searching
+    ULONGLONG m_castToDeadline = 0;    // GetTickCount64() when the search gives up
+    bool m_bCastToDiscovery = false;   // the search started the discovery and owes it a stop
+    void CastToSearchStep();
+    void EndCastTo(const CString& strReason); // strReason empty when there is nothing to report
 
     UINT m_nJumpToSubMenusCount;
 
@@ -827,6 +875,16 @@ public:
 
     void DoAfterPlaybackEvent();
     bool SearchInDir(bool bDirForward, bool bLoop = false);
+    // The files of the folder `filename` is in, in the order SearchInDir steps
+    // through them -- the same mask and the same choice of name or date order.
+    // index comes back as the position of `filename` itself, which is always
+    // in the list. False when there is no folder to look in.
+    bool GetFilesInDir(const CString& filename, std::vector<CString>& files, size_t& index);
+    // The files a cast session steps through with previous/next: the playlist,
+    // in its own order, when it holds more than one file, and otherwise the
+    // folder of the current file. isPlaylist says which, so the caller can loop
+    // at the ends the way normal playback does (playlist loop vs folder loop).
+    bool GetCastNavList(const CString& currentFile, std::vector<CString>& files, size_t& index, bool& isPlaylist);
     bool WildcardFileSearch(CString searchstr, std::set<CString, CStringUtils::LogicalLess>& results, bool recurse_dirs, std::map<CString, ULONGLONG>* creationTimes = nullptr);
     CString lastOpenFile;
     bool CanSkipFromClosedFile();
@@ -1148,6 +1206,11 @@ public:
     afx_msg void OnUpdateABRepeat(CCmdUI* pCmdUI);
     afx_msg void OnPlayRepeatForever();
     afx_msg void OnUpdatePlayRepeatForever(CCmdUI* pCmdUI);
+
+    afx_msg void OnCastDevice(UINT nID);
+    afx_msg void OnCastManageDevices();
+    afx_msg void OnCastStop();
+    afx_msg void OnUpdateCastStop(CCmdUI* pCmdUI);
 
     afx_msg void OnNavigateSkip(UINT nID);
     afx_msg void OnUpdateNavigateSkip(CCmdUI* pCmdUI);
