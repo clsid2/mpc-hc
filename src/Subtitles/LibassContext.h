@@ -167,4 +167,5 @@ protected:
     bool m_bOverrideAllStylesActive = false;
     CSTSStyleMap origStyles;
     bool hasStyleOverrides;
+    CCritSec m_timelineLock;
 };

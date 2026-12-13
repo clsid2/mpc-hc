@@ -887,6 +887,7 @@ POSITION LibassContext::GetStartPosition(REFERENCE_TIME rt, double fps) {
     if (!m_assloaded || !m_track) {
         return nullptr;
     }
+    CAutoLock cAutoLock(&m_timelineLock);
     EnsureTimeline();
     size_t i = m_timeline.FindAt(rt / 10000);
     return i == LibassTimeline::npos ? nullptr : (POSITION)(INT_PTR)(i + 1);
@@ -918,6 +919,7 @@ size_t LibassContext::GetEventsAt(long long ms, std::vector<LibassTimelineEvent>
     if (!m_assloaded || !m_track) {
         return LibassTimeline::npos;
     }
+    CAutoLock cAutoLock(&m_timelineLock);
     EnsureTimeline();
     size_t i = m_timeline.FindAt(ms);
     if (i == LibassTimeline::npos) {
@@ -1217,6 +1219,7 @@ void LibassContext::SetFrameSize(int w, int h) {
 }
 
 void LibassContext::Unload() {
+    CAutoLock cAutoLock(&m_timelineLock);
     m_assloaded = false;
     m_timeline.Clear();
     m_timelineGeneration++;
@@ -1240,6 +1243,7 @@ bool LibassContext::ProcessChunk(const char* data, int size, REFERENCE_TIME tSta
 
 void LibassContext::FlushEvents() {
     if (m_assloaded && m_track) {
+        CAutoLock cAutoLock(&m_timelineLock);
         ass_flush_events(m_track.get());
         m_timelineGeneration++;  // a refill can reach the old count again
     }
