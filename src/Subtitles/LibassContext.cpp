@@ -875,6 +875,7 @@ CRect LibassContext::GetSPDRect(SubPicDesc& spd) {
 }
 
 void LibassContext::EnsureTimeline() {
+    std::lock_guard<std::mutex> lock(m_timelineMutex);
     if (m_timeline.NeedsRebuild(m_track->n_events, m_timelineGeneration)) {
         m_timeline.Build(m_track.get(), m_timelineGeneration);
     }

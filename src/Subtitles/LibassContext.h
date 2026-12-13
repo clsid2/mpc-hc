@@ -2,6 +2,7 @@
 #include "ass/ass.h"
 #include <string>
 #include <streambuf>
+#include <mutex>
 #include "SubRendererSettings.h"
 #include "SubtitleHelpers.h"
 #include "../SubPic/SubPicProviderImpl.h"
@@ -158,10 +159,13 @@ protected:
     CRect lastDirty, lastUncroppedDirty;
     CRect lastSPDRect;
     // Rebuilt lazily in GetStartPosition when the track's event count or
-    // m_timelineGeneration has moved. Every caller holds the subtitle lock,
-    // the same one the input pin holds while it adds events.
+    // m_timelineGeneration has moved. The subpic queue's shared provider lock
+    // lets two readers (queue thread and presenter lookup) call it at once, so
+    // the rebuild is serialized by m_timelineMutex; the track itself only
+    // changes under the exclusive subtitle lock.
     LibassTimeline m_timeline;
     uint32_t m_timelineGeneration = 0;
+    std::mutex m_timelineMutex;
     void EnsureTimeline();
     bool m_bOverrideDefaultStyleActive = false;
     bool m_bOverrideAllStylesActive = false;
