@@ -8166,6 +8166,9 @@ void CMainFrame::OnPlayColor(UINT nID)
                 str.LoadString(IDS_OSD_RESET_COLOR);
                 break;
         }
+        if (m_pColorControls && IsWindow(m_pColorControls->m_hWnd)) {
+            m_pColorControls->UpdateSliders();
+        }
         m_OSD.DisplayMessage(OSD_TOPLEFT, str);
     } else {
         m_OSD.DisplayMessage(OSD_TOPLEFT, ResStr(IDS_OSD_NO_COLORCONTROL));

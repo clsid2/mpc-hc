@@ -37,6 +37,8 @@ public:
     void SetupAnchors() override;
     TrackSizeConstraints GetTrackSizeConstraints() const override;
 
+    void UpdateSliders();
+
 protected:
     CMPCThemeSliderCtrl m_SliBrightness;
     CMPCThemeSliderCtrl m_SliContrast;
@@ -46,8 +48,6 @@ protected:
     CString m_sContrast;
     CString m_sHue;
     CString m_sSaturation;
-
-    void UpdateSliders();
 
     virtual void DoDataExchange(CDataExchange* pDX) override;
     virtual BOOL OnInitDialog() override;
