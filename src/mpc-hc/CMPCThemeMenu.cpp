@@ -24,8 +24,10 @@ CMPCThemeMenu::~CMPCThemeMenu()
     {
         std::lock_guard<std::mutex> guard(liveItemsMutex);
         for (u_int i = 0; i < allocatedItems.size(); i++) {
-            liveItems.erase(allocatedItems[i]);
-            delete allocatedItems[i];
+            //a pointer not in liveItems was overwritten by someone else; leak it rather than crash
+            if (liveItems.erase(allocatedItems[i])) {
+                delete allocatedItems[i];
+            }
         }
     }
     allocatedItems.clear();
