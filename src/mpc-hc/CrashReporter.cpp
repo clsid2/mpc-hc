@@ -23,6 +23,7 @@
 #if !defined(_DEBUG) && USE_DRDUMP_CRASH_REPORTER
 #include "CrashEventLog.h"
 #include "mplayerc.h"
+#include "CMPCThemeMenu.h"
 #include "VersionInfo.h"
 #include "mpc-hc_config.h"
 #include "DoctorDump/CrashRpt.h"
@@ -45,12 +46,13 @@ namespace
     SRWLOCK g_eventLock = SRWLOCK_INIT;
     CrashEventLog g_eventLog = { "MPC-HC events" };
     const ULONGLONG g_startTick = GetTickCount64();
+    bool g_bMenuDamageLogged = false;
 
     const wchar_t* EventName(uint16_t code)
     {
         static const wchar_t* const names[] = {
             L"Start", L"Load", L"Graph", L"Play", L"Pause", L"Stop", L"FS", L"D3DFS",
-            L"Reset", L"CloseStep", L"OnClose", L"OnDestroy",
+            L"Reset", L"CloseStep", L"OnClose", L"OnDestroy", L"MenuDamaged",
         };
         return code < _countof(names) ? names[code] : L"?";
     }
@@ -158,6 +160,16 @@ void CrashReporter::LogEvent(CrashEvent e, int arg /*= 0*/)
         SetInfo(L"Events", g_eventLog.Format(EventName).c_str());
     }
     ReleaseSRWLockExclusive(&g_eventLock);
+
+    // #4257: a theme menu item pointer gets overwritten by someone else; log when it is first seen.
+    // Menus are only touched on the main thread.
+    if (GetCurrentThreadId() == AfxGetApp()->m_nThreadID && !g_bMenuDamageLogged) {
+        int i = CMPCThemeMenu::FindDamagedItem();
+        if (i >= 0) {
+            g_bMenuDamageLogged = true;
+            LogEvent(CrashEvent::MenuDamaged, i + 1);
+        }
+    }
 #else
     UNREFERENCED_PARAMETER(e);
     UNREFERENCED_PARAMETER(arg);

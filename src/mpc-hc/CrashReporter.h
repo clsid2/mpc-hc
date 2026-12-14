@@ -34,6 +34,7 @@ enum class CrashEvent : unsigned short {
     CloseStep,      // arg: step inside CloseMediaPrivate
     Close,
     Destroy,
+    MenuDamaged,    // arg: 1-based index of the first overwritten theme menu item
 };
 
 namespace CrashReporter

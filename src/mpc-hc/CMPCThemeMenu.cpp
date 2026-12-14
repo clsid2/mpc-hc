@@ -8,6 +8,7 @@
 #include "mplayerc.h"
 
 std::unordered_set<MenuObject*> CMPCThemeMenu::liveItems;
+std::unordered_set<CMPCThemeMenu*> CMPCThemeMenu::liveMenus;
 std::mutex CMPCThemeMenu::liveItemsMutex;
 HBRUSH CMPCThemeMenu::bgBrush = 0;
 HBRUSH CMPCThemeMenu::bgMenubarBrush = 0;
@@ -17,15 +18,20 @@ CCritSec CMPCThemeMenu::resourceLock;
 IMPLEMENT_DYNAMIC(CMPCThemeMenu, CMenu);
 CMPCThemeMenu::CMPCThemeMenu()
 {
+    std::lock_guard<std::mutex> guard(liveItemsMutex);
+    liveMenus.insert(this);
 }
 
 CMPCThemeMenu::~CMPCThemeMenu()
 {
     {
         std::lock_guard<std::mutex> guard(liveItemsMutex);
+        liveMenus.erase(this);
         for (u_int i = 0; i < allocatedItems.size(); i++) {
-            liveItems.erase(allocatedItems[i]);
-            delete allocatedItems[i];
+            //a pointer not in liveItems was overwritten by someone else; leak it rather than crash
+            if (liveItems.erase(allocatedItems[i])) {
+                delete allocatedItems[i];
+            }
         }
     }
     allocatedItems.clear();
@@ -35,6 +41,19 @@ CMPCThemeMenu::~CMPCThemeMenu()
         delete allocatedMenus[i];
     }
     allocatedMenus.clear();
+}
+
+int CMPCThemeMenu::FindDamagedItem()
+{
+    std::lock_guard<std::mutex> guard(liveItemsMutex);
+    for (auto menu : liveMenus) {
+        for (u_int i = 0; i < menu->allocatedItems.size(); i++) {
+            if (!liveItems.count(menu->allocatedItems[i])) {
+                return i;
+            }
+        }
+    }
+    return -1;
 }
 
 void CMPCThemeMenu::clearDimensions()
