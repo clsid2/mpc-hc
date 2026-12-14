@@ -1,3 +1,4 @@
+// SyncRenderer contributors modified this file on 2026-12-14. Licensed under GNU GPL v3 or later.
 /*
  * (C) 2003-2006 Gabest
  * (C) 2006-2018 see Authors.txt
@@ -2069,6 +2070,13 @@ void DisableCrashReporter()
 
 BOOL CMPlayerCApp::InitInstance()
 {
+    // Enable the automatic HDR pipeline for this process only.
+    SetEnvironmentVariableW(L"SYNC_HDR7B_NATIVE", L"1");
+    SetEnvironmentVariableW(L"SYNC_HDR4D_RGB10", L"1");
+    SetEnvironmentVariableW(L"SYNC_HDR5A_DXGI", L"1");
+    SetEnvironmentVariableW(L"SYNC_HDR6A_METADATA", L"1");
+    SetEnvironmentVariableW(L"SYNC_HDR14_DV_DTM", L"1");
+
     // Remove the working directory from the search path to work around the DLL preloading vulnerability
     SetDllDirectory(_T(""));
 
