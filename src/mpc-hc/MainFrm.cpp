@@ -1,3 +1,4 @@
+// SyncRenderer contributors modified this file on 2026-12-14. Licensed under GNU GPL v3 or later.
 /*
  * (C) 2003-2006 Gabest
  * (C) 2006-2018 see Authors.txt
@@ -10305,6 +10306,11 @@ bool PathIsOnOpticalDisc(CString path)
 // Called from GraphThread
 void CMainFrame::OpenCreateGraphObject(OpenMediaData* pOMD)
 {
+    extern void SelectVideoPipeline(const wchar_t*);
+    auto* media = dynamic_cast<OpenFileData*>(pOMD);
+    SelectVideoPipeline(media && !media->fns.empty() && !PathUtils::IsURL(media->fns.front())
+        ? media->fns.front().GetString() : nullptr);
+
     ASSERT(m_graph.m_pGB == nullptr);
 
     m_fCustomGraph = false;
