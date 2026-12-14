@@ -1,3 +1,4 @@
+// SyncRenderer contributors modified this file on 2026-12-14. Licensed under GNU GPL v3 or later.
 /*
  * (C) 2010-2017 see Authors.txt
  *
@@ -29,11 +30,24 @@
 #include <strsafe.h> // Required in CGenlock
 #include <videoacc.h>
 #include <d3d9.h>
+#include <d3d11.h>
+#include <d3d11_3.h>
+#include <string>
+#include <climits>
+#include "../../../thirdparty/LAVFilters/src/include/ID3DVideoMemoryConfiguration.h"
+#include "../../../thirdparty/LAVFilters/src/include/LAVVideoSettings.h"
+#include <d3dcompiler.h>
+#pragma comment(lib, "d3dcompiler.lib")
+#include <dxgi1_6.h>
+#include <wrl/client.h>
+#pragma comment(lib, "d3d11.lib")
+#pragma comment(lib, "dxgi.lib")
 #include "d3dx9/d3dx9.h"
 #include <vmr9.h>
 #include <evr.h>
 #include <Mferror.h>
 #include <vector>
+#include <cstring>
 #include "../../../SubPic/DX9SubPic.h"
 #include "../../../SubPic/SubPicQueueImpl.h"
 #include "moreuuids.h"
@@ -67,6 +81,580 @@
 #define GRAPH_WIDTH     1000
 
 using namespace GothSync;
+
+// Sync HDR10 Stage 4A: negotiation diagnostics only. No change to presentation.
+namespace {
+void SyncHdr4Log(const char* line)
+{
+    wchar_t path[MAX_PATH] = {};
+    DWORD len = GetTempPathW(_countof(path), path);
+    wchar_t matrixFlag[2] = {};
+    const bool omitMatrix = GetEnvironmentVariableW(L"SYNC_HDR4F_OMIT_MATRIX", matrixFlag, _countof(matrixFlag)) == 1
+        && matrixFlag[0] == L'1';
+    const wchar_t* logName = omitMatrix ? L"SyncRenderer_HDR10_stage4f.log" : L"SyncRenderer_HDR10_stage4f-control.log";
+    if (!len || len >= _countof(path) || FAILED(StringCchCatW(path, _countof(path), logName))) {
+        return;
+    }
+    HANDLE file = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                              nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file != INVALID_HANDLE_VALUE) {
+        DWORD written = 0;
+        WriteFile(file, line, static_cast<DWORD>(std::strlen(line)), &written, nullptr);
+        CloseHandle(file);
+    }
+}
+
+// Stage 4C: compare the original gate with actual-adapter and texture checks.
+// All checks are informational; retain the original device creation decisions.
+void SyncHdr4DeviceChecks(const char* phase, IDirect3D9* d3d, UINT adapter,
+                          D3DFORMAT displayFormat, bool fullscreen, bool requested, int surfaceUsage)
+{
+    if (!d3d) return;
+    D3DADAPTER_IDENTIFIER9 id = {};
+    HRESULT idHr = d3d->GetAdapterIdentifier(adapter, 0, &id);
+    const HRESULT original = d3d->CheckDeviceType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
+        displayFormat, D3DFMT_A2R10G10B10, FALSE);
+    const HRESULT actualExclusive = d3d->CheckDeviceType(adapter, D3DDEVTYPE_HAL,
+        displayFormat, D3DFMT_A2R10G10B10, FALSE);
+    const HRESULT actualWindowed = d3d->CheckDeviceType(adapter, D3DDEVTYPE_HAL,
+        displayFormat, D3DFMT_A2R10G10B10, TRUE);
+    const HRESULT actualRGB10Exclusive = d3d->CheckDeviceType(adapter, D3DDEVTYPE_HAL,
+        D3DFMT_A2R10G10B10, D3DFMT_A2R10G10B10, FALSE);
+    const HRESULT texture35 = d3d->CheckDeviceFormat(adapter, D3DDEVTYPE_HAL,
+        displayFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A2R10G10B10);
+    const HRESULT texture31 = d3d->CheckDeviceFormat(adapter, D3DDEVTYPE_HAL,
+        displayFormat, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A2B10G10R10);
+    char line[1024] = {};
+    StringCchPrintfA(line, _countof(line),
+        "\r\n--- Stage 4D device checks: %s ---\r\n"
+        "Requested high color=%s; fullscreen=%u; adapter=%u; display format=%u; surface usage=%d\r\n"
+        "Adapter: %s\r\n"
+        "Original default adapter exclusive test: 0x%08lX\r\n"
+        "Actual adapter exclusive test: 0x%08lX\r\n"
+        "Actual adapter windowed test: 0x%08lX\r\n"
+        "Actual adapter RGB10 exclusive mode test: 0x%08lX\r\n"
+        "Actual adapter RGB10 render-target texture format 35: 0x%08lX\r\n"
+        "Actual adapter RGB10 render-target texture format 31: 0x%08lX\r\n",
+        phase, requested ? "ON" : "OFF", static_cast<unsigned>(fullscreen), adapter,
+        static_cast<unsigned>(displayFormat), surfaceUsage, SUCCEEDED(idHr) ? id.Description : "unknown",
+        static_cast<unsigned long>(original), static_cast<unsigned long>(actualExclusive),
+        static_cast<unsigned long>(actualWindowed), static_cast<unsigned long>(actualRGB10Exclusive),
+        static_cast<unsigned long>(texture35), static_cast<unsigned long>(texture31));
+    SyncHdr4Log(line);
+}
+
+void SyncHdr4Media(const char* label, IMFMediaType* type)
+{
+    if (!type) return;
+    GUID subtype = {};
+    UINT32 transfer = UINT32(-1), primaries = UINT32(-1), matrix = UINT32(-1), range = UINT32(-1);
+    UINT64 size = 0;
+    type->GetGUID(MF_MT_SUBTYPE, &subtype);
+    if (FAILED(type->GetUINT32(MF_MT_TRANSFER_FUNCTION, &transfer))) transfer = UINT32(-1);
+    if (FAILED(type->GetUINT32(MF_MT_VIDEO_PRIMARIES, &primaries))) primaries = UINT32(-1);
+    if (FAILED(type->GetUINT32(MF_MT_YUV_MATRIX, &matrix))) matrix = UINT32(-1);
+    if (FAILED(type->GetUINT32(MF_MT_VIDEO_NOMINAL_RANGE, &range))) range = UINT32(-1);
+    type->GetUINT64(MF_MT_FRAME_SIZE, &size);
+    char fourcc[5] = {};
+    for (unsigned i = 0; i < 4; ++i) {
+        unsigned c = (subtype.Data1 >> (8 * i)) & 255;
+        fourcc[i] = c >= 32 && c <= 126 ? static_cast<char>(c) : '.';
+    }
+    char line[512] = {};
+    StringCchPrintfA(line, _countof(line),
+        "%s: subtype=0x%08lX (%s), size=%lux%lu, transfer=%lu, primaries=%lu, matrix=%lu, range=%lu\r\n",
+        label, static_cast<unsigned long>(subtype.Data1), fourcc,
+        static_cast<unsigned long>(size >> 32), static_cast<unsigned long>(size & 0xffffffffULL),
+        static_cast<unsigned long>(transfer), static_cast<unsigned long>(primaries),
+        static_cast<unsigned long>(matrix), static_cast<unsigned long>(range));
+    SyncHdr4Log(line);
+}
+
+void SyncHdr4Surface(const char* label, IDirect3DSurface9* surface)
+{
+    if (!surface) return;
+    D3DSURFACE_DESC desc = {};
+    if (FAILED(surface->GetDesc(&desc))) return;
+    char line[256] = {};
+    StringCchPrintfA(line, _countof(line), "%s: format=%u, size=%ux%u\r\n", label,
+                     static_cast<unsigned>(desc.Format), desc.Width, desc.Height);
+    SyncHdr4Log(line);
+}
+
+// Stage 4E: opt-in, one sample per group; no presentation replacement.
+void SyncHdr4EPixels(const char* label, IDirect3DSurface9* surface)
+{
+    if (!surface) return;
+    D3DSURFACE_DESC d = {};
+    CComPtr<IDirect3DDevice9> dev;
+    CComPtr<IDirect3DSurface9> cpu;
+    HRESULT hr = surface->GetDesc(&d);
+    if (SUCCEEDED(hr)) hr = surface->GetDevice(&dev);
+    if (SUCCEEDED(hr) && d.Format != D3DFMT_A2R10G10B10 && d.Format != D3DFMT_A2B10G10R10) hr = E_INVALIDARG;
+    if (SUCCEEDED(hr)) hr = dev->CreateOffscreenPlainSurface(d.Width, d.Height, d.Format, D3DPOOL_SYSTEMMEM, &cpu, nullptr);
+    if (SUCCEEDED(hr)) hr = dev->GetRenderTargetData(surface, cpu);
+    D3DLOCKED_RECT lr = {};
+    if (SUCCEEDED(hr)) hr = cpu->LockRect(&lr, nullptr, D3DLOCK_READONLY);
+    char line[256] = {};
+    StringCchPrintfA(line, _countof(line), "%s: readback=0x%08lX, format=%u, size=%ux%u\r\n", label,
+        static_cast<unsigned long>(hr), static_cast<unsigned>(d.Format), d.Width, d.Height);
+    SyncHdr4Log(line);
+    if (FAILED(hr)) return;
+    for (unsigned i = 0; i < 16; ++i) {
+        const unsigned x = (2 * (i % 4) + 1) * d.Width / 8;
+        const unsigned y = (2 * (i / 4) + 1) * d.Height / 8;
+        DWORD v = 0;
+        std::memcpy(&v, static_cast<const BYTE*>(lr.pBits) + y * lr.Pitch + x * sizeof(v), sizeof(v));
+        const unsigned lo = v & 1023, g = (v >> 10) & 1023, hi = (v >> 20) & 1023;
+        const unsigned r = d.Format == D3DFMT_A2R10G10B10 ? hi : lo;
+        const unsigned b = d.Format == D3DFMT_A2R10G10B10 ? lo : hi;
+        StringCchPrintfA(line, _countof(line), "%s patch %02u: R=%u G=%u B=%u\r\n", label, i, r, g, b);
+        SyncHdr4Log(line);
+    }
+    cpu->UnlockRect();
+}
+
+void SyncHdr4EProbe(IDirect3DSurface9* source)
+{
+    wchar_t flag[2] = {};
+    if (GetEnvironmentVariableW(L"SYNC_HDR4E_PROBE", flag, _countof(flag)) != 1 || flag[0] != L'1' || !source) return;
+    D3DSURFACE_DESC d = {};
+    if (FAILED(source->GetDesc(&d)) || d.Format != D3DFMT_A2R10G10B10) return;
+    SyncHdr4Log("--- Stage 4E2 mixer pixel/bridge probe ---\r\n");
+    SyncHdr4EPixels("Source35", source);
+    CComPtr<IDirect3DDevice9> dev;
+    CComPtr<IDirect3DTexture9> shared;
+    CComPtr<IDirect3DSurface9> target;
+    HANDLE handle = nullptr;
+    HRESULT hr = source->GetDevice(&dev);
+    if (SUCCEEDED(hr)) hr = dev->CreateTexture(d.Width, d.Height, 1, D3DUSAGE_RENDERTARGET,
+        D3DFMT_A2B10G10R10, D3DPOOL_DEFAULT, &shared, &handle);
+    char line[256] = {};
+    StringCchPrintfA(line, _countof(line), "Shared31 CreateTexture: 0x%08lX, handle=%s\r\n",
+        static_cast<unsigned long>(hr), handle ? "YES" : "NO");
+    SyncHdr4Log(line);
+    if (FAILED(hr) || !handle) return;
+    if (SUCCEEDED(hr)) hr = shared->GetSurfaceLevel(0, &target);
+    if (SUCCEEDED(hr)) hr = dev->StretchRect(source, nullptr, target, nullptr, D3DTEXF_NONE);
+    StringCchPrintfA(line, _countof(line), "StretchRect 35 -> 31: 0x%08lX\r\n", static_cast<unsigned long>(hr));
+    SyncHdr4Log(line);
+    if (SUCCEEDED(hr)) SyncHdr4EPixels("Shared31", target);
+}
+
+} // namespace
+
+
+// Stage 5A: opt-in, windowed presentation transport experiment. The existing
+// mixer, D3D9 rendering, scheduler and genlock remain unchanged. NOT a color fix.
+namespace {
+bool SyncHdr5AEnabled()
+{
+    wchar_t flag[2] = {};
+    return GetEnvironmentVariableW(L"SYNC_HDR5A_DXGI", flag, _countof(flag)) == 1 && flag[0] == L'1';
+}
+bool SyncHdr5DImmediate()
+{
+    wchar_t flag[2] = {};
+    return GetEnvironmentVariableW(L"SYNC_HDR5D_INTERVAL0", flag, _countof(flag)) == 1 && flag[0] == L'1';
+}
+void SyncHdr5ALog(const char* line)
+{
+    wchar_t path[MAX_PATH] = {};
+    const DWORD len = GetTempPathW(_countof(path), path);
+    if (!len || len >= _countof(path) || FAILED(StringCchCatW(path, _countof(path), SyncHdr6AEnabled() ? L"SyncRenderer_HDR10_stage6a.log" : (SyncHdr5DImmediate() ? L"SyncRenderer_HDR10_stage5d-interval0.log" : L"SyncRenderer_HDR10_stage5d-interval1.log")))) return;
+    HANDLE f = CreateFileW(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f != INVALID_HANDLE_VALUE) {
+        DWORD n = 0; WriteFile(f, line, static_cast<DWORD>(std::strlen(line)), &n, nullptr); CloseHandle(f);
+    }
+}
+HRESULT SyncHdr5AResult(const char* step, HRESULT hr)
+{
+    char line[256] = {};
+    StringCchPrintfA(line, _countof(line), "Stage 5D %s: 0x%08lX\r\n", step, static_cast<unsigned long>(hr));
+    SyncHdr5ALog(line); return hr;
+}
+}
+namespace GothSync {
+// Opt-in precision SDR; leave the verified 6H2 RGB8 path available.
+static bool SyncHdr6H3PrecisionSDR() {
+    wchar_t f[2]{};
+    return GetEnvironmentVariableW(L"SYNC_HDR6H3_SDR_FP16", f, _countof(f)) == 1 && f[0] == L'1';
+}
+// The target's SDR white level is expressed in thousandths of 80 nits.
+// Match the active display path by GDI source name, not adapter ordinal.
+static bool SyncHdr6H3WhiteScale(const wchar_t* deviceName, float& scale) {
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        UINT32 np = 0, nm = 0;
+        if (GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &np, &nm) != ERROR_SUCCESS || !np || !nm) return false;
+        std::vector<DISPLAYCONFIG_PATH_INFO> paths(np);
+        std::vector<DISPLAYCONFIG_MODE_INFO> modes(nm);
+        LONG rc = QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, &np, paths.data(), &nm, modes.data(), nullptr);
+        if (rc == ERROR_INSUFFICIENT_BUFFER) continue;
+        if (rc != ERROR_SUCCESS) return false;
+        for (UINT32 i = 0; i < np; ++i) {
+            const auto& path = paths[i];
+            DISPLAYCONFIG_SOURCE_DEVICE_NAME source{};
+            source.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME;
+            source.header.size = sizeof(source);
+            source.header.adapterId = path.sourceInfo.adapterId;
+            source.header.id = path.sourceInfo.id;
+            if (DisplayConfigGetDeviceInfo(&source.header) != ERROR_SUCCESS || _wcsicmp(source.viewGdiDeviceName, deviceName) != 0) continue;
+            DISPLAYCONFIG_SDR_WHITE_LEVEL white{};
+            white.header.type = DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL;
+            white.header.size = sizeof(white);
+            white.header.adapterId = path.targetInfo.adapterId;
+            white.header.id = path.targetInfo.id;
+            if (DisplayConfigGetDeviceInfo(&white.header) == ERROR_SUCCESS && white.SDRWhiteLevel > 0) {
+                scale = static_cast<float>(white.SDRWhiteLevel) / 1000.0f;
+                return true;
+            }
+        }
+        return false;
+    }
+    return false;
+}
+struct SyncHdr5APresenter {
+    Microsoft::WRL::ComPtr<IDirect3DTexture9> shared9;
+    Microsoft::WRL::ComPtr<IDirect3DSurface9> surface9;
+    Microsoft::WRL::ComPtr<IDirect3DQuery9> query9;
+    Microsoft::WRL::ComPtr<ID3D11Device> device11;
+    Microsoft::WRL::ComPtr<ID3D11DeviceContext> context11;
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> shared11;
+    Microsoft::WRL::ComPtr<ID3D11Query> query11;
+    // SDR-only resources: preserve the proven shared RGB10 bridge, but present
+    // conventional SDR via an 8-bit UNORM or precision scRGB swap chain.
+    Microsoft::WRL::ComPtr<ID3D11Texture2D> sdrSource;
+    Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> sdrView;
+    Microsoft::WRL::ComPtr<ID3D11VertexShader> sdrVS;
+    Microsoft::WRL::ComPtr<ID3D11PixelShader> sdrPS;
+    Microsoft::WRL::ComPtr<ID3D11RasterizerState> sdrRaster;
+    Microsoft::WRL::ComPtr<ID3D11Buffer> sdrWhiteBuffer;
+    bool precisionSDR = false;
+    unsigned auditFrame = 0;
+    void AuditSDR(ID3D11Texture2D* frame) {
+        if (++auditFrame != 20 || !GetEnvironmentVariableW(L"SYNC_TEST_LEVELS",nullptr,0)) return;
+        D3D11_TEXTURE2D_DESC desc{};
+        frame->GetDesc(&desc);
+        if (desc.Format != DXGI_FORMAT_R10G10B10A2_UNORM) return;
+        desc.Usage = D3D11_USAGE_STAGING;
+        desc.BindFlags = desc.MiscFlags = 0;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        Microsoft::WRL::ComPtr<ID3D11Texture2D> staging;
+        if (FAILED(device11->CreateTexture2D(&desc,nullptr,&staging))) return;
+        context11->CopyResource(staging.Get(),frame);
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        if (FAILED(context11->Map(staging.Get(),0,D3D11_MAP_READ,0,&mapped))) return;
+        auto row = reinterpret_cast<const UINT*>(static_cast<BYTE*>(mapped.pData) + desc.Height/2*mapped.RowPitch);
+        bool seen[1024]{};
+        for (UINT i=0; i<desc.Width; ++i) seen[row[i]&1023] = true;
+        context11->Unmap(staging.Get(),0);
+        char msg[180]{};
+        StringCchPrintfA(msg,180,"SDR10 DXGI R10G10B10A2 before Present %ux%u center row unique red levels=%u\r\n",
+            desc.Width,desc.Height,UINT(std::count(seen,seen+1024,true)));
+        SyncHdr5ALog(msg);
+    }
+    float sdrWhiteScale = 1.0f;
+    ULONGLONG lastWhiteCheck = 0;
+    bool whiteKnown = false;
+    bool whiteChecked = false;
+    Microsoft::WRL::ComPtr<IDXGISwapChain3> chain;
+    HWND window = nullptr;
+    UINT w = 0, h = 0, count = 0;
+    UINT syncInterval = 1;
+    bool hdr6Attempted = false;
+    bool pqContent = true;
+    LONG hdr6Revision = -1;
+    LONG lastClientW = 0, lastClientH = 0;
+    double totalMs = 0, maxMs = 0;
+    LONGLONG previousPresentQpc = 0;
+    double cadence[512]{};
+    UINT cadenceN = 0;
+    void ReportCadence() {
+        if (!cadenceN) return;
+        double sorted[512]{}; double sum=0; UINT shortN=0,longN=0;
+        for(UINT i=0;i<cadenceN;++i){sorted[i]=cadence[i];sum+=cadence[i];if(cadence[i]<37.5)++shortN;if(cadence[i]>46.0)++longN;}
+        std::sort(sorted,sorted+cadenceN);
+        char line[320]{};
+        StringCchPrintfA(line,_countof(line),"Stage 6G3 CPU Present completion intervals n=%u mean=%.3f min=%.3f p05=%.3f p95=%.3f max=%.3f ms short37.5=%u long46=%u (NOT display timestamps)\r\n",cadenceN,sum/cadenceN,sorted[0],sorted[(cadenceN*5+99)/100-1],sorted[(cadenceN*95+99)/100-1],sorted[cadenceN-1],shortN,longN);
+        SyncHdr5ALog(line);cadenceN=0;
+    }
+    ~SyncHdr5APresenter() {
+        ReportCadence();
+        char line[256] = {};
+        StringCchPrintfA(line, _countof(line), "Stage 5D chain released: %ux%u successful presents=%u\r\n", w, h, count);
+        SyncHdr5ALog(line);
+        chain.Reset();
+        if (context11) { context11->ClearState(); context11->Flush(); }
+    }
+    // Poll only on the SDR precision path; changes to the Windows HDR slider
+    // and HDR on/off update the scale without recreating the chain.
+    void UpdateSDRWhite() {
+        const ULONGLONG now = GetTickCount64();
+        if (whiteChecked && now - lastWhiteCheck < 2000) return;
+        lastWhiteCheck = now;
+        float scale = 1.0f;
+        bool known = false;
+        Microsoft::WRL::ComPtr<IDXGIOutput> out;
+        Microsoft::WRL::ComPtr<IDXGIOutput6> out6;
+        DXGI_OUTPUT_DESC1 desc{};
+        if (SUCCEEDED(chain->GetContainingOutput(out.GetAddressOf())) && SUCCEEDED(out.As(&out6)) && SUCCEEDED(out6->GetDesc1(&desc))) {
+            if (desc.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020) {
+                known = SyncHdr6H3WhiteScale(desc.DeviceName, scale);
+            } else {
+                known = true; // standard SDR output: linear 1.0 reference white
+            }
+        }
+        if (!known && whiteChecked) scale = sdrWhiteScale;
+        if (!whiteChecked || scale != sdrWhiteScale || known != whiteKnown) {
+            sdrWhiteScale = scale;
+            const float values[4] = { scale, 0.0f, 0.0f, 0.0f };
+            context11->UpdateSubresource(sdrWhiteBuffer.Get(), 0, nullptr, values, 0, 0);
+            char line[160]{};
+            StringCchPrintfA(line, _countof(line), "Stage 6H3 SDR white scale=%.3f known=%d (80 nits/unit)\r\n", scale, static_cast<int>(known));
+            SyncHdr5ALog(line);
+        }
+        whiteChecked = true; whiteKnown = known;
+    }
+    HRESULT InitSDR8() {
+        using Microsoft::WRL::ComPtr;
+        // An interop texture may not expose SRV binding on every driver.
+        // Prefer its SRV; otherwise copy to an ordinary shader-readable RGB10 texture.
+        HRESULT hr = device11->CreateShaderResourceView(shared11.Get(), nullptr, sdrView.GetAddressOf());
+        if (FAILED(hr)) {
+            sdrView.Reset();
+            D3D11_TEXTURE2D_DESC d{};
+            shared11->GetDesc(&d);
+            d.Usage = D3D11_USAGE_DEFAULT; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+            d.CPUAccessFlags = 0; d.MiscFlags = 0;
+            hr = device11->CreateTexture2D(&d, nullptr, sdrSource.GetAddressOf());
+            if (FAILED(hr)) return SyncHdr5AResult("6H2 SDR8 source texture", hr);
+            hr = device11->CreateShaderResourceView(sdrSource.Get(), nullptr, sdrView.GetAddressOf());
+            if (FAILED(hr)) return SyncHdr5AResult("6H2 SDR8 source SRV", hr);
+        }
+        static const char shader[] = R"(
+Texture2D<float4> Source : register(t0);
+cbuffer SDRWhite : register(b0) { float WhiteScale; float3 Padding; };
+float3 ToLinear(float3 c) {
+    c = saturate(c);
+    return lerp(c / 12.92, pow((c + 0.055) / 1.055, 2.4), step(0.04045, c));
+}
+float4 PSLinear(float4 p : SV_Position) : SV_Target {
+    return float4(ToLinear(Source.Load(int3(int2(p.xy), 0)).rgb) * WhiteScale, 1.0);
+}
+float4 VS(uint id : SV_VertexID) : SV_Position {
+    return float4(id == 2 ? 3.0 : -1.0, id == 1 ? -3.0 : 1.0, 0.0, 1.0);
+}
+float4 PS(float4 p : SV_Position) : SV_Target {
+    // Point load at the original pixel. No gamma, lift, clipping of shadows,
+    // tone mapping, dithering, or gamut transform. The SDR target retains ten bits.
+    return float4(Source.Load(int3(int2(p.xy), 0)).rgb, 1.0);
+}
+)";
+        auto compile = [&](const char* entry, const char* target, ComPtr<ID3DBlob>& code) {
+            ComPtr<ID3DBlob> errors;
+            return SyncHdr5AResult(entry, D3DCompile(shader, sizeof(shader)-1, "Stage6H2 SDR8", nullptr, nullptr,
+                entry, target, D3DCOMPILE_ENABLE_STRICTNESS | D3DCOMPILE_OPTIMIZATION_LEVEL3, 0,
+                code.GetAddressOf(), errors.GetAddressOf()));
+        };
+        ComPtr<ID3DBlob> vs, ps;
+        hr = compile("VS", "vs_4_0", vs); if (FAILED(hr)) return hr;
+        hr = compile(precisionSDR ? "PSLinear" : "PS", "ps_4_0", ps); if (FAILED(hr)) return hr;
+        hr = device11->CreateVertexShader(vs->GetBufferPointer(), vs->GetBufferSize(), nullptr, sdrVS.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("6H2 SDR8 vertex shader", hr);
+        hr = device11->CreatePixelShader(ps->GetBufferPointer(), ps->GetBufferSize(), nullptr, sdrPS.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("6H2 SDR8 pixel shader", hr);
+        D3D11_RASTERIZER_DESC raster{}; raster.FillMode = D3D11_FILL_SOLID;
+        raster.CullMode = D3D11_CULL_NONE; raster.DepthClipEnable = TRUE;
+        hr = device11->CreateRasterizerState(&raster, sdrRaster.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("6H2 SDR8 rasterizer", hr);
+        if (precisionSDR) {
+            D3D11_BUFFER_DESC bd{}; bd.ByteWidth = 16; bd.Usage = D3D11_USAGE_DEFAULT; bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+            hr = device11->CreateBuffer(&bd, nullptr, sdrWhiteBuffer.GetAddressOf());
+            if (FAILED(hr)) return SyncHdr5AResult("6H3 SDR white buffer", hr);
+            SyncHdr5ALog("Stage 6H3 SDR FP16 shader initialized\r\n");
+        } else {
+            SyncHdr5ALog(sdrSource ? "SDR RGB10 initialized (SRV copy)\r\n" : "SDR RGB10 initialized (shared SRV)\r\n");
+        }
+        return S_OK;
+    }
+    HRESULT DrawSDR8(ID3D11Texture2D* back) {
+        using Microsoft::WRL::ComPtr;
+        ComPtr<ID3D11RenderTargetView> target;
+        HRESULT hr = device11->CreateRenderTargetView(back, nullptr, target.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("6H2 SDR8 backbuffer RTV", hr);
+        if (sdrSource) context11->CopyResource(sdrSource.Get(), shared11.Get());
+        ID3D11RenderTargetView* rtv = target.Get();
+        ID3D11ShaderResourceView* srv = sdrView.Get();
+        D3D11_VIEWPORT vp{}; vp.Width = static_cast<float>(w); vp.Height = static_cast<float>(h); vp.MaxDepth = 1.0f;
+        context11->RSSetViewports(1, &vp); context11->RSSetState(sdrRaster.Get());
+        context11->OMSetRenderTargets(1, &rtv, nullptr);
+        context11->IASetInputLayout(nullptr); context11->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        context11->VSSetShader(sdrVS.Get(), nullptr, 0);
+        context11->PSSetShader(sdrPS.Get(), nullptr, 0); context11->PSSetShaderResources(0, 1, &srv);
+        if (precisionSDR) {
+            UpdateSDRWhite();
+            ID3D11Buffer* cb = sdrWhiteBuffer.Get();
+            context11->PSSetConstantBuffers(0, 1, &cb);
+        }
+        context11->Draw(3, 0);
+        srv = nullptr; context11->PSSetShaderResources(0, 1, &srv);
+        context11->OMSetRenderTargets(0, nullptr, nullptr);
+        return S_OK;
+    }
+    HRESULT Init(IDirect3D9Ex* api9, IDirect3DDevice9Ex* d9, UINT ordinal, HWND hwnd, UINT width, UINT height, bool usePQ)
+    {
+        using Microsoft::WRL::ComPtr;
+        window = hwnd; w = width; h = height; pqContent = usePQ;
+        precisionSDR = !pqContent && SyncHdr6H3PrecisionSDR();
+        syncInterval = SyncHdr5DImmediate() ? 0u : 1u;
+        LUID luid{}; HRESULT hr = api9->GetAdapterLUID(ordinal, &luid);
+        if (FAILED(SyncHdr5AResult("GetAdapterLUID", hr))) return hr;
+        ComPtr<IDXGIFactory2> factory;
+        hr = CreateDXGIFactory1(IID_PPV_ARGS(factory.GetAddressOf()));
+        if (FAILED(SyncHdr5AResult("DXGI factory", hr))) return hr;
+        ComPtr<IDXGIAdapter1> adapter;
+        for (UINT i = 0;; ++i) {
+            ComPtr<IDXGIAdapter1> a;
+            hr = factory->EnumAdapters1(i, a.GetAddressOf());
+            if (hr == DXGI_ERROR_NOT_FOUND) break;
+            if (FAILED(hr)) return hr;
+            DXGI_ADAPTER_DESC1 desc{};
+            if (SUCCEEDED(a->GetDesc1(&desc)) && desc.AdapterLuid.LowPart == luid.LowPart && desc.AdapterLuid.HighPart == luid.HighPart) { adapter = a; break; }
+        }
+        if (!adapter) return SyncHdr5AResult("matching adapter unavailable", E_FAIL);
+        const HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+        bool hdr = false;
+        for (UINT i = 0;; ++i) {
+            ComPtr<IDXGIOutput> out;
+            hr = adapter->EnumOutputs(i, out.GetAddressOf());
+            if (hr == DXGI_ERROR_NOT_FOUND) break;
+            if (FAILED(hr)) return hr;
+            DXGI_OUTPUT_DESC d{};
+            if (SUCCEEDED(out->GetDesc(&d)) && d.Monitor == monitor) {
+                ComPtr<IDXGIOutput6> out6; DXGI_OUTPUT_DESC1 d1{};
+                hdr = SUCCEEDED(out.As(&out6)) && SUCCEEDED(out6->GetDesc1(&d1)) && d1.ColorSpace == DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020;
+                break;
+            }
+        }
+        if (!hdr && pqContent) return SyncHdr5AResult("Windows HDR not active on matching output", E_FAIL);
+        hr = D3D11CreateDevice(adapter.Get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION, device11.GetAddressOf(), nullptr, context11.GetAddressOf());
+        if (FAILED(SyncHdr5AResult("D3D11 device", hr))) return hr;
+        HANDLE handle = nullptr;
+        hr = d9->CreateTexture(w, h, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A2B10G10R10, D3DPOOL_DEFAULT, shared9.GetAddressOf(), &handle);
+        if (FAILED(SyncHdr5AResult("shared texture", hr))) return hr;
+        if (!handle) return SyncHdr5AResult("missing shared handle", E_FAIL);
+        hr = shared9->GetSurfaceLevel(0, surface9.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("shared surface", hr);
+        hr = device11->OpenSharedResource(handle, IID_PPV_ARGS(shared11.GetAddressOf()));
+        if (FAILED(SyncHdr5AResult("OpenSharedResource", hr))) return hr;
+        D3D11_TEXTURE2D_DESC desc{}; shared11->GetDesc(&desc);
+        if (desc.Width != w || desc.Height != h || desc.Format != DXGI_FORMAT_R10G10B10A2_UNORM) return SyncHdr5AResult("shared format mismatch", E_FAIL);
+        hr = d9->CreateQuery(D3DQUERYTYPE_EVENT, query9.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("D3D9 event", hr);
+        D3D11_QUERY_DESC qd{}; qd.Query = D3D11_QUERY_EVENT;
+        hr = device11->CreateQuery(&qd, query11.GetAddressOf());
+        if (FAILED(hr)) return SyncHdr5AResult("D3D11 event", hr);
+        if (!pqContent) {
+            hr = InitSDR8();
+            if (FAILED(hr)) return hr;
+        }
+        DXGI_SWAP_CHAIN_DESC1 sd{}; sd.Width = w; sd.Height = h;
+        sd.Format = pqContent ? DXGI_FORMAT_R10G10B10A2_UNORM :
+            (precisionSDR ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R10G10B10A2_UNORM);
+        sd.SampleDesc.Count = 1; sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT; sd.BufferCount = 2;
+        sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD; sd.Scaling = DXGI_SCALING_NONE; sd.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
+        ComPtr<IDXGISwapChain1> sc;
+        hr = factory->CreateSwapChainForHwnd(device11.Get(), hwnd, &sd, nullptr, nullptr, sc.GetAddressOf());
+        if (FAILED(SyncHdr5AResult("CreateSwapChainForHwnd", hr))) return hr;
+        hr = sc.As(&chain);
+        if (FAILED(hr)) return SyncHdr5AResult("SwapChain3", hr);
+        UINT support = 0;
+        const auto colorSpace = pqContent ? DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 :
+            (precisionSDR ? DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709 : DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709);
+        hr = chain->CheckColorSpaceSupport(colorSpace, &support);
+        if (FAILED(hr)) return SyncHdr5AResult("CheckColorSpaceSupport", hr);
+        if (!(support & DXGI_SWAP_CHAIN_COLOR_SPACE_SUPPORT_FLAG_PRESENT)) return SyncHdr5AResult(pqContent ? "PQ present unsupported" : "SDR Rec709 present unsupported", E_FAIL);
+        hr = chain->SetColorSpace1(colorSpace);
+        if (FAILED(SyncHdr5AResult(pqContent ? "SetColorSpace1 PQ/BT2020" : (precisionSDR ? "Stage 6H3 SetColorSpace1 SDR FP16 linear scRGB" : "Stage 6H1 SetColorSpace1 SDR G22/Rec709"), hr))) return hr;
+        if (!pqContent) {
+            // New SDR chain has no HDR metadata. Explicitly clear any inherited metadata.
+            ComPtr<IDXGISwapChain4> sc4;
+            if (SUCCEEDED(chain.As(&sc4))) SyncHdr5AResult("Stage 6H1 SDR metadata NONE", sc4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_NONE, 0, nullptr));
+        }
+        char line[256] = {}; StringCchPrintfA(line, _countof(line), "Stage 5D initialized %ux%u, Present(%u,0); no scaling; diagnostic EVR colors; Stage 6A metadata opt-in\r\n", w, h, syncInterval); SyncHdr5ALog(line);
+        return S_OK;
+    }
+    HRESULT Present(IDirect3DDevice9Ex* d9, IDirect3DSurface9* back9, const RECT& rect)
+    {
+        using Microsoft::WRL::ComPtr;
+        LARGE_INTEGER start{}, end{}, freq{}; QueryPerformanceCounter(&start); QueryPerformanceFrequency(&freq);
+        D3DSURFACE_DESC d{}; HRESULT hr = back9->GetDesc(&d);
+        if (FAILED(hr)) return hr;
+        if (d.Format != D3DFMT_A2R10G10B10 || rect.left < 0 || rect.top < 0 || rect.right > static_cast<LONG>(d.Width) || rect.bottom > static_cast<LONG>(d.Height)) return SyncHdr5AResult("Present source bounds/format changed", E_INVALIDARG);
+        hr = d9->StretchRect(back9, &rect, surface9.Get(), nullptr, D3DTEXF_NONE);
+        if (FAILED(hr)) return SyncHdr5AResult("StretchRect backbuffer -> shared", hr);
+        hr = query9->Issue(D3DISSUE_END);
+        if (FAILED(hr)) return hr;
+        ULONGLONG t = GetTickCount64();
+        while ((hr = query9->GetData(nullptr, 0, D3DGETDATA_FLUSH)) == S_FALSE) { if (GetTickCount64()-t > 500) return HRESULT_FROM_WIN32(WAIT_TIMEOUT); Sleep(0); }
+        if (FAILED(hr)) return hr;
+        ComPtr<ID3D11Texture2D> back11;
+        hr = chain->GetBuffer(0, IID_PPV_ARGS(back11.GetAddressOf()));
+        if (FAILED(hr)) return hr;
+        if (pqContent) {
+            context11->CopyResource(back11.Get(), shared11.Get());
+        } else {
+            hr = DrawSDR8(back11.Get());
+            if (FAILED(hr)) return hr;
+        }
+        context11->End(query11.Get()); context11->Flush();
+        t = GetTickCount64();
+        while ((hr = context11->GetData(query11.Get(), nullptr, 0, 0)) == S_FALSE) { if (GetTickCount64()-t > 500) return HRESULT_FROM_WIN32(WAIT_TIMEOUT); Sleep(0); }
+        if (FAILED(hr)) return hr;
+        if (!pqContent) AuditSDR(back11.Get());
+        back11.Reset();
+        if (pqContent && SyncHdr6HGeneral() && SyncHdr6AEnabled()) {
+            const LONG revision = SyncHdr6AMetadataRevision();
+            if (revision != hdr6Revision) {
+                if (hdr6Attempted) {
+                    ComPtr<IDXGISwapChain4> sc4;
+                    if (SUCCEEDED(chain.As(&sc4))) SyncHdr5AResult("Stage 6H clear old metadata", sc4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_NONE, 0, nullptr));
+                }
+                hdr6Revision = revision;
+                hdr6Attempted = false;
+            }
+        }
+        if (pqContent && SyncHdr6AEnabled() && !hdr6Attempted) {
+            DXGI_HDR_METADATA_HDR10 metadata{};
+            if (SyncHdr6AGetMetadata(metadata)) {
+                hdr6Attempted = true;
+                ComPtr<IDXGISwapChain4> sc4;
+                HRESULT metaHr = chain.As(&sc4);
+                if (SUCCEEDED(metaHr)) metaHr = sc4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_HDR10, sizeof(metadata), &metadata);
+                SyncHdr5AResult("Stage 6A SetHDRMetaData HDR10", metaHr);
+                // Nonfatal diagnostic: do not switch presentation paths if metadata is rejected.
+            }
+        }
+        hr = chain->Present(syncInterval, 0);
+        if (hr != S_OK) return SyncHdr5AResult("Present not S_OK", FAILED(hr) ? hr : E_FAIL);
+        QueryPerformanceCounter(&end);
+        if(freq.QuadPart && previousPresentQpc && cadenceN<_countof(cadence)) {
+            cadence[cadenceN++]=1000.0*(end.QuadPart-previousPresentQpc)/freq.QuadPart;
+            if(cadenceN==_countof(cadence))ReportCadence();
+        }
+        previousPresentQpc=end.QuadPart;
+        const double ms = freq.QuadPart ? 1000.0 * (end.QuadPart-start.QuadPart)/freq.QuadPart : 0;
+        totalMs += ms; if (ms > maxMs) maxMs = ms; ++count;
+        if (count == 1 || count % 120 == 0) {
+            DXGI_FRAME_STATISTICS fs{}; const HRESULT stat = chain->GetFrameStatistics(&fs);
+            char line[384] = {};
+            StringCchPrintfA(line, _countof(line), "Stage 5D DXGI Present S_OK count=%u avgBridgePresentMs=%.3f maxMs=%.3f frameStatsHr=0x%08lX PresentCount=%u PresentRefreshCount=%u SyncRefreshCount=%u\r\n", count, totalMs/count, maxMs, static_cast<unsigned long>(stat), fs.PresentCount, fs.PresentRefreshCount, fs.SyncRefreshCount);
+            SyncHdr5ALog(line);
+        }
+        return S_OK;
+    }
+};
+}
 
 extern bool LoadResource(UINT resid, CStringA& str, LPCTSTR restype);
 
@@ -201,6 +789,9 @@ CBaseAP::CBaseAP(HWND hWnd, bool bFullscreen, HRESULT& hr, CString& _Error)
 
 CBaseAP::~CBaseAP()
 {
+    m_hdr5a.reset();
+    m_hdr5aFailed = false;
+    m_hdr5aGeometryLogged = false;
     if (m_bDesktopCompositionDisabled) {
         m_bDesktopCompositionDisabled = false;
         if (m_pDwmEnableComposition) {
@@ -417,6 +1008,9 @@ bool CBaseAP::SettingsNeedResetDevice()
 
 HRESULT CBaseAP::CreateDXDevice(CString& _Error)
 {
+    m_hdr5a.reset();
+    m_hdr5aFailed = false;
+    m_hdr5aGeometryLogged = false;
     TRACE(_T("--> CBaseAP::CreateDXDevice on thread: %lu\n"), GetCurrentThreadId());
     const CRenderersSettings& r = GetRenderersSettings();
     m_LastRendererSettings = r.m_AdvRendSets;
@@ -512,6 +1106,8 @@ HRESULT CBaseAP::CreateDXDevice(CString& _Error)
 
     CSize largestScreen = GetLargestScreenSize(CSize(2560, 1440));
 
+    SyncHdr4DeviceChecks("CreateDXDevice", m_pD3D, m_CurrentAdapter, d3ddm.Format,
+                         m_bIsFullscreen, r.m_AdvRendSets.bEVRHighColorResolution, r.iAPSurfaceUsage);
     ZeroMemory(&m_pp, sizeof(m_pp));
     if (m_bIsFullscreen) { // Exclusive mode fullscreen
         m_pp.Windowed = FALSE;
@@ -612,9 +1208,16 @@ HRESULT CBaseAP::CreateDXDevice(CString& _Error)
         m_pp.BackBufferHeight = bbsize.cy;
         m_BackbufferType = d3ddm.Format;
         m_DisplayType = d3ddm.Format;
-        m_bHighColorResolution = r.m_AdvRendSets.bEVRHighColorResolution;
+        // Stage 4D: opt-in experiment, independent of the saved UI setting.
+        wchar_t rgb10Test[2] = {};
+        const bool testRGB10 = GetEnvironmentVariableW(L"SYNC_HDR4D_RGB10", rgb10Test, _countof(rgb10Test)) == 1 && rgb10Test[0] == L'1';
+        SyncHdr4Log(testRGB10 ? "Stage 4D windowed RGB10 override: ON\r\n" : "Stage 4D windowed RGB10 override: OFF\r\n");
+        m_bHighColorResolution = r.m_AdvRendSets.bEVRHighColorResolution || testRGB10;
         if (m_bHighColorResolution) {
-            if (FAILED(m_pD3D->CheckDeviceType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, d3ddm.Format, D3DFMT_A2R10G10B10, false))) {
+            const HRESULT support = testRGB10
+                ? m_pD3D->CheckDeviceType(m_CurrentAdapter, D3DDEVTYPE_HAL, d3ddm.Format, D3DFMT_A2R10G10B10, TRUE)
+                : m_pD3D->CheckDeviceType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, d3ddm.Format, D3DFMT_A2R10G10B10, FALSE);
+            if (FAILED(support)) {
                 m_strStatsMsg[MSG_ERROR] = L"10 bit RGB is not supported by this graphics device in this resolution.";
                 m_bHighColorResolution = false;
             }
@@ -676,6 +1279,8 @@ HRESULT CBaseAP::CreateDXDevice(CString& _Error)
         }
     }
 
+    SyncHdr4Log(m_bHighColorResolution ? "Effective high color after creation gate: ON\r\n"
+                                       : "Effective high color after creation gate: OFF\r\n");
     if (m_pD3DDev) {
         for (int i = 0; i < 40 && hr == D3DERR_DEVICELOST; i++) {
             TRACE(_T("D3DERR_DEVICELOST. Trying to Reset.\n"));
@@ -692,6 +1297,11 @@ HRESULT CBaseAP::CreateDXDevice(CString& _Error)
         }
     }
 
+    {
+        char line[128] = {};
+        StringCchPrintfA(line, _countof(line), "Stage 4D device creation result: 0x%08lX\r\n", static_cast<unsigned long>(hr));
+        SyncHdr4Log(line);
+    }
     if (FAILED(hr)) {
         _Error.AppendFormat(_T("CreateDevice failed: %s\n"), GetWindowsErrorMessage(hr, nullptr).GetString());
 
@@ -747,6 +1357,9 @@ HRESULT CBaseAP::CreateDXDevice(CString& _Error)
 // function is not used?
 HRESULT CBaseAP::ResetDXDevice(CString& _Error)
 {
+    m_hdr5a.reset();
+    m_hdr5aFailed = false;
+    m_hdr5aGeometryLogged = false;
     const CRenderersSettings& r = GetRenderersSettings();
     m_LastRendererSettings = r.m_AdvRendSets;
     HRESULT hr = E_FAIL;
@@ -839,6 +1452,8 @@ HRESULT CBaseAP::ResetDXDevice(CString& _Error)
     }
     m_bCompositionEnabled = bCompositionEnabled != 0;
     m_bHighColorResolution = r.m_AdvRendSets.bEVRHighColorResolution;
+    SyncHdr4DeviceChecks("ResetDXDevice", m_pD3D, GetAdapter(m_pD3D, m_hWnd), d3ddm.Format,
+                         m_bIsFullscreen, m_bHighColorResolution, r.iAPSurfaceUsage);
 
     CSize largestScreen = GetLargestScreenSize(CSize(2560, 1440));
 
@@ -1846,7 +2461,90 @@ STDMETHODIMP_(bool) CBaseAP::Paint(bool bAll)
     // PresentEx() / Present() performs the clipping
     // TODO: fix the race and uncomment the assert
     //ASSERT(presentationSrcRect.Size() == presentationDestRect.Size());
-    if (m_pD3DDevEx) {
+    bool hdr5aPresented = false;
+    const bool useTenBitSDR = GetEnvironmentVariableW(L"SYNC_SDR10", nullptr, 0) > 0;
+    const bool usePQChain = !useTenBitSDR && SyncHdr5AEnabled() && SyncHdr6HShouldPresentPQ();
+    // Keep the existing HDR path untouched. Conventional SDR uses explicit G22/P709
+    // instead of the legacy RGB10 D3D9 presentation. Other formats retain fallback.
+    const bool useSDRChain = !usePQChain && SyncHdr5AEnabled() && (useTenBitSDR || SyncHdr6HShouldPresentSDR())
+        && r.m_AdvRendSets.iEVROutputRange == 0;
+    const int outputMode = usePQChain ? 1 : (useSDRChain ? 2 : 0);
+    if (m_hdr6hOutputMode != outputMode) {
+        m_hdr5a.reset();
+        m_hdr5aFailed = false;
+        m_hdr6hOutputMode = outputMode;
+        SyncHdr5ALog(outputMode == 1 ? "Stage 6H1 output mode HDR10 PQ/BT2020\r\n" :
+            (outputMode == 2 ? (SyncHdr6H3PrecisionSDR() ? "Stage 6H3 output mode SDR FP16 linear scRGB\r\n" : "Stage 6H2 output mode SDR RGB10 G22/Rec709\r\n") : "Stage 6H1 output mode legacy D3D9\r\n"));
+    }
+    if ((usePQChain || useSDRChain) && !m_hdr5aFailed) {
+        RECT client{};
+        const LONG width = presentationSrcRect.Width(), height = presentationSrcRect.Height();
+        HRESULT test = S_FALSE;
+        D3DSURFACE_DESC bd{};
+        const HRESULT descHr = pBackBuffer ? pBackBuffer->GetDesc(&bd) : E_POINTER;
+        const BOOL clientOk = GetClientRect(m_hWnd, &client);
+        const bool compatible = !m_bIsFullscreen && m_pD3DEx && m_pD3DDevEx && pBackBuffer && m_bHighColorResolution &&
+            width > 0 && height > 0 && clientOk && client.right > 0 && client.bottom > 0 &&
+            presentationDestRect.left == 0 && presentationDestRect.top == 0 &&
+            presentationDestRect.Width() == width && presentationDestRect.Height() == height && SUCCEEDED(descHr) &&
+            bd.Format == D3DFMT_A2R10G10B10 && presentationSrcRect.left >= 0 && presentationSrcRect.top >= 0 &&
+            presentationSrcRect.right <= static_cast<LONG>(bd.Width) && presentationSrcRect.bottom <= static_cast<LONG>(bd.Height);
+        if (compatible) {
+            if (m_hdr5a && (m_hdr5a->w != static_cast<UINT>(width) || m_hdr5a->h != static_cast<UINT>(height) || m_hdr5a->window != m_hWnd)) {
+                char line[256] = {};
+                StringCchPrintfA(line, _countof(line), "Stage 5D geometry changed: %ux%u -> %ldx%ld; recreating chain\r\n", m_hdr5a->w, m_hdr5a->h, width, height);
+                SyncHdr5ALog(line);
+                m_hdr5a.reset();
+            }
+            if (m_hdr5aGeometryLogged) {
+                SyncHdr5ALog("Stage 5D compatible geometry restored\r\n");
+                m_hdr5aGeometryLogged = false;
+            }
+            if (!m_hdr5a) {
+                char line[160] = {};
+                StringCchPrintfA(line, _countof(line), "Stage 5D original D3D9 PresentationInterval=0x%08lX\r\n", static_cast<unsigned long>(m_pp.PresentationInterval));
+                SyncHdr5ALog(line);
+                m_hdr5a = std::make_unique<SyncHdr5APresenter>();
+                test = m_hdr5a->Init(m_pD3DEx, m_pD3DDevEx, m_CurrentAdapter, m_hWnd, width, height, usePQChain);
+            } else {
+                test = S_OK;
+            }
+            if (test == S_OK) {
+                // The client can temporarily shrink when the fullscreen controls appear.
+                // Keep the same source-sized chain; DXGI clips it instead of stretching it.
+                if (m_hdr5a->lastClientW != client.right || m_hdr5a->lastClientH != client.bottom) {
+                    char line[256] = {};
+                    StringCchPrintfA(line, _countof(line), "Stage 5D client geometry %ldx%ld; keeping %ux%u chain; prior successful presents=%u\r\n",
+                        client.right, client.bottom, m_hdr5a->w, m_hdr5a->h, m_hdr5a->count);
+                    SyncHdr5ALog(line);
+                    m_hdr5a->lastClientW = client.right;
+                    m_hdr5a->lastClientH = client.bottom;
+                }
+                test = m_hdr5a->Present(m_pD3DDevEx, pBackBuffer, presentationSrcRect);
+            }
+        } else {
+            if (!m_hdr5aGeometryLogged || m_hdr5a) {
+                char line[512] = {};
+                StringCchPrintfA(line, _countof(line), "Stage 5D temporary D3D9: source=[%ld,%ld,%ld,%ld] client=%ldx%ld dest=[%ld,%ld,%ld,%ld] backbuffer=%ux%u fmt=%u descHr=0x%08lX fullscreen=%d highcolor=%d clientOk=%d\r\n",
+                    presentationSrcRect.left, presentationSrcRect.top, presentationSrcRect.right, presentationSrcRect.bottom,
+                    client.right, client.bottom, presentationDestRect.left, presentationDestRect.top, presentationDestRect.right, presentationDestRect.bottom,
+                    bd.Width, bd.Height, static_cast<unsigned>(bd.Format), static_cast<unsigned long>(descHr), static_cast<int>(m_bIsFullscreen), static_cast<int>(m_bHighColorResolution), static_cast<int>(clientOk));
+                SyncHdr5ALog(line);
+                m_hdr5aGeometryLogged = true;
+            }
+            m_hdr5a.reset(); // release flip chain before falling back; retry when geometry becomes compatible
+        }
+        if (test == S_OK) {
+            hdr5aPresented = true;
+            hr = S_OK;
+        } else if (test != S_FALSE) {
+            SyncHdr5AResult("FALLBACK to original D3D9 presentation", test);
+            m_hdr5a.reset(); m_hdr5aFailed = true;
+        }
+    }
+    if (hdr5aPresented) {
+        // The DXGI swap chain has presented this frame instead of PresentEx.
+    } else if (m_pD3DDevEx) {
         if (m_bIsFullscreen) {
             hr = m_pD3DDevEx->PresentEx(nullptr, nullptr, nullptr, nullptr, 0);
         } else {
@@ -2589,6 +3287,8 @@ STDMETHODIMP CBaseAP::SetPixelShader2(LPCSTR pSrcData, LPCSTR pTarget, bool bScr
     return S_OK;
 }
 
+#include "SyncNative7B.inl"
+
 CSyncAP::CSyncAP(HWND hWnd, bool bFullscreen, HRESULT& hr, CString& _Error)
     : CBaseAP(hWnd, bFullscreen, hr, _Error)
     , m_LastClockState(MFCLOCK_STATE_INVALID)
@@ -2665,6 +3365,7 @@ CSyncAP::CSyncAP(HWND hWnd, bool bFullscreen, HRESULT& hr, CString& _Error)
 
     m_pOuterEVR = nullptr;
     m_lShiftToNearest = -1; // Illegal value to start with
+    if (Native7BEnabled() && SUCCEEDED(hr)) m_native7b.reset(new SyncNative7BState);
 }
 
 CSyncAP::~CSyncAP()
@@ -2674,6 +3375,9 @@ CSyncAP::~CSyncAP()
     m_pClock = nullptr;
     m_pD3DManager = nullptr;
 
+    if (m_hdr4gHookedReceive) {
+        UnhookReceive();
+    }
     if (m_bHookedNewSegment) {
         UnhookNewSegment();
     }
@@ -2695,8 +3399,10 @@ void CSyncAP::StartWorkerThreads()
         m_hEvtQuit = CreateEvent(nullptr, TRUE, FALSE, nullptr);
         m_hEvtFlush = CreateEvent(nullptr, TRUE, FALSE, nullptr);
         m_hEvtSkip = CreateEvent(nullptr, TRUE, FALSE, nullptr);
-        m_hMixerThread = ::CreateThread(nullptr, 0, MixerThreadStatic, (LPVOID)this, 0, &dwThreadId);
-        SetThreadPriority(m_hMixerThread, THREAD_PRIORITY_HIGHEST);
+        if (!NativeEnabled()) {
+            m_hMixerThread = ::CreateThread(nullptr, 0, MixerThreadStatic, (LPVOID)this, 0, &dwThreadId);
+            SetThreadPriority(m_hMixerThread, THREAD_PRIORITY_HIGHEST);
+        }
         m_hRenderThread = ::CreateThread(nullptr, 0, RenderThreadStatic, (LPVOID)this, 0, &dwThreadId);
         SetThreadPriority(m_hRenderThread, THREAD_PRIORITY_TIME_CRITICAL);
         m_nRenderState = Stopped;
@@ -2757,6 +3463,16 @@ STDMETHODIMP CSyncAP::CreateRenderer(IUnknown** ppRenderer)
             break;
         }
 
+        if (NativeEnabled()) {
+            if (!pBF) return E_NOINTERFACE;
+            SyncHdr6AReset();
+            SyncHdr7BSetOutputMode(false,false);
+            m_bUseInternalTimer = true;
+            SyncHdr5ALog("Stage 7B native renderer created; original Genlock and scheduled samples; no EVR mixer\r\n");
+            *ppRenderer = pBF.Detach();
+            return S_OK;
+        }
+
         // Set EVR custom presenter
         CComPtr<IMFVideoPresenter> pVP;
         CComPtr<IMFVideoRenderer> pMFVR;
@@ -2778,6 +3494,14 @@ STDMETHODIMP CSyncAP::CreateRenderer(IUnknown** ppRenderer)
             if (HookNewSegment((IPinC*)(IPin*)pPin)) {
                 m_bUseInternalTimer = true;
                 m_bHookedNewSegment = true;
+                wchar_t flag[2] = {};
+                if (SyncHdr6AEnabled() || (GetEnvironmentVariableW(L"SYNC_HDR4G_INPUT", flag, _countof(flag)) == 1 && flag[0] == L'1')) {
+                    if (SyncHdr6AEnabled()) SyncHdr6AReset();
+                    CComQIPtr<IMemInputPin> memPin = pPin;
+                    if (memPin) m_hdr4gHookedReceive = HookReceive((IMemInputPinC*)(IMemInputPin*)memPin);
+                    SyncHdr4Log(m_hdr4gHookedReceive ? "Stage 4G input hook: ON\r\n" : "Stage 4G input hook: FAILED\r\n");
+                    if (SyncHdr6AEnabled()) SyncHdr5ALog(m_hdr4gHookedReceive ? "Stage 6A input hook: ON\r\n" : "Stage 6A input hook: FAILED\r\n");
+                }
             }
             *ppRenderer = pBF.Detach();
         } else {
@@ -3028,7 +3752,8 @@ void CSyncAP::CompleteFrameStep(bool bCancel)
 {
     if (m_nStepCount > 0) {
         if (bCancel || (m_nStepCount == 1)) {
-            m_pSink->Notify(EC_STEP_COMPLETE, bCancel ? TRUE : FALSE, 0);
+            if (NativeEnabled()) NativeNotify(EC_STEP_COMPLETE,bCancel ? TRUE : FALSE,0);
+            else if (m_pSink) m_pSink->Notify(EC_STEP_COMPLETE, bCancel ? TRUE : FALSE, 0);
             m_nStepCount = 0;
         } else {
             m_nStepCount--;
@@ -3149,6 +3874,25 @@ HRESULT CSyncAP::CreateOptimalOutputType(IMFMediaType* pMixerProposedType, IMFMe
         }
     }
 
+    // Stage 4F: isolate one output attribute on PQ/BT.2020 RGB10 only.
+    // Do not change the input type, sample timestamps, or presentation path.
+    wchar_t omitMatrix[2] = {};
+    GUID outSubtype = {};
+    UINT32 inTransfer = 0, inPrimaries = 0;
+    if (GetEnvironmentVariableW(L"SYNC_HDR4F_OMIT_MATRIX", omitMatrix, _countof(omitMatrix)) == 1
+            && omitMatrix[0] == L'1'
+            && SUCCEEDED(pOptimalMediaType->GetGUID(MF_MT_SUBTYPE, &outSubtype))
+            && outSubtype.Data1 == D3DFMT_A2R10G10B10
+            && SUCCEEDED(pMixerInputType->GetUINT32(MF_MT_TRANSFER_FUNCTION, &inTransfer))
+            && SUCCEEDED(pMixerInputType->GetUINT32(MF_MT_VIDEO_PRIMARIES, &inPrimaries))
+            && inTransfer == MFVideoTransFunc_2084 && inPrimaries == MFVideoPrimaries_BT2020) {
+        const HRESULT removeHr = pOptimalMediaType->DeleteItem(MF_MT_YUV_MATRIX);
+        char line[160] = {};
+        StringCchPrintfA(line, _countof(line), "Stage 4F RGB10 output YUV matrix removal: 0x%08lX\r\n",
+            static_cast<unsigned long>(removeHr));
+        SyncHdr4Log(line);
+    }
+
     // HLG input: converted to SDR from the very first frame (see HLGToSDR.h).
     m_bHLGInput = MixerTypeIsHLG(pMixerInputType) || m_bHLGInputPin;
 
@@ -3253,7 +3997,24 @@ LONGLONG CSyncAP::GetMediaTypeMerit(IMFMediaType* pMediaType)
     VideoFormat = (MFVIDEOFORMAT*)pAMMedia->pbFormat;
 
     LONGLONG Merit = 0;
+    // Stage 4B: use an explicitly accepted RGB10 mixer type only for PQ/BT.2020
+    // when the existing 10-bit RGB output setting is active. Precision SDR can also prefer RGB10.
+    UINT32 transfer = 0, primaries = 0;
+    const bool preferRgb10 = m_bHighColorResolution
+        && SUCCEEDED(pMediaType->GetUINT32(MF_MT_TRANSFER_FUNCTION, &transfer))
+        && SUCCEEDED(pMediaType->GetUINT32(MF_MT_VIDEO_PRIMARIES, &primaries))
+        && transfer == MFVideoTransFunc_2084 && primaries == MFVideoPrimaries_BT2020;
+    UINT32 sdrTransfer = 0, sdrPrimaries = 0;
+    const bool preferSdrRgb10 = SyncHdr6H3PrecisionSDR() && SyncHdr6HGeneral() && m_bHighColorResolution
+        && (m_inputMediaType.subtype.Data1 == FCC('P010') || m_inputMediaType.subtype.Data1 == FCC('P016'))
+        && SUCCEEDED(pMediaType->GetUINT32(MF_MT_TRANSFER_FUNCTION, &sdrTransfer))
+        && SUCCEEDED(pMediaType->GetUINT32(MF_MT_VIDEO_PRIMARIES, &sdrPrimaries))
+        && (sdrTransfer == MFVideoTransFunc_709 || sdrTransfer == MFVideoTransFunc_sRGB || sdrTransfer == MFVideoTransFunc_22)
+        && sdrPrimaries == MFVideoPrimaries_BT709;
     switch (VideoFormat->surfaceInfo.Format) {
+        case D3DFMT_A2R10G10B10:
+            Merit = (preferRgb10 || preferSdrRgb10) ? 100000000 : 1000;
+            break;
         case FCC('NV12'):
             Merit = 90000000;
             break;
@@ -3296,6 +4057,11 @@ HRESULT CSyncAP::RenegotiateMediaType()
     // Get the mixer's input type
     hr = m_pMixer->GetInputCurrentType(0, &pMixerInputType);
     if (SUCCEEDED(hr)) {
+        SyncHdr4Log("\r\n--- Sync Renderer media negotiation (Stage 4D) ---\r\n");
+        SyncHdr4Media("Mixer input", pMixerInputType);
+        SyncHdr4Log(GetRenderersSettings().m_AdvRendSets.bEVRHighColorResolution
+            ? "Requested high color at negotiation: ON\r\n" : "Requested high color at negotiation: OFF\r\n");
+        SyncHdr4Log(m_bHighColorResolution ? "High color resolution at negotiation: ON\r\n" : "High color resolution at negotiation: OFF\r\n");
         AM_MEDIA_TYPE* pMT;
         hr = pMixerInputType->GetRepresentation(FORMAT_VideoInfo2, (void**)&pMT);
         if (SUCCEEDED(hr)) {
@@ -3326,8 +4092,15 @@ HRESULT CSyncAP::RenegotiateMediaType()
         // Step 4. Check if the mixer will accept this media type.
         if (SUCCEEDED(hr)) {
             hr = m_pMixer->SetOutputType(0, pType, MFT_SET_TYPE_TEST_ONLY);
+            if (FAILED(hr)) {
+                SyncHdr4Media("Stage 4F rejected candidate (test only)", pType);
+                char line[128] = {};
+                StringCchPrintfA(line, _countof(line), "Stage 4F candidate test HRESULT: 0x%08lX\r\n", static_cast<unsigned long>(hr));
+                SyncHdr4Log(line);
+            }
         }
         if (SUCCEEDED(hr)) {
+            SyncHdr4Media("Accepted candidate (test only)", pType);
             LONGLONG Merit = GetMediaTypeMerit(pType);
 
             size_t nTypes = ValidMixerTypes.GetCount();
@@ -3359,6 +4132,7 @@ HRESULT CSyncAP::RenegotiateMediaType()
             if (FAILED(hr)) {
                 SetMediaType(nullptr);
             } else {
+                SyncHdr4Media("Committed mixer output", pType);
                 break;
             }
         }
@@ -3401,6 +4175,58 @@ bool CSyncAP::GetSampleFromMixer()
             llClockBefore = GetRenderersData()->GetPerfCounter();
             hr = m_pMixer->ProcessOutput(0, 1, &dataBuffer, &dwStatus);
             llClockAfter = GetRenderersData()->GetPerfCounter();
+        }
+
+        // Stage 4B: log one successful output per sample allocation group.
+        // No synchronous GPU readback, and no change to scheduling or Present.
+        UINT32 logGroup = 0;
+        if (hr == S_OK && SUCCEEDED(pSample->GetUINT32(GUID_GROUP_ID, &logGroup))
+                && m_hdr4bLoggedGroup != logGroup && dwSurface < static_cast<UINT>(m_nDXSurface)) {
+            m_hdr4bLoggedGroup = logGroup;
+            m_hdr4e2SampleCount = 0;
+            SyncHdr4Log("Mixer ProcessOutput: S_OK (first successful sample in group)\r\n");
+            SyncHdr4Surface("Mixer sample surface", m_pVideoSurface[dwSurface]);
+        }
+
+        // Stage 6G: exact PTS replacement before any output probe or scheduling.
+        if (hr == S_OK && SyncHdr6GEnabled() && SUCCEEDED(pSample->GetUINT32(GUID_SURFACE_INDEX, &dwSurface))
+                && dwSurface < static_cast<UINT>(m_nDXSurface) && m_pVideoSurface[dwSurface]) {
+            LONGLONG pts = 0;
+            bool corrected = false;
+            if (SUCCEEDED(pSample->GetSampleTime(&pts))) {
+                corrected = SyncHdr6GReplace(m_pVideoSurface[dwSurface], pts);
+            } else {
+                SyncHdr5ALog("Stage 6G mixer output has no PTS; original mixer fallback\r\n");
+            }
+            if (!corrected && SyncHdr7CRequiresCorrection()) {
+                SyncHdr5ALog("Stage 7C REJECT uncorrected mixer output; no incorrect-color frame queued\r\n");
+                AddToFreeList(pSample, false);
+                pSample = nullptr;
+                SAFE_RELEASE(dataBuffer.pEvents);
+                continue;
+            }
+        }
+
+        // Stage 4E2: bounded sampling of actual RGB10 output, not just startup.
+        wchar_t probeFlag[2] = {};
+        if (hr == S_OK && dwSurface < static_cast<UINT>(m_nDXSurface)
+                && GetEnvironmentVariableW(L"SYNC_HDR4E_PROBE", probeFlag, _countof(probeFlag)) == 1
+                && probeFlag[0] == L'1' && m_pVideoSurface[dwSurface]) {
+            D3DSURFACE_DESC probeDesc = {};
+            if (SUCCEEDED(m_pVideoSurface[dwSurface]->GetDesc(&probeDesc))
+                    && probeDesc.Format == D3DFMT_A2R10G10B10
+                    && m_hdr4e2SampleCount < 36) {
+                const UINT32 ordinal = ++m_hdr4e2SampleCount;
+                if (ordinal == 1 || ordinal == 8 || ordinal == 16 || ordinal == 24 || ordinal == 36) {
+                    LONGLONG pts = 0;
+                    const HRESULT timeHr = pSample->GetSampleTime(&pts);
+                    char line[200] = {};
+                    StringCchPrintfA(line, _countof(line), "Stage 4E2 group=%u, RGB10 sample=%u, sample time (100ns)=%lld, time HRESULT=0x%08lX\r\n",
+                        logGroup, ordinal, pts, static_cast<unsigned long>(timeHr));
+                    SyncHdr4Log(line);
+                    SyncHdr4EProbe(m_pVideoSurface[dwSurface]);
+                }
+            }
         }
 
         if (hr == MF_E_TRANSFORM_NEED_MORE_INPUT) { // There are no samples left in the mixer
@@ -3468,6 +4294,7 @@ STDMETHODIMP CSyncAP::InitServicePointers(__in IMFTopologyServiceLookup* pLookup
     pLookup->LookupService(MF_SERVICE_LOOKUP_GLOBAL, 0, MR_VIDEO_MIXER_SERVICE, IID_PPV_ARGS(&m_pMixer), &dwObjects);
     pLookup->LookupService(MF_SERVICE_LOOKUP_GLOBAL, 0, MR_VIDEO_RENDER_SERVICE, IID_PPV_ARGS(&m_pSink), &dwObjects);
     pLookup->LookupService(MF_SERVICE_LOOKUP_GLOBAL, 0, MR_VIDEO_RENDER_SERVICE, IID_PPV_ARGS(&m_pClock), &dwObjects);
+    if (SyncHdr7CParallelEnabled()) SyncHdr5ALog(m_pClock ? "Stage 7C original EVR correlated clock acquired\r\n" : "Stage 7C ERROR no EVR clock\r\n");
     StartWorkerThreads();
     return S_OK;
 }
@@ -3814,6 +4641,15 @@ STDMETHODIMP CSyncAP::InitializeDevice(AM_MEDIA_TYPE* pMediaType)
         hr = AllocSurfaces(D3DFMT_X8R8G8B8);
     }
 
+    if (SUCCEEDED(hr)) {
+        SyncHdr4Log(m_bHighColorResolution ? "High color resolution: ON\r\n" : "High color resolution: OFF\r\n");
+        SyncHdr4Surface("Video surface 0", m_pVideoSurface[0]);
+        CComPtr<IDirect3DSurface9> backBuffer;
+        if (m_pD3DDev && SUCCEEDED(m_pD3DDev->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backBuffer))) {
+            SyncHdr4Surface("D3D9 backbuffer", backBuffer);
+        }
+    }
+
     for (int i = 0; i < m_nDXSurface; i++) {
         CComPtr<IMFSample> pMFSample;
         hr = fnMFCreateVideoSampleFromSurface(m_pVideoSurface[i], &pMFSample);
@@ -3928,7 +4764,8 @@ void CSyncAP::RenderThread()
             CAutoLock lock(&m_SampleQueueLock);
             if (m_ScheduledSamples.IsEmpty()) {
                 m_bPendingMediaFinished = false;
-                m_pSink->Notify(EC_COMPLETE, 0, 0);
+                if (NativeEnabled()) NativeNotify(EC_COMPLETE,S_OK,0);
+                else if (m_pSink) m_pSink->Notify(EC_COMPLETE, 0, 0);
             }
         }
     };
@@ -3958,7 +4795,15 @@ void CSyncAP::RenderThread()
                     } else {
                         MFTIME llSystemTime;
                         LONGLONG llRefClockTime;
-                        m_pClock->GetCorrelatedTime(0, &llRefClockTime, &llSystemTime); // Get zero-based reference clock time. llSystemTime is not used for anything here
+                        if (NativeEnabled()) {
+                            REFERENCE_TIME now=0;
+                            if (!m_pRefClock || FAILED(m_pRefClock->GetTime(&now))) {
+                                SetEvent(m_hEvtSkip); m_bEvtSkip=true;
+                                llRefClockTime=m_llSampleTime;
+                            } else llRefClockTime=now-m_native7b->clockStart.load();
+                        } else {
+                            m_pClock->GetCorrelatedTime(0, &llRefClockTime, &llSystemTime); // original EVR clock
+                        }
                         m_lNextSampleWait = (LONG)((m_llSampleTime - llRefClockTime) / 10000); // Time left until sample is due, in ms
                         if (m_bStepping) {
                             m_lNextSampleWait = 0;
@@ -4060,7 +4905,7 @@ void CSyncAP::RenderThread()
                 break;
 
             case WAIT_TIMEOUT: // Time to show the sample or something
-                if (m_LastSetOutputRange != -1 && m_LastSetOutputRange != r.m_AdvRendSets.iEVROutputRange || m_bPendingRenegotiate) {
+                if (!NativeEnabled() && ((m_LastSetOutputRange != -1 && m_LastSetOutputRange != r.m_AdvRendSets.iEVROutputRange) || m_bPendingRenegotiate)) {
                     checkPendingMediaFinished();
                     pNewSample = nullptr;
                     FlushSamples();
@@ -4104,6 +4949,13 @@ void CSyncAP::RenderThread()
 
 STDMETHODIMP_(bool) CSyncAP::ResetDevice()
 {
+    if (NativeEnabled()) {
+        NativeCancel();
+        m_bPendingResetDevice=false; m_bDeviceResetRequested=false;
+        SyncHdr5ALog("Stage 7B device reset requires reopening graph; restart with Hybrid if needed\r\n");
+        NativeNotify(EC_ERRORABORT,E_FAIL,0);
+        return false;
+    }
     CAutoLock lock(this);
     CAutoLock lock2(&m_ImageProcessingLock);
     CAutoLock cRenderLock(&m_allocatorLock);
@@ -4279,6 +5131,149 @@ HRESULT CSyncAP::BeginStreaming()
     return S_OK;
 }
 
+
+bool CSyncAP::NativeEnabled() const {return !!m_native7b;}
+bool CSyncAP::NativeReady() const {return m_native7b && (m_native7b->ready.load()||m_native7b->cancel.load());}
+UINT CSyncAP::NativeAdapterIndex(){LUID luid{};UINT index=UINT(-1);Native7BAdapter(m_pD3DDev,luid,index);return index;}
+HRESULT CSyncAP::NativeActivate(ID3D11Device* device,ID3D11DeviceContext* context,HANDLE mutex){
+    if(!m_native7b||!device||!context||!mutex)return E_INVALIDARG;
+    auto& n=*m_native7b;CAutoLock guard(&n.receiveLock);
+    LUID luid{};UINT index=0;ComPtr<IDXGIDevice> dx;ComPtr<IDXGIAdapter> a;DXGI_ADAPTER_DESC ad{};
+    if(!Native7BAdapter(m_pD3DDev,luid,index)||FAILED(device->QueryInterface(IID_PPV_ARGS(dx.GetAddressOf())))||FAILED(dx->GetAdapter(a.GetAddressOf()))||FAILED(a->GetDesc(&ad))||!Native7BSame(luid,ad.AdapterLuid))return E_FAIL;
+    if(n.dev.Get()!=device||n.ctx.Get()!=context){n.ReleaseAll();n.dev=device;n.ctx=context;}
+    n.mutex=mutex;SyncHdr5ALog("Stage 7B LAV native activation: same adapter PASS\r\n");return S_OK;
+}
+HRESULT CSyncAP::NativeConnectType(const AM_MEDIA_TYPE& mt){
+    if(!m_native7b||!Native7BType(mt))return VFW_E_TYPE_NOT_ACCEPTED;
+    const auto& v=*reinterpret_cast<const VIDEOINFOHEADER2*>(mt.pbFormat);
+    if(v.bmiHeader.biWidth<=0||v.bmiHeader.biHeight==0||v.bmiHeader.biHeight==LONG_MIN)return VFW_E_TYPE_NOT_ACCEPTED;
+    LONG w=v.bmiHeader.biWidth,h=abs(v.bmiHeader.biHeight);
+    if(v.rcSource.right>v.rcSource.left&&v.rcSource.bottom>v.rcSource.top){if(v.rcSource.left||v.rcSource.top)return VFW_E_TYPE_NOT_ACCEPTED;w=v.rcSource.right;h=v.rcSource.bottom;}
+    if(w<2||h<2||w>4096||h>2304||(w&1)||(h&1))return VFW_E_TYPE_NOT_ACCEPTED;
+    const CSize ar=v.dwPictAspectRatioX&&v.dwPictAspectRatioY?CSize(v.dwPictAspectRatioX,v.dwPictAspectRatioY):CSize(w,h);
+    SetVideoSize(CSize(w,h),ar);m_inputMediaType=mt;
+    m_rtTimePerFrame=v.AvgTimePerFrame;m_bInterlaced=false;if(m_rtTimePerFrame>0)m_fps=10000000.0/m_rtTimePerFrame;
+    return S_OK;
+}
+HRESULT CSyncAP::NativeReceive(IMediaSample* sample,const AM_MEDIA_TYPE& mt){
+    if(!m_native7b||!sample)return E_POINTER;auto& n=*m_native7b;
+    CAutoLock guard(&n.receiveLock);
+    if(n.cancel.load())return S_FALSE;
+    if(sample->IsPreroll()==S_OK)return S_OK;
+    REFERENCE_TIME pts=0,stop=0;
+    if(FAILED(sample->GetTime(&pts,&stop)))return VFW_E_SAMPLE_TIME_NOT_SET;
+    if(pts<0)return S_OK;
+    UINT w=0,h=0,c=0;bool sdr=false;
+    bool accepted=SyncHdr7BParseType(mt,w,h,c,sdr);
+    bool full=false;
+    if (IsTenBitSDR() && Native7BType(mt)) {
+        const auto& info = *reinterpret_cast<const VIDEOINFOHEADER2*>(mt.pbFormat);
+        w = info.rcSource.right > 0 ? info.rcSource.right : info.bmiHeader.biWidth;
+        h = info.rcSource.bottom > 0 ? info.rcSource.bottom : abs(info.bmiHeader.biHeight);
+        sdr = true;
+        accepted = w && h && w <= 4096 && h <= 2304 && !(w & 1) && !(h & 1);
+    }
+    if(!accepted&&Native7BStage14Enabled()&&Native7BType(mt)){
+        CMediaType probe(mt);
+        if(!probe.pbFormat)return E_OUTOFMEMORY;
+        auto& info=*reinterpret_cast<VIDEOINFOHEADER2*>(probe.pbFormat);
+        DXVA2_ExtendedFormat fmt{};fmt.value=info.dwControlFlags;
+        if(fmt.NominalRange==DXVA2_NominalRange_0_255){
+            fmt.NominalRange=DXVA2_NominalRange_16_235;
+            info.dwControlFlags=fmt.value;
+            full=accepted=SyncHdr7BParseType(probe,w,h,c,sdr)&&!sdr;
+        }
+    }
+    if(!accepted||(!sdr && (!n.dev||!n.ctx||!n.mutex))){SyncHdr5ALog("Stage 7B ERROR unsupported format or no native activation; use Hybrid\r\n");n.cancel=true;return VFW_E_TYPE_NOT_ACCEPTED;}
+    if(!m_bHighColorResolution||GetRenderersSettings().m_AdvRendSets.iEVROutputRange!=0){SyncHdr5ALog("Stage 7B ERROR requires RGB10 and full output range (0-255)\r\n");n.cancel=true;return E_FAIL;}
+    if(n.configured&&(w!=n.W||h!=n.H||c!=n.chroma||full!=n.full||sdr!=n.sdr)){SyncHdr5ALog("Stage 7B ERROR media type changed during playback; reopen graph\r\n");n.cancel=true;return VFW_E_TYPE_NOT_ACCEPTED;}
+    if(!n.configured){
+        if(FAILED(NativeConnectType(mt)))return VFW_E_TYPE_NOT_ACCEPTED;
+        n.ReleasePipeline();n.W=w;n.H=h;n.chroma=c;n.full=full;n.sdr=sdr;
+        // Use visible frame dimensions rather than decoder alignment padding.
+        CMediaType out(mt);auto& vih=*reinterpret_cast<VIDEOINFOHEADER2*>(out.pbFormat);
+        vih.bmiHeader.biWidth=w;vih.bmiHeader.biHeight=h;vih.rcSource=CRect(0,0,w,h);
+        HRESULT hr=InitializeDevice(&out);if(FAILED(hr)){Native7BResult("InitializeDevice",hr);n.cancel=true;return hr;}
+        if(m_pSubPicQueue&&m_rtTimePerFrame>0)m_pSubPicQueue->SetFPS(m_fps);
+        CComPtr<IMFMediaType> nativeType;
+        if(SUCCEEDED(fnMFCreateMediaType(&nativeType))){
+            GUID rgb10=mt.subtype;rgb10.Data1=D3DFMT_A2R10G10B10;
+            nativeType->SetGUID(MF_MT_MAJOR_TYPE,MFMediaType_Video);nativeType->SetGUID(MF_MT_SUBTYPE,rgb10);
+            MFSetAttributeSize(nativeType,MF_MT_FRAME_SIZE,w,h);
+            nativeType->SetUINT32(MF_MT_INTERLACE_MODE,MFVideoInterlace_Progressive);
+            nativeType->SetUINT32(MF_MT_VIDEO_NOMINAL_RANGE,MFNominalRange_0_255);
+            if(m_rtTimePerFrame>0&&m_rtTimePerFrame<=UINT_MAX)MFSetAttributeRatio(nativeType,MF_MT_FRAME_RATE,10000000,static_cast<UINT32>(m_rtTimePerFrame));
+            CAutoLock typeLock(this);m_pMediaType=nativeType;
+        }
+        n.configured=true;
+        SyncHdr7BSetOutputMode(!sdr,sdr);
+        m_strStatsMsg[MSG_MIXEROUT]=L"Native D3D11 -> RGB10";
+        char b[200]{};StringCchPrintfA(b,_countof(b),"Stage 7B configured %ux%u chroma=%u %s\r\n",w,h,c,sdr?"SDR BT709":"HDR10 PQ BT2020");SyncHdr5ALog(b);
+        NativeNotify(EC_VIDEO_SIZE_CHANGED,MAKELPARAM(w,h),0);
+    }
+    CComPtr<IMFSample> output;
+    // Do not hold presenter locks while waiting for a free scheduled surface.
+    while(!n.cancel.load()&&FAILED(GetFreeSample(&output)))Sleep(1);
+    if(!output)return S_FALSE;
+    if(n.cancel.load()){AddToFreeList(output,false);return S_FALSE;}
+    UINT32 surface=UINT32(-1);
+    if(FAILED(output->GetUINT32(GUID_SURFACE_INDEX,&surface))||surface>=static_cast<UINT32>(m_nDXSurface)||!m_pVideoSurface[surface]){AddToFreeList(output,false);n.cancel=true;return E_FAIL;}
+    const bool converted = sdr && !n.dev ? n.UploadSDR(sample,mt,m_pVideoSurface[surface]) :
+        n.Convert(sample,m_pVideoSurface[surface],MonitorFromWindow(m_hWnd,MONITOR_DEFAULTTONEAREST));
+    if(!converted){n.cancel=true;AddToFreeList(output,false);SyncHdr5ALog("Stage 7B ERROR GPU transport failed; graph stopped, no incorrect-color fallback\r\n");return E_FAIL;}
+    if(n.cancel.load()){AddToFreeList(output,false);return S_FALSE;}
+    if(!sdr)SyncHdr7BCaptureMetadata(sample);
+    if(stop<=pts)stop=pts+(m_rtTimePerFrame>0?m_rtTimePerFrame:1);
+    HRESULT hr=output->SetSampleTime(pts);if(SUCCEEDED(hr))hr=output->SetSampleDuration(stop-pts);
+    if(SUCCEEDED(hr))hr=TrackSample(output);
+    if(FAILED(hr)){AddToFreeList(output,false);n.cancel=true;return hr;}
+    g_tSampleStart=pts;AddToScheduledList(output,false);output.Release();n.ready=true;
+    return S_OK;
+}
+HRESULT CSyncAP::NativePause(bool fromStopped){
+    if(!m_native7b)return E_FAIL;
+    if(fromStopped){
+        auto& n=*m_native7b;
+        n.ready=false;m_bPendingMediaFinished=false;m_bPrerolled=false;m_bStepping=false;m_nStepCount=0;m_llHysteresis=0;m_lShiftToNearest=0;
+        StartWorkerThreads();if(!m_hRenderThread)return E_FAIL;
+        HRESULT hr=BeginStreaming();if(FAILED(hr)){StopWorkerThreads();return hr;}
+        n.cancel=false;
+        SyncHdr5ALog("Stage 7B original scheduler started (paused preroll)\r\n");
+    }
+    m_nRenderState=Paused;return S_OK;
+}
+HRESULT CSyncAP::NativeRun(REFERENCE_TIME start){
+    if(!m_native7b)return E_FAIL;
+    if(!m_pRefClock&&m_pOuterEVR)m_pOuterEVR->GetSyncSource(&m_pRefClock);
+    if(!m_pRefClock){SyncHdr5ALog("Stage 7B ERROR no graph reference clock\r\n");return E_FAIL;}
+    m_native7b->clockStart=start;m_nRenderState=Started;
+    SyncHdr5ALog("Stage 7B running on DirectShow reference clock\r\n");return S_OK;
+}
+void CSyncAP::NativeCancel(){if(m_native7b)m_native7b->cancel=true;}
+void CSyncAP::NativeStop(){
+    if(!m_native7b)return;auto& n=*m_native7b;n.cancel=true;m_bPendingMediaFinished=false;
+    {CAutoLock guard(&n.receiveLock);} // stop/flush cannot race an outstanding producer
+    const bool wasActive=m_nRenderState!=Shutdown;
+    StopWorkerThreads();RemoveAllSamples();m_pRefClock=nullptr;m_pGenlock->ResetTiming();n.configured=false;n.ready=false;
+    if(wasActive){char line[240]{};StringCchPrintfA(line,_countof(line),"Stage 7B stopped: converted=%u drawn=%u dropped=%u meanMs=%.3f maxMs=%.3f\r\n",n.frames,m_pcFramesDrawn,m_pcFramesDropped,n.frames?n.sumMs/n.frames:0.0,n.maxMs);SyncHdr5ALog(line);}
+}
+void CSyncAP::NativeFlush(){
+    if(!m_native7b)return;auto& n=*m_native7b;n.cancel=true;m_bPendingMediaFinished=false;n.ready=false;
+    {CAutoLock guard(&n.receiveLock);}
+    if(m_hRenderThread)ProcessMessage(MFVP_MESSAGE_FLUSH,0);
+    SyncHdr5ALog("Stage 7B flush complete\r\n");
+}
+void CSyncAP::NativeEndFlush(){if(m_native7b&&m_hRenderThread)m_native7b->cancel=false;}
+void CSyncAP::NativeSegment(REFERENCE_TIME start,double rate){if(m_native7b){g_tSegmentStart=start;g_dRate=rate;}}
+void CSyncAP::NativeEOS(){if(m_native7b){m_native7b->ready=true;m_bPendingMediaFinished=true;}}
+void CSyncAP::NativeDisconnect(){
+    if(!m_native7b)return;NativeStop();auto& n=*m_native7b;CAutoLock guard(&n.receiveLock);n.ReleaseAll();n.configured=false;
+    SyncHdr7BSetOutputMode(false,false);SyncHdr6AReset();
+    m_pMediaType.Release();
+    SyncHdr5ALog("Stage 7B native decoder resources released\r\n");
+}
+HRESULT CSyncAP::NativeNotify(long code,LONG_PTR a,LONG_PTR b){return m_pOuterEVR?m_pOuterEVR->NativeNotify(code,a,b):E_FAIL;}
+
 HRESULT CreateSyncRenderer(const CLSID& clsid, HWND hWnd, bool bFullscreen, ISubPicAllocatorPresenter** ppAP)
 {
     HRESULT hr = E_FAIL;
@@ -4302,7 +5297,11 @@ HRESULT CreateSyncRenderer(const CLSID& clsid, HWND hWnd, bool bFullscreen, ISub
 
 CSyncRenderer::CSyncRenderer(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT& hr, VMR9AlphaBitmap* pVMR9AlphaBitmap, CSyncAP* pAllocatorPresenter): CUnknown(pName, pUnk)
 {
-    hr = m_pEVR.CoCreateInstance(CLSID_EnhancedVideoRenderer, GetOwner());
+    if (pAllocatorPresenter->NativeEnabled()) {
+        hr=S_OK;
+        m_nativeFilter=new CSyncNativeFilter(GetOwner(),&hr,*pAllocatorPresenter);
+        m_pEVR=reinterpret_cast<IUnknown*>(static_cast<INonDelegatingUnknown*>(m_nativeFilter));
+    } else hr = m_pEVR.CoCreateInstance(CLSID_EnhancedVideoRenderer, GetOwner());
     CComQIPtr<IBaseFilter> pEVRBase = m_pEVR;
     m_pEVRBase = pEVRBase; // Don't keep a second reference on the EVR filter
     m_pVMR9AlphaBitmap = pVMR9AlphaBitmap;
@@ -4311,6 +5310,10 @@ CSyncRenderer::CSyncRenderer(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT& hr, VM
 
 CSyncRenderer::~CSyncRenderer()
 {
+    if (m_nativeFilter && m_pAllocatorPresenter) m_pAllocatorPresenter->NativeDisconnect();
+}
+HRESULT CSyncRenderer::NativeNotify(long code,LONG_PTR a,LONG_PTR b) {
+    return m_nativeFilter ? m_nativeFilter->NotifyEvent(code,a,b) : E_NOINTERFACE;
 }
 
 HRESULT STDMETHODCALLTYPE CSyncRenderer::GetState(DWORD dwMilliSecsTimeout, __out  FILTER_STATE* State)
