@@ -44,8 +44,10 @@ public:
     static void clearDimensions();
     static void resetBrushes();
     void setOSMenu(bool isOSMenu) { this->isOSMenu = isOSMenu; };
+    static int FindDamagedItem(); //index of the first item pointer, in any menu, overwritten by someone else; -1 if none
 protected:
     static std::unordered_set<MenuObject*> liveItems; //every MenuObject not yet deleted, to validate itemData from WM_MEASUREITEM/WM_DRAWITEM
+    static std::unordered_set<CMPCThemeMenu*> liveMenus; //guarded by liveItemsMutex
     static std::mutex liveItemsMutex;
     std::vector<MenuObject*> allocatedItems;
     void addItem(MenuObject* pObject);
