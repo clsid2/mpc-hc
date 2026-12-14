@@ -1,3 +1,4 @@
+// SyncRenderer contributors modified this file on 2026-12-14. Licensed under GNU GPL v3 or later.
 /*
  * (C) 2013-2018 see Authors.txt
  *
@@ -611,6 +612,21 @@ HRESULT CFGFilterLAVVideo::Create(IBaseFilter** ppBF, CInterfaceList<IUnknown, &
                         settings.LoadSettings(); // Load our current settings from registry/ini
                         settings.SetSettings(pLAVFSettings); // Set our settings in LAVVideo
                     }
+                }
+                // Stage 7B is opt-in and changes only this live decoder instance.
+                wchar_t native7b[2]{};
+                if (!isPreview && GetEnvironmentVariableW(L"SYNC_HDR7B_NATIVE",native7b,_countof(native7b))==1 && native7b[0]==L'1') {
+                    pLAVFSettings->SetHWAccel(HWAccel_D3D11);
+                    pLAVFSettings->SetHWAccelDeviceIndex(HWAccel_D3D11,LAVHWACCEL_DEVICE_DEFAULT,0);
+                    pLAVFSettings->SetHWAccelCodec(HWCodec_HEVC,TRUE);
+                    pLAVFSettings->SetHWAccelResolutionFlags(7);
+                    pLAVFSettings->SetPixelFormat(LAVOutPixFmt_P010,TRUE);
+                } else if (!isPreview && GetEnvironmentVariableW(L"SYNC_HDR7C_FORCE_DXVA2",native7b,_countof(native7b))==1 && native7b[0]==L'1') {
+                    // Stage 7C and the 6B timing reference use the original EVR/DXVA2 graph.
+                    pLAVFSettings->SetHWAccel(HWAccel_DXVA2Native);
+                    pLAVFSettings->SetHWAccelCodec(HWCodec_HEVC,TRUE);
+                    pLAVFSettings->SetHWAccelResolutionFlags(7);
+                    pLAVFSettings->SetPixelFormat(LAVOutPixFmt_P010,TRUE);
                 }
                 // Keep track of LAVFilters instances in runtime mode
                 s_instances.AddTail(*ppBF);
