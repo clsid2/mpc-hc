@@ -1,3 +1,4 @@
+// SyncRenderer contributors modified this file on 2026-12-14. Licensed under GNU GPL v3 or later.
 /*
  * (C) 2003-2006 Gabest
  * (C) 2006-2015, 2017 see Authors.txt
@@ -80,3 +81,27 @@ extern REFERENCE_TIME g_tSegmentStart, g_tSampleStart, g_rtTimePerFrame;
 
 extern bool HookReceiveConnection(IBaseFilter* pBF);
 extern void UnhookReceiveConnection();
+
+// Stage 6A static HDR10 snapshot, one test stream per process.
+struct DXGI_HDR_METADATA_HDR10;
+extern bool SyncHdr6AEnabled();
+extern void SyncHdr6AReset();
+extern bool SyncHdr6AGetMetadata(DXGI_HDR_METADATA_HDR10& out);
+
+// Stage 6G opt-in reference-only replacement.
+struct IDirect3DSurface9;
+extern bool SyncHdr6GEnabled();
+extern bool SyncHdr7CParallelEnabled();
+extern bool SyncHdr7CRequiresCorrection();
+extern bool SyncHdr6GReplace(IDirect3DSurface9* dest, REFERENCE_TIME pts);
+
+// Stage 6H stream gate and metadata generation.
+extern bool SyncHdr6HGeneral();
+extern bool SyncHdr6HShouldPresentPQ();
+extern bool SyncHdr6HShouldPresentSDR();
+extern LONG SyncHdr6AMetadataRevision();
+
+// Native receiver shares the validated 6H media-type gate and metadata path.
+extern void SyncHdr7BCaptureMetadata(IMediaSample* sample);
+extern void SyncHdr7BSetOutputMode(bool pq, bool sdr);
+extern bool SyncHdr7BParseType(const AM_MEDIA_TYPE& mt, UINT& w, UINT& h, UINT& chroma, bool& sdr);
