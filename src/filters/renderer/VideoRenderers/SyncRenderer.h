@@ -1,3 +1,4 @@
+// SyncRenderer contributors modified this file on 2026-12-14. Licensed under GNU GPL v3 or later.
 /*
  * (C) 2010-2015, 2017 see Authors.txt
  *
@@ -26,6 +27,7 @@
 #include "AllocatorCommon.h"
 #include "../../../DSUtil/WinapiFunc.h"
 #include <d3d9.h>
+#include <memory>
 #include <dxva2api.h>
 #include "d3dx9/d3dx9.h"
 
@@ -73,6 +75,9 @@ static const GUID GUID_GROUP_ID = { 0x309e32cc, 0x9b23, 0x4c6c, { 0x86, 0x63, 0x
 // Guid to tag IMFSample with DirectX surface index
 static const GUID GUID_SURFACE_INDEX = { 0x30c8e9f6, 0x415, 0x4b81, { 0xa3, 0x15, 0x1, 0xa, 0xc6, 0xa9, 0xda, 0x19 } };
 
+struct ID3D11Device;
+struct ID3D11DeviceContext;
+
 namespace GothSync
 {
     enum EVR_STATS_MSG {
@@ -99,8 +104,11 @@ namespace GothSync
 
 #pragma pack(pop)
 
+    struct SyncHdr5APresenter;
     class CGenlock;
     class CSyncRenderer;
+    class CSyncNativeFilter;
+    struct SyncNative7BState;
 
     // Base allocator-presenter
     class CBaseAP:
@@ -118,6 +126,10 @@ namespace GothSync
         CComPtr<IDirect3D9> m_pD3D;
         CComPtr<IDirect3DDevice9Ex> m_pD3DDevEx;
         CComPtr<IDirect3DDevice9> m_pD3DDev;
+        std::unique_ptr<SyncHdr5APresenter> m_hdr5a;
+        bool m_hdr5aFailed = false;
+        int m_hdr6hOutputMode = -1; // 0=legacy, 1=PQ, 2=SDR
+        bool m_hdr5aGeometryLogged = false;
 
         CComPtr<IDirect3DTexture9> m_pVideoTexture[MAX_PICTURE_SLOTS];
         CComPtr<IDirect3DSurface9> m_pVideoSurface[MAX_PICTURE_SLOTS];
@@ -379,6 +391,25 @@ namespace GothSync
         CSyncAP(HWND hWnd, bool bFullscreen, HRESULT& hr, CString& _Error);
         ~CSyncAP();
 
+        // Experimental native receiver; existing EVR remains unchanged when not selected.
+        bool NativeEnabled() const;
+        UINT NativeAdapterIndex();
+        HRESULT NativeActivate(ID3D11Device* device, ID3D11DeviceContext* context, HANDLE mutex);
+        HRESULT NativeConnectType(const AM_MEDIA_TYPE& type);
+        bool NativeReady() const;
+        HRESULT NativeReceive(IMediaSample* sample, const AM_MEDIA_TYPE& type);
+        HRESULT NativePause(bool fromStopped);
+        HRESULT NativeRun(REFERENCE_TIME start);
+        void NativeCancel();
+        void NativeStop();
+        void NativeFlush();
+        void NativeEndFlush();
+        void NativeDisconnect();
+        void NativeEOS();
+        void NativeSegment(REFERENCE_TIME start, double rate);
+        HRESULT NativeNotify(long code, LONG_PTR a, LONG_PTR b);
+
+
         DECLARE_IUNKNOWN;
         STDMETHODIMP NonDelegatingQueryInterface(REFIID riid, void** ppv);
 
@@ -478,6 +509,7 @@ namespace GothSync
         MFCLOCK_STATE m_LastClockState;
 
     private:
+        std::unique_ptr<SyncNative7BState> m_native7b;
         CComPtr<IMFClock> m_pClock;
         CComPtr<IDirect3DDeviceManager9> m_pD3DManager;
         CComPtr<IMFTransform> m_pMixer;
@@ -497,7 +529,7 @@ namespace GothSync
         bool m_bUseInternalTimer;
         INT32 m_LastSetOutputRange;
         std::atomic_bool m_bPendingRenegotiate;
-        bool m_bPendingMediaFinished;
+        std::atomic_bool m_bPendingMediaFinished;
         bool m_bPrerolled;  // true if first sample has been displayed.
 
         HANDLE m_hRenderThread;
@@ -508,6 +540,9 @@ namespace GothSync
         CCritSec m_ImageProcessingLock;
 
         UINT32                    m_nCurrentGroupId;
+        UINT32 m_hdr4bLoggedGroup = UINT32(-1); // written by the mixer thread only
+        UINT32 m_hdr4e2SampleCount = 0; // bounded diagnostic counter, mixer thread only
+        bool m_hdr4gHookedReceive = false;
         CInterfaceList<IMFSample> m_FreeSamples;
         CInterfaceList<IMFSample> m_ScheduledSamples;
         UINT m_nResetToken;
@@ -561,6 +596,7 @@ namespace GothSync
         public IBaseFilter
     {
         CComPtr<IUnknown> m_pEVR;
+        CSyncNativeFilter* m_nativeFilter = nullptr;
         IBaseFilter* m_pEVRBase;
         VMR9AlphaBitmap* m_pVMR9AlphaBitmap;
         CSyncAP* m_pAllocatorPresenter;
@@ -568,6 +604,7 @@ namespace GothSync
     public:
         CSyncRenderer(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT& hr, VMR9AlphaBitmap* pVMR9AlphaBitmap, CSyncAP* pAllocatorPresenter);
         ~CSyncRenderer();
+        HRESULT NativeNotify(long code, LONG_PTR a, LONG_PTR b);
 
         // IBaseFilter
         virtual HRESULT STDMETHODCALLTYPE EnumPins(__out IEnumPins** ppEnum);
