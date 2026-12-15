@@ -15857,6 +15857,7 @@ UINT CMainFrame::OnPowerBroadcast(UINT nPowerEvent, LPARAM nEventData)
         case PBT_APMSUSPEND:            // System is suspending operation.
         case PBT_APMSTANDBY: {
             TRACE(_T("OnPowerBroadcast - suspending\n"));
+            CrashReporter::LogEvent(CrashEvent::Suspend);
             bWasPausedBeforeSuspention = FALSE;   
 
             // API docs says that event must be handled (within 2 sec) before returning from this message handler
