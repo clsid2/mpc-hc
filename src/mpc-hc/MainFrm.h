@@ -779,6 +779,7 @@ public:
     void OpenCurPlaylistItem(REFERENCE_TIME rtStart = 0, bool reopen = false, ABRepeat abRepeat = ABRepeat());
     void OpenMedia(std::unique_ptr<OpenMediaData> pOMD);
     bool ResetDevice();
+    bool ResetDevicePreview();
     bool DisplayChange();
     bool CloseMediaBeforeOpen();
     void CloseMedia(bool bNextIsQueued = false, bool bPendingFileDelete = false);
@@ -912,6 +913,7 @@ public:
 
     afx_msg LRESULT OnGraphNotify(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnResetDevice(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnResetDevicePreview(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnRepaintRenderLess(WPARAM wParam, LPARAM lParam);
 
     afx_msg LRESULT OnDoStandby(WPARAM wParam, LPARAM lParam);

@@ -88,7 +88,7 @@ __inline int FixedToInt(__in const DXVA2_Fixed32& _fixed_, __in const short fact
 }
 
 enum {
-    WM_GRAPHNOTIFY = WM_RESET_DEVICE + 1,
+    WM_GRAPHNOTIFY = WM_RESET_DEVICE_PREVIEW + 1,
     WM_POSTOPEN,
     WM_OPENFAILED,
     WM_SAVESETTINGS,

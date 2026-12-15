@@ -231,6 +231,7 @@ BEGIN_MESSAGE_MAP(CMainFrame, CFrameWnd)
 
     ON_MESSAGE(WM_GRAPHNOTIFY, OnGraphNotify)
     ON_MESSAGE(WM_RESET_DEVICE, OnResetDevice)
+    ON_MESSAGE(WM_RESET_DEVICE_PREVIEW, OnResetDevicePreview)
     ON_MESSAGE(WM_REARRANGERENDERLESS, OnRepaintRenderLess)
 
     ON_MESSAGE(WM_MPC_STANDBY, OnDoStandby)
@@ -3733,6 +3734,28 @@ LRESULT CMainFrame::OnResetDevice(WPARAM wParam, LPARAM lParam)
 
     if (m_OSD.CanShowMessage()) {
         m_OSD.HideMessage(false);
+    }
+
+    return S_OK;
+}
+
+LRESULT CMainFrame::OnResetDevicePreview(WPARAM wParam, LPARAM lParam)
+{
+    if (!IsStateLoaded()) {
+        return S_OK;
+    }
+
+    PreviewWindowHide();
+
+    if (m_bOpenedThroughThread && m_pGraphThread && m_pGraphThread->m_hThread) {
+        CAMMsgEvent e;
+        if (m_pGraphThread->PostThreadMessage(CGraphThread::TM_RESET_PREVIEW, (WPARAM)0, (LPARAM)&e)) {
+            e.WaitMsg();
+        } else {
+            ResetDevicePreview();
+        }
+    } else {
+        ResetDevicePreview();
     }
 
     return S_OK;
@@ -14541,14 +14564,25 @@ bool CMainFrame::ResetDevice()
         FLUSH_LOGGER();
     }
     CrashReporter::LogEvent(CrashEvent::ResetDevice, 0);
-    if (m_previewGraph.m_pCAP2) {
-        m_previewGraph.m_pCAP2->ResetDevice();
-    }
     bool ok = true;
     if (m_graph.m_pCAP) {
         ok = m_graph.m_pCAP->ResetDevice();
     }
     CrashReporter::LogEvent(CrashEvent::ResetDevice, ok ? 1 : -1);
+    return ok;
+}
+
+
+bool CMainFrame::ResetDevicePreview()
+{
+    if (USE_LOGGER(AfxGetAppSettings())) {
+        PLAYER_LOG(_T("CMainFrame::ResetDevicePreview"));
+        FLUSH_LOGGER();
+    }
+    bool ok = true;
+    if (m_previewGraph.m_pCAP2) {
+        ok = m_previewGraph.m_pCAP2->ResetDevice();
+    }
     return ok;
 }
 

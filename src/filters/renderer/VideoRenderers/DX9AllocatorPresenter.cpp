@@ -1629,7 +1629,7 @@ void CDX9AllocatorPresenter::SendResetRequest()
 {
     if (!m_bDeviceResetRequested) {
         m_bDeviceResetRequested = true;
-        AfxGetApp()->m_pMainWnd->PostMessage(WM_RESET_DEVICE);
+        AfxGetApp()->m_pMainWnd->PostMessage(m_bIsPreview ? WM_RESET_DEVICE_PREVIEW : WM_RESET_DEVICE);
     }
 }
 

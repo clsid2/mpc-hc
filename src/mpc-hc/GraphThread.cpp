@@ -46,6 +46,7 @@ BEGIN_MESSAGE_MAP(CGraphThread, CWinThread)
     ON_THREAD_MESSAGE(TM_EXIT, OnExit)
     ON_THREAD_MESSAGE(TM_OPEN, OnOpen)
     ON_THREAD_MESSAGE(TM_RESET, OnReset)
+    ON_THREAD_MESSAGE(TM_RESET_PREVIEW, OnResetPreview)
     ON_THREAD_MESSAGE(TM_TUNER_SCAN, OnTunerScan)
 END_MESSAGE_MAP()
 
@@ -93,6 +94,16 @@ void CGraphThread::OnReset(WPARAM wParam, LPARAM lParam)
 {
     if (m_pMainFrame) {
         m_pMainFrame->ResetDevice();
+    }
+    if (CAMEvent* e = (CAMEvent*)lParam) {
+        e->Set();
+    }
+}
+
+void CGraphThread::OnResetPreview(WPARAM wParam, LPARAM lParam)
+{
+    if (m_pMainFrame) {
+        m_pMainFrame->ResetDevicePreview();
     }
     if (CAMEvent* e = (CAMEvent*)lParam) {
         e->Set();
