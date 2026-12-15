@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "GPUInfo.h"
 #include <dxva2api.h>
+#include "CrashReporter.h"
 
 #pragma comment(lib,"d3d11.lib")
 #pragma comment(lib, "dxva2.lib")
@@ -73,6 +74,7 @@ GPUDetect::GPUDetect(bool check_hwa_caps /*= true*/, bool skip_d3d11 /*= false*/
                     if (GetGPUDetailsDX11(pIDXGIFactory1, 0, &gpu1)) {
                         gpu_count = 1;
                         featurelevel = (DWORD)fl_available;
+                        CrashReporter::SetInfo(L"GPU", GetGPUID1() + L" " + gpu1.GetDriverVersionString() + L" d3d11");
                         if (GetGPUDetailsDX11(pIDXGIFactory1, 1, &gpu2)) {
                             gpu_count = 2;
                         }
@@ -138,6 +140,7 @@ GPUDetect::GPUDetect(bool check_hwa_caps /*= true*/, bool skip_d3d11 /*= false*/
                     if (!gpu_count) {
                         gpu1 = tmpgpu;
                         gpu_count = 1;
+                        CrashReporter::SetInfo(L"GPU", GetGPUID1() + L" " + gpu1.GetDriverVersionString() + L" d3d9");
                         if (count > 1) {
                             GPUDetails tmpgpu2;
                             if (GetGPUDetailsDX9(pD3D, 1, &tmpgpu2)) {
