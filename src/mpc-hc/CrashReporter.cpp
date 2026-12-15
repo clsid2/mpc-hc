@@ -53,6 +53,7 @@ namespace
         static const wchar_t* const names[] = {
             L"Start", L"Load", L"Graph", L"Play", L"Pause", L"Stop", L"FS", L"D3DFS",
             L"Reset", L"CloseStep", L"OnClose", L"OnDestroy", L"MenuDamaged", L"Suspend",
+            L"ResetPV",
         };
         return code < _countof(names) ? names[code] : L"?";
     }

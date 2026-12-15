@@ -14579,6 +14579,7 @@ bool CMainFrame::ResetDevicePreview()
         PLAYER_LOG(_T("CMainFrame::ResetDevicePreview"));
         FLUSH_LOGGER();
     }
+    CrashReporter::LogEvent(CrashEvent::ResetDevicePV);
     bool ok = true;
     if (m_previewGraph.m_pCAP2) {
         ok = m_previewGraph.m_pCAP2->ResetDevice();
