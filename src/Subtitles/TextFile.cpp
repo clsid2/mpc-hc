@@ -796,7 +796,7 @@ bool CWebTextFile::Open(LPCTSTR lpszFileName, DWORD& dwError)
         GetTempPath(MAX_PATH, temppath);
 
         CString tempfn = temppath;
-        tempfn.AppendFormat(L"\mpc_%llu.tmp", GetTickCount64());
+        tempfn.AppendFormat(L"\\mpc_%llu.tmp", GetTickCount64());
 
         CFile temp;
         if (!temp.Open(tempfn, modeCreate | modeWrite | typeBinary | shareDenyWrite)) {
