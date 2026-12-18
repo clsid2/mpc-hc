@@ -443,11 +443,6 @@ bool DecodeSubtitleBytes(const char* data, size_t size, UINT fallbackCodePage, s
         return true;
     }
 
-    if (fallbackCodePage == 0) { // no charset given, keep the bytes as they are
-        utf8.assign(data, size);
-        return true;
-    }
-
     if (size > INT_MAX) {
         return false;
     }
@@ -469,7 +464,7 @@ ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, const STSStyle& sty
     auto str = buffer.str();
 
     std::string utf8;
-    if (!DecodeSubtitleBytes(str.data(), str.size(), style.charSet != 0 ? CharSetToCodePage(style.charSet) : 0, utf8)) {
+    if (!DecodeSubtitleBytes(str.data(), str.size(), CharSetToCodePage(style.charSet), utf8)) {
         return nullptr;
     }
     return ass_read_memory(library, (char*)utf8.c_str(), utf8.size(), nullptr);

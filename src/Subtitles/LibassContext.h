@@ -27,7 +27,7 @@ void srt_header(char (&outBuffer)[1024], const STSStyle& style, OpenTypeLang::Hi
 void ConvertCPToUTF8(int charset, std::string& codepage_str);
 // Text of an SSA/ASS file as UTF-8 for libass. A UTF-8, UTF-16 or UTF-32 BOM
 // decides the encoding; without one, valid UTF-8 is kept, otherwise the bytes
-// are converted from fallbackCodePage, or kept as they are if it is 0.
+// are converted from fallbackCodePage (0 is CP_ACP, the system code page).
 // False for invalid UTF-16/32 or a failed conversion.
 bool DecodeSubtitleBytes(const char* data, size_t size, UINT fallbackCodePage, std::string& utf8);
 ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, const STSStyle& style);
