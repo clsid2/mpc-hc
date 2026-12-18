@@ -378,23 +378,101 @@ ASS_Track* srt_read_data(ASS_Library* library, ASS_Track* track, std::istream &s
     return track;
 }
 
-ASS_Track* ass_read_fileW(ASS_Library* library, CStringW fname, const STSStyle& style) {
-    std::ifstream t(fname, std::ios::in);
+static bool UTF16ToUTF8Strict(const wchar_t* data, size_t len, std::string& utf8) {
+    if (len == 0) {
+        utf8.clear();
+        return true;
+    }
+    if (len > INT_MAX) {
+        return false;
+    }
+    int size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, (int)len, nullptr, 0, nullptr, nullptr);
+    if (size <= 0) {
+        return false;
+    }
+    utf8.resize(size);
+    return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, (int)len, &utf8[0], size, nullptr, nullptr) == size;
+}
+
+bool DecodeSubtitleBytes(const char* data, size_t size, UINT fallbackCodePage, std::string& utf8) {
+    const unsigned char* b = (const unsigned char*)data;
+
+    // UTF-32 first, its LE BOM starts like the UTF-16 LE one
+    bool utf32be = size >= 4 && b[0] == 0x00 && b[1] == 0x00 && b[2] == 0xFE && b[3] == 0xFF;
+    bool utf32le = size >= 4 && b[0] == 0xFF && b[1] == 0xFE && b[2] == 0x00 && b[3] == 0x00;
+    if (utf32be || utf32le) {
+        if (size % 4) {
+            return false;
+        }
+        std::wstring utf16;
+        utf16.reserve(size / 4);
+        for (size_t i = 0; i < size; i += 4) {
+            uint32_t c = utf32le
+                ? b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | ((uint32_t)b[i + 3] << 24)
+                : ((uint32_t)b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3];
+            if (c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
+                return false;
+            }
+            if (c >= 0x10000) {
+                c -= 0x10000;
+                utf16.push_back((wchar_t)(0xD800 + (c >> 10)));
+                utf16.push_back((wchar_t)(0xDC00 + (c & 0x3FF)));
+            } else {
+                utf16.push_back((wchar_t)c);
+            }
+        }
+        return UTF16ToUTF8Strict(utf16.c_str(), utf16.size(), utf8);
+    }
+
+    bool utf16be = size >= 2 && b[0] == 0xFE && b[1] == 0xFF;
+    bool utf16le = size >= 2 && b[0] == 0xFF && b[1] == 0xFE;
+    if (utf16be || utf16le) {
+        if (size % 2) {
+            return false;
+        }
+        std::wstring utf16(size / 2, L'\0');
+        for (size_t i = 0; i < utf16.size(); i++) {
+            utf16[i] = utf16le ? (wchar_t)(b[2 * i] | (b[2 * i + 1] << 8)) : (wchar_t)((b[2 * i] << 8) | b[2 * i + 1]);
+        }
+        return UTF16ToUTF8Strict(utf16.c_str(), utf16.size(), utf8);
+    }
+
+    // UTF-8, with or without a BOM (libass skips the BOM)
+    if (size == 0 || (size <= INT_MAX && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, data, (int)size, nullptr, 0) > 0)) {
+        utf8.assign(data, size);
+        return true;
+    }
+
+    if (fallbackCodePage == 0) { // no charset given, keep the bytes as they are
+        utf8.assign(data, size);
+        return true;
+    }
+
+    if (size > INT_MAX) {
+        return false;
+    }
+    int len = MultiByteToWideChar(fallbackCodePage, 0, data, (int)size, nullptr, 0);
+    if (len <= 0) {
+        return false;
+    }
+    std::wstring utf16(len, L'\0');
+    if (MultiByteToWideChar(fallbackCodePage, 0, data, (int)size, &utf16[0], len) != len) {
+        return false;
+    }
+    return UTF16ToUTF8Strict(utf16.c_str(), utf16.size(), utf8);
+}
+
+ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, const STSStyle& style) {
+    std::ifstream t(fname, std::ios::in | std::ios::binary);
     std::stringstream buffer;
     buffer << t.rdbuf();
     auto str = buffer.str();
 
-    ASS_Track* track = ass_read_memory(library, (char*)str.c_str(), str.size(), "UTF-8");
-    if (!track) { //failed, try ansi file encoding
-        if (style.charSet == 0) {
-            track = ass_read_memory(library, (char*)str.c_str(), str.size(), 0);
-        } else {
-            DWORD cp = CharSetToCodePage(style.charSet);
-            std::string cpString = "CP" + std::to_string(cp);
-            track = ass_read_memory(library, (char*)str.c_str(), str.size(), (char*)cpString.c_str());
-        }
+    std::string utf8;
+    if (!DecodeSubtitleBytes(str.data(), str.size(), style.charSet != 0 ? CharSetToCodePage(style.charSet) : 0, utf8)) {
+        return nullptr;
     }
-    return track;
+    return ass_read_memory(library, (char*)utf8.c_str(), utf8.size(), nullptr);
 }
 
 void ConvertCPToUTF8(int charset, std::string& codepage_str) {
@@ -770,7 +848,7 @@ bool LibassContext::LoadASSFile(Subtitle::SubType subType) {
     if (subType == Subtitle::SRT) {
         m_track = decltype(m_track)(srt_read_file(m_ass.get(), m_STS->m_path, defStyle, m_STS->m_SubRendererSettings.openTypeLangHint));
     } else { //subType == Subtitle::SSA/ASS
-        m_track = decltype(m_track)(ass_read_fileW(m_ass.get(), m_STS->m_path, defStyle));
+        m_track = decltype(m_track)(ReadAssFile(m_ass.get(), m_STS->m_path, defStyle));
     }
 
     if (!m_track) return false;

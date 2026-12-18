@@ -25,6 +25,12 @@ ASS_Track* srt_read_file(ASS_Library* library, CStringW fname, const STSStyle& s
 ASS_Track* srt_read_data(ASS_Library* library, ASS_Track* track, std::istream &stream, const STSStyle& style, OpenTypeLang::HintStr openTypeLangHint);
 void srt_header(char (&outBuffer)[1024], const STSStyle& style, OpenTypeLang::HintStr openTypeLangHint);
 void ConvertCPToUTF8(int charset, std::string& codepage_str);
+// Text of an SSA/ASS file as UTF-8 for libass. A UTF-8, UTF-16 or UTF-32 BOM
+// decides the encoding; without one, valid UTF-8 is kept, otherwise the bytes
+// are converted from fallbackCodePage, or kept as they are if it is 0.
+// False for invalid UTF-16/32 or a failed conversion.
+bool DecodeSubtitleBytes(const char* data, size_t size, UINT fallbackCodePage, std::string& utf8);
+ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, const STSStyle& style);
 std::string GetTag(const char** line, bool b_closing);
 bool IsClosed(const char* psz_subtitle, const char* psz_tagname);
 void ParseSrtLine(std::string& srtLine, const STSStyle& style);
