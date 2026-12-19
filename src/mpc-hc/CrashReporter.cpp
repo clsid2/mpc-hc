@@ -51,7 +51,7 @@ namespace
     const wchar_t* EventName(uint16_t code)
     {
         static const wchar_t* const names[] = {
-            L"Start", L"Load", L"Graph", L"Play", L"Pause", L"Stop", L"FS", L"D3DFS",
+            L"Start", L"LoadState", L"Graph", L"Play", L"Pause", L"Stop", L"FS", L"D3DFS",
             L"Reset", L"CloseStep", L"OnClose", L"OnDestroy", L"MenuDamaged", L"Suspend",
             L"ResetPV",
         };
