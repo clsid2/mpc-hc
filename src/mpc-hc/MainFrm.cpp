@@ -1365,7 +1365,15 @@ void CMainFrame::OnClose()
         }
         ASSERT(false);
         ThrowAndForceClose();
-    }   
+    }
+    if (m_graph.m_pGB || m_previewGraph.m_pGB) {
+        if (USE_LOGGER(s)) {
+            PLAYER_LOG(_T("CMainFrame::OnClose - Graph still active"));
+            FLUSH_LOGGER();
+        }
+        ASSERT(false);
+        ThrowAndForceClose();
+    }
 
     {
         CAutoLock ga(&lockGraphAccess);
