@@ -543,16 +543,19 @@ bool CMouse::SelectCursor(const CPoint& screenPoint, const CPoint& clientPoint, 
     }
 
     if (m_pMainFrame->GetLoadState() == MLS::LOADED && m_pMainFrame->GetPlaybackMode() == PM_DVD && (m_pMainFrame->IsD3DFullScreenMode() ^ m_bD3DFS) == 0) {
-        ULONG ulButtonTotal = 0;
-        ULONG ulButtonCurrent = 0;     
-        if (SUCCEEDED(m_pMainFrame->Graph().m_pDVDI->GetCurrentButton(&ulButtonTotal, &ulButtonCurrent)) && ulButtonTotal > 0) {
-            ULONG ulButtonMousePos = 0;
-            CPoint vp = GetVideoPoint(clientPoint);
-            if (SUCCEEDED(m_pMainFrame->Graph().m_pDVDI->GetButtonAtPosition(vp, &ulButtonMousePos))) {
-                StopMouseHider();
-                m_cursor = Cursor::HAND;
-                if (ulButtonMousePos != ulButtonCurrent) {
-                    m_pMainFrame->Graph().m_pDVDC->SelectButton(ulButtonMousePos);
+        DVD_DOMAIN DVDDomain;
+        if (SUCCEEDED(m_pMainFrame->Graph().m_pDVDI->GetCurrentDomain(&DVDDomain)) && (DVDDomain == DVD_DOMAIN_VideoManagerMenu || DVDDomain == DVD_DOMAIN_VideoTitleSetMenu)) {
+            ULONG ulButtonTotal = 0;
+            ULONG ulButtonCurrent = 0;
+            if (SUCCEEDED(m_pMainFrame->Graph().m_pDVDI->GetCurrentButton(&ulButtonTotal, &ulButtonCurrent)) && ulButtonTotal > 0) {
+                ULONG ulButtonMousePos = 0;
+                CPoint vp = GetVideoPoint(clientPoint);
+                if (SUCCEEDED(m_pMainFrame->Graph().m_pDVDI->GetButtonAtPosition(vp, &ulButtonMousePos))) {
+                    StopMouseHider();
+                    m_cursor = Cursor::HAND;
+                    if (ulButtonMousePos > 0 && ulButtonMousePos != ulButtonCurrent) {
+                        m_pMainFrame->Graph().m_pDVDC->SelectButton(ulButtonMousePos);
+                    }
                 }
                 return true;
             }
