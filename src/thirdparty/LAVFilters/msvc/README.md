@@ -9,9 +9,11 @@ one is, the historical GCC path (how upstream releases are built) stays the
 default and is untouched. `MPCHC_LAV_TOOLCHAIN=MSVC` or `=GCC` in
 `build.user.bat`, or the `MSVC`/`GCC` switch, picks explicitly.
 
-What a normal build needs: Visual Studio, and `nasm.exe` on `PATH` for
-ffmpeg's and dav1d's x86 assembly. That is all. No shell, no make, nothing
-generated at build time.
+What a normal build needs: Visual Studio. That is all. No shell, no make,
+nothing generated at build time. ffmpeg's and dav1d's x86 assembly goes through
+`build\nasm.cmd`, which uses `bin\tools\nasm\nasm.exe` or `nasm.exe` on `PATH`
+and downloads NASM into `bin\tools\nasm` on the first build when neither
+exists; `/p:NasmPath=<dir>\` uses a specific copy.
 
 ## Layout
 

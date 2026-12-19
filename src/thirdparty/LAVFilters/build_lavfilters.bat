@@ -67,7 +67,7 @@ REM Which toolchain builds ffmpeg:
 REM   GCC  - the historical path, ffmpeg cross-compiled with MinGW-w64 through MSYS2 (build_ffmpeg.sh);
 REM          this is how upstream releases are built.
 REM   MSVC - ffmpeg and its external libraries built by the MSBuild projects in msvc\ (see
-REM          msvc\README.md); needs nasm.exe on PATH and nothing else outside Visual Studio.
+REM          msvc\README.md); needs nothing outside Visual Studio (build\nasm.cmd fetches NASM).
 REM Chosen by the MSVC/GCC switch, else by MPCHC_LAV_TOOLCHAIN (build.user.bat), else GCC when a
 REM MinGW-w64 gcc is configured and MSVC when it is not.
 IF EXIST "%ROOT_DIR%\build.user.bat" CALL "%ROOT_DIR%\build.user.bat"
@@ -93,11 +93,6 @@ IF /I "%TOOLCHAIN%" == "GCC" (
   )
 ) ELSE (
   IF EXIST "%ROOT_DIR%\build.user.bat" CALL "%ROOT_DIR%\build.user.bat"
-  CALL "%COMMON%" :SubDoesExist nasm.exe
-  IF !ERRORLEVEL! NEQ 0 (
-    ECHO ERROR: nasm.exe not found in PATH. See "%ROOT_DIR%\docs\Compilation.md".
-    EXIT /B 1
-  )
   REM No shell is needed: Directory.Build.targets replaces LAV's bash-based version stamp
   REM (DSUtilLite's pre-build step) with genversion.cmd.
 )
@@ -266,7 +261,7 @@ ECHO.
 ECHO Notes: You can also prefix the commands with "-", "--" or "/".
 ECHO        The arguments are not case sensitive and can be ommitted.
 ECHO        GCC builds ffmpeg with MinGW-w64/MSYS2 through build_ffmpeg.sh; MSVC builds it
-ECHO        with the MSBuild projects in msvc\ and needs only Visual Studio and nasm.exe.
+ECHO        with the MSBuild projects in msvc\ and needs only Visual Studio.
 ECHO        Without the switch, MPCHC_LAV_TOOLCHAIN from build.user.bat decides, and without
 ECHO        that GCC is used when a MinGW-w64 gcc is configured and MSVC otherwise.
 ECHO. & ECHO.

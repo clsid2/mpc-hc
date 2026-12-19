@@ -54,7 +54,7 @@
   </ItemGroup>
   <Target Name="NasmAssemble" Inputs="@(Nasm);$(FFmpegGen)config.asm" Outputs="@(Nasm->'%(ObjectFileName)')" BeforeTargets="Link">
     <MakeDir Directories="@(Nasm->'%(ObjectFileName)'->DirectoryName()->Distinct())" />
-    <Exec Command="nasm $(NasmFlags) -I&quot;$(FFmpegGen.TrimEnd('\'))/&quot; -I&quot;$(FFmpegSrc.TrimEnd('\'))/&quot; -I&quot;%(Nasm.ExtraInclude)/&quot; -Pconfig.asm -o &quot;%(Nasm.ObjectFileName)&quot; &quot;%(Nasm.FullPath)&quot;" />
+    <Exec Command="&quot;$(NasmExe)&quot; $(NasmFlags) -I&quot;$(FFmpegGen.TrimEnd('\'))/&quot; -I&quot;$(FFmpegSrc.TrimEnd('\'))/&quot; -I&quot;%(Nasm.ExtraInclude)/&quot; -Pconfig.asm -o &quot;%(Nasm.ObjectFileName)&quot; &quot;%(Nasm.FullPath)&quot;" />
   </Target>
   <!-- objects keep ffmpeg's directory layout under $(IntDir) so same-named files cannot collide -->
   <Target Name="ClCompileObjDirs" BeforeTargets="ClCompile;ResourceCompile">
