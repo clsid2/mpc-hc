@@ -132,6 +132,10 @@ GPUDetect::GPUDetect(bool check_hwa_caps /*= true*/, bool skip_d3d11 /*= false*/
         return;
     }
 
+    if (gpu_count > 0 && gpu1.vendorid == PCIV_MICROSOFT) {
+        return;
+    }
+
     // DirectX 9
     if (skip_d3d11 || !gpu_count || check_hwa_caps && !hwa_caps_dx11) {
         IDirect3D9Ex* pD3D = nullptr;
