@@ -394,7 +394,87 @@ static bool UTF16ToUTF8Strict(const wchar_t* data, size_t len, std::string& utf8
     return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, (int)len, &utf8[0], size, nullptr, nullptr) == size;
 }
 
-bool DecodeSubtitleBytes(const char* data, size_t size, UINT fallbackCodePage, std::string& utf8) {
+// An ANSI file the way ISR sees it: CTextFile reads it one wchar per byte and
+// STS converts each event with its style's charset (MBCSSSAToUnicode).
+static bool DecodeAnsiSubtitle(const char* data, size_t size, int overrideCharSet, const StyleCharSetFn& styleCharSet, std::string& utf8) {
+    int styleField = 3, fieldCount = 10; // Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+    CStringW out;
+
+    for (size_t i = 0; i < size;) {
+        size_t end = i;
+        while (end < size && data[end] != '\r' && data[end] != '\n') {
+            end++;
+        }
+        CStringW line;
+        LPWSTR p = line.GetBufferSetLength((int)(end - i));
+        for (size_t j = i; j < end; j++) {
+            p[j - i] = (BYTE)data[j];
+        }
+        line.ReleaseBuffer((int)(end - i));
+
+        int lead = line.GetLength() - CStringW(line).TrimLeft().GetLength();
+        int colon = line.Find(L':', lead);
+        CStringW entry = colon > 0 ? line.Mid(lead, colon - lead).MakeLower() : CStringW();
+        bool isStyle = entry == L"style", isEvent = entry == L"dialogue" || entry == L"comment";
+
+        if (entry == L"format") {
+            CStringW format = line.Mid(colon + 1).MakeLower();
+            if (format.Trim().Left(4) != L"name") { // event format, told apart as STS does
+                styleField = -1;
+                fieldCount = 0;
+                int pos = 0;
+                for (CStringW field = format.Tokenize(L",", pos); pos >= 0; field = format.Tokenize(L",", pos), fieldCount++) {
+                    if (field.Trim() == L"style") {
+                        styleField = fieldCount;
+                    }
+                }
+            }
+        }
+
+        int charSet = DEFAULT_CHARSET, textStart = -1;
+        if (isStyle || isEvent) {
+            int nameField = isStyle ? 0 : styleField;
+            CStringW name;
+            for (int f = 0, pos = colon + 1;; f++) {
+                int comma = line.Find(L',', pos);
+                if (f == nameField) {
+                    name = comma < 0 ? line.Mid(pos) : line.Mid(pos, comma - pos);
+                }
+                if (isEvent && f == fieldCount - 1) {
+                    textStart = pos;
+                    break;
+                }
+                if (comma < 0) {
+                    break;
+                }
+                pos = comma + 1;
+            }
+            // as STS parses names
+            name.TrimLeft();
+            name.TrimLeft(L'*');
+            if (isEvent && !name.CompareNoCase(L"Default")) {
+                name = L"Default";
+            }
+            charSet = styleCharSet(name);
+        }
+        charSet = ResolveANSICharSet(charSet, overrideCharSet);
+
+        if (textStart >= 0) {
+            out += ToUnicode(line.Left(textStart), charSet);
+            out += MBCSSSAToUnicode(line.Mid(textStart), charSet);
+        } else {
+            out += ToUnicode(line, charSet);
+        }
+        if (end < size) {
+            out += (wchar_t)(BYTE)data[end];
+        }
+        i = end + 1;
+    }
+
+    return UTF16ToUTF8Strict(out, out.GetLength(), utf8);
+}
+
+bool DecodeSubtitleBytes(const char* data, size_t size, int overrideCharSet, const StyleCharSetFn& styleCharSet, std::string& utf8) {
     const unsigned char* b = (const unsigned char*)data;
 
     // UTF-32 first, its LE BOM starts like the UTF-16 LE one
@@ -446,25 +526,17 @@ bool DecodeSubtitleBytes(const char* data, size_t size, UINT fallbackCodePage, s
     if (size > INT_MAX) {
         return false;
     }
-    int len = MultiByteToWideChar(fallbackCodePage, 0, data, (int)size, nullptr, 0);
-    if (len <= 0) {
-        return false;
-    }
-    std::wstring utf16(len, L'\0');
-    if (MultiByteToWideChar(fallbackCodePage, 0, data, (int)size, &utf16[0], len) != len) {
-        return false;
-    }
-    return UTF16ToUTF8Strict(utf16.c_str(), utf16.size(), utf8);
+    return DecodeAnsiSubtitle(data, size, overrideCharSet, styleCharSet, utf8);
 }
 
-ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, const STSStyle& style) {
+ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, int overrideCharSet, const StyleCharSetFn& styleCharSet) {
     std::ifstream t(fname, std::ios::in | std::ios::binary);
     std::stringstream buffer;
     buffer << t.rdbuf();
     auto str = buffer.str();
 
     std::string utf8;
-    if (!DecodeSubtitleBytes(str.data(), str.size(), CharSetToCodePage(style.charSet), utf8)) {
+    if (!DecodeSubtitleBytes(str.data(), str.size(), overrideCharSet, styleCharSet, utf8)) {
         return nullptr;
     }
     return ass_read_memory(library, (char*)utf8.c_str(), utf8.size(), nullptr);
@@ -843,7 +915,16 @@ bool LibassContext::LoadASSFile(Subtitle::SubType subType) {
     if (subType == Subtitle::SRT) {
         m_track = decltype(m_track)(srt_read_file(m_ass.get(), m_STS->m_path, defStyle, m_STS->m_SubRendererSettings.openTypeLangHint));
     } else { //subType == Subtitle::SSA/ASS
-        m_track = decltype(m_track)(ReadAssFile(m_ass.get(), m_STS->m_path, defStyle));
+        // the style an event names, or Default, as CSimpleTextSubtitle::GetStyle finds it
+        auto styleCharSet = [this](const CStringW& name) {
+            STSStyle* style = nullptr;
+            if (!m_STS->m_styles.Lookup(name, style)) {
+                m_STS->m_styles.Lookup(_T("Default"), style);
+            }
+            return style ? style->charSet : DEFAULT_CHARSET;
+        };
+        // SetOverride sets overrideANSICharset from this setting, but only after Open has loaded the file
+        m_track = decltype(m_track)(ReadAssFile(m_ass.get(), m_STS->m_path, GetSubRendererSettings().defaultStyle.charSet, styleCharSet));
     }
 
     if (!m_track) return false;
