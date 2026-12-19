@@ -790,9 +790,6 @@ if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFil
     <ProjectReference Include="..\thirdparty\libass\libass.vcxproj">
       <Project>{19677dfd-c020-434d-9cb1-d0f105e72770}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\thirdparty\libiconv\libiconv.vcxproj">
-      <Project>{1704ea01-6b21-4362-9f1f-44d25cf2e0d7}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\thirdparty\MpcAudioRenderer\MpcAudioRenderer.vcxproj">
       <Project>{d0620ef4-1313-40d5-9069-a82f6fe26994}</Project>
     </ProjectReference>

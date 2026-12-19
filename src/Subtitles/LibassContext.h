@@ -2,6 +2,7 @@
 #include "ass/ass.h"
 #include <string>
 #include <streambuf>
+#include <functional>
 #include "SubRendererSettings.h"
 #include "SubtitleHelpers.h"
 #include "../SubPic/SubPicProviderImpl.h"
@@ -25,6 +26,16 @@ ASS_Track* srt_read_file(ASS_Library* library, CStringW fname, const STSStyle& s
 ASS_Track* srt_read_data(ASS_Library* library, ASS_Track* track, std::istream &stream, const STSStyle& style, OpenTypeLang::HintStr openTypeLangHint);
 void srt_header(char (&outBuffer)[1024], const STSStyle& style, OpenTypeLang::HintStr openTypeLangHint);
 void ConvertCPToUTF8(int charset, std::string& codepage_str);
+// Encoding of the style an ANSI file names, the name one wchar per byte as STS keeps it
+using StyleCharSetFn = std::function<int(const CStringW& styleName)>;
+// Text of an SSA/ASS file as UTF-8 for libass. A UTF-8, UTF-16 or UTF-32 BOM
+// decides the encoding; without one, valid UTF-8 is kept, otherwise the file
+// is converted line by line as ISR converts it: Dialogue, Comment and Style
+// lines with the charset of the style they name, anything else with
+// DEFAULT_CHARSET, each through ResolveANSICharSet with overrideCharSet.
+// False for invalid UTF-16/32 or a failed conversion.
+bool DecodeSubtitleBytes(const char* data, size_t size, int overrideCharSet, const StyleCharSetFn& styleCharSet, std::string& utf8);
+ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, int overrideCharSet, const StyleCharSetFn& styleCharSet);
 std::string GetTag(const char** line, bool b_closing);
 bool IsClosed(const char* psz_subtitle, const char* psz_tagname);
 void ParseSrtLine(std::string& srtLine, const STSStyle& style);
