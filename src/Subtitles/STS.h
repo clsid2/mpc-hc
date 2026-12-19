@@ -197,6 +197,12 @@ extern const BYTE CharSetList[];
 extern const TCHAR* CharSetNames[];
 extern const int CharSetLen;
 
+// The charset an ANSI style's text is converted with: a user charset of 1 (DEFAULT) or
+// above replaces the style's 0 (ANSI) or 1 (DEFAULT)
+int ResolveANSICharSet(int charSet, int overrideANSICharset);
+// SSA text read from an ANSI file (one wchar per byte) to Unicode, switching charset at \fe
+CStringW MBCSSSAToUnicode(CStringW str, int CharSet);
+
 class CHtmlColorMap : public CAtlMap<CString, DWORD, CStringElementTraits<CString>>
 {
 public:

@@ -384,7 +384,7 @@ static CStringW UnicodeSSAToMBCS(CStringW str, DWORD CharSet)
     return ret;
 }
 
-static CStringW MBCSSSAToUnicode(CStringW str, int CharSet)
+CStringW MBCSSSAToUnicode(CStringW str, int CharSet)
 {
     CStringW ret;
     int OrgCharSet = CharSet;
@@ -3085,12 +3085,17 @@ bool CSimpleTextSubtitle::GetStyle(CString styleName, STSStyle& stss)
     return true;
 }
 
-int CSimpleTextSubtitle::GetCharSet(int charSet)
+int ResolveANSICharSet(int charSet, int overrideANSICharset)
 {
     if (overrideANSICharset >= DEFAULT_CHARSET && (charSet == DEFAULT_CHARSET || charSet == ANSI_CHARSET)) {
         return overrideANSICharset;
     }
     return charSet;
+}
+
+int CSimpleTextSubtitle::GetCharSet(int charSet)
+{
+    return ResolveANSICharSet(charSet, overrideANSICharset);
 }
 
 int CSimpleTextSubtitle::GetStyleCharSet(int i)

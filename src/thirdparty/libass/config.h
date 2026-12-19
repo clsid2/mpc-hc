@@ -28,7 +28,7 @@
 #define CONFIG_HARFBUZZ 1
 
 /* use iconv */
-#define CONFIG_ICONV 1
+/* #undef CONFIG_ICONV */
 
 #define CONFIG_UNIBREAK 1
 
@@ -42,7 +42,7 @@
 /* #undef HAVE_DLFCN_H */
 
 /* Define to 1 if you have the <iconv.h> header file. */
-#define HAVE_ICONV_H 1
+/* #undef HAVE_ICONV_H */
 
 /* Define to 1 if you have the <inttypes.h> header file. */
 #define HAVE_INTTYPES_H 1

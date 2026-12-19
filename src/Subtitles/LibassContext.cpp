@@ -378,23 +378,209 @@ ASS_Track* srt_read_data(ASS_Library* library, ASS_Track* track, std::istream &s
     return track;
 }
 
-ASS_Track* ass_read_fileW(ASS_Library* library, CStringW fname, const STSStyle& style) {
-    std::ifstream t(fname, std::ios::in);
+static bool UTF16ToUTF8Strict(const wchar_t* data, size_t len, std::string& utf8) {
+    if (len == 0) {
+        utf8.clear();
+        return true;
+    }
+    if (len > INT_MAX) {
+        return false;
+    }
+    int size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, (int)len, nullptr, 0, nullptr, nullptr);
+    if (size <= 0) {
+        return false;
+    }
+    utf8.resize(size);
+    return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, data, (int)len, &utf8[0], size, nullptr, nullptr) == size;
+}
+
+// An ANSI file the way ISR sees it: CTextFile reads it one wchar per byte and
+// STS converts each event with its style's charset (MBCSSSAToUnicode).
+static bool DecodeAnsiSubtitle(const char* data, size_t size, int overrideCharSet, const StyleCharSetFn& styleCharSet, std::string& utf8) {
+    int styleField = 3, fieldCount = 10; // Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+    CStringW out;
+
+    for (size_t i = 0; i < size;) {
+        size_t end = i;
+        while (end < size && data[end] != '\r' && data[end] != '\n') {
+            end++;
+        }
+        CStringW line;
+        LPWSTR p = line.GetBufferSetLength((int)(end - i));
+        for (size_t j = i; j < end; j++) {
+            p[j - i] = (BYTE)data[j];
+        }
+        line.ReleaseBuffer((int)(end - i));
+
+        int lead = line.GetLength() - CStringW(line).TrimLeft().GetLength();
+        int colon = line.Find(L':', lead);
+        CStringW entry = colon > 0 ? line.Mid(lead, colon - lead).MakeLower() : CStringW();
+        bool isStyle = entry == L"style", isEvent = entry == L"dialogue" || entry == L"comment";
+
+        if (entry == L"format") {
+            CStringW format = line.Mid(colon + 1).MakeLower();
+            if (format.Trim().Left(4) != L"name") { // event format, told apart as STS does
+                styleField = -1;
+                fieldCount = 0;
+                int pos = 0;
+                for (CStringW field = format.Tokenize(L",", pos); pos >= 0; field = format.Tokenize(L",", pos), fieldCount++) {
+                    if (field.Trim() == L"style") {
+                        styleField = fieldCount;
+                    }
+                }
+            }
+        }
+
+        int charSet = DEFAULT_CHARSET, textStart = -1;
+        if (isStyle || isEvent) {
+            int nameField = isStyle ? 0 : styleField;
+            CStringW name;
+            for (int f = 0, pos = colon + 1;; f++) {
+                int comma = line.Find(L',', pos);
+                if (f == nameField) {
+                    name = comma < 0 ? line.Mid(pos) : line.Mid(pos, comma - pos);
+                }
+                if (isEvent && f == fieldCount - 1) {
+                    textStart = pos;
+                    break;
+                }
+                if (comma < 0) {
+                    break;
+                }
+                pos = comma + 1;
+            }
+            // as STS parses names
+            name.TrimLeft();
+            name.TrimLeft(L'*');
+            if (isEvent && !name.CompareNoCase(L"Default")) {
+                name = L"Default";
+            }
+            charSet = styleCharSet(name);
+        }
+        charSet = ResolveANSICharSet(charSet, overrideCharSet);
+
+        if (textStart >= 0) {
+            out += ToUnicode(line.Left(textStart), charSet);
+            out += MBCSSSAToUnicode(line.Mid(textStart), charSet);
+        } else {
+            out += ToUnicode(line, charSet);
+        }
+        if (end < size) {
+            out += (wchar_t)(BYTE)data[end];
+        }
+        i = end + 1;
+    }
+
+    return UTF16ToUTF8Strict(out, out.GetLength(), utf8);
+}
+
+// A file with a UTF-8 BOM that is not valid UTF-8, the way ISR sees it: CTextFile
+// stays in UTF-8 and turns each bad byte into one '?', reading on from the next
+// byte, and drops a sequence cut short by the end of the file. The BOM stays,
+// as in the UTF-16 paths.
+static bool DecodeDamagedUtf8Subtitle(const char* data, size_t size, std::string& utf8) {
+    const unsigned char* b = (const unsigned char*)data;
+    std::wstring out(1, (wchar_t)0xFEFF);
+
+    for (size_t i = 3; i < size;) {
+        if (Utf8::isSingleByte(b[i])) {
+            out.push_back((wchar_t)b[i++]);
+            continue;
+        }
+        if (Utf8::isFirstOfMultibyte(b[i])) {
+            size_t n = Utf8::continuationBytes(b[i]);
+            if (i + n >= size) {
+                break;
+            }
+            bool valid = true;
+            for (size_t j = 1; j <= n; j++) {
+                valid = valid && Utf8::isContinuation(b[i + j]);
+            }
+            // as CTextFile, without MB_ERR_INVALID_CHARS
+            wchar_t w[4];
+            int nWchars = valid ? MultiByteToWideChar(CP_UTF8, 0, data + i, (int)n + 1, w, _countof(w)) : 0;
+            if (nWchars > 0) {
+                out.append(w, nWchars);
+                i += n + 1;
+                continue;
+            }
+        }
+        out.push_back(L'?');
+        i++;
+    }
+
+    return UTF16ToUTF8Strict(out.c_str(), out.size(), utf8);
+}
+
+bool DecodeSubtitleBytes(const char* data, size_t size, int overrideCharSet, const StyleCharSetFn& styleCharSet, std::string& utf8) {
+    const unsigned char* b = (const unsigned char*)data;
+
+    // UTF-32 first, its LE BOM starts like the UTF-16 LE one
+    bool utf32be = size >= 4 && b[0] == 0x00 && b[1] == 0x00 && b[2] == 0xFE && b[3] == 0xFF;
+    bool utf32le = size >= 4 && b[0] == 0xFF && b[1] == 0xFE && b[2] == 0x00 && b[3] == 0x00;
+    if (utf32be || utf32le) {
+        if (size % 4) {
+            return false;
+        }
+        std::wstring utf16;
+        utf16.reserve(size / 4);
+        for (size_t i = 0; i < size; i += 4) {
+            uint32_t c = utf32le
+                ? b[i] | (b[i + 1] << 8) | (b[i + 2] << 16) | ((uint32_t)b[i + 3] << 24)
+                : ((uint32_t)b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3];
+            if (c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
+                return false;
+            }
+            if (c >= 0x10000) {
+                c -= 0x10000;
+                utf16.push_back((wchar_t)(0xD800 + (c >> 10)));
+                utf16.push_back((wchar_t)(0xDC00 + (c & 0x3FF)));
+            } else {
+                utf16.push_back((wchar_t)c);
+            }
+        }
+        return UTF16ToUTF8Strict(utf16.c_str(), utf16.size(), utf8);
+    }
+
+    bool utf16be = size >= 2 && b[0] == 0xFE && b[1] == 0xFF;
+    bool utf16le = size >= 2 && b[0] == 0xFF && b[1] == 0xFE;
+    if (utf16be || utf16le) {
+        if (size % 2) {
+            return false;
+        }
+        std::wstring utf16(size / 2, L'\0');
+        for (size_t i = 0; i < utf16.size(); i++) {
+            utf16[i] = utf16le ? (wchar_t)(b[2 * i] | (b[2 * i + 1] << 8)) : (wchar_t)((b[2 * i] << 8) | b[2 * i + 1]);
+        }
+        return UTF16ToUTF8Strict(utf16.c_str(), utf16.size(), utf8);
+    }
+
+    // UTF-8, with or without a BOM (libass skips the BOM)
+    if (size == 0 || (size <= INT_MAX && MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, data, (int)size, nullptr, 0) > 0)) {
+        utf8.assign(data, size);
+        return true;
+    }
+
+    if (size > INT_MAX) {
+        return false;
+    }
+    if (size >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) {
+        return DecodeDamagedUtf8Subtitle(data, size, utf8);
+    }
+    return DecodeAnsiSubtitle(data, size, overrideCharSet, styleCharSet, utf8);
+}
+
+ASS_Track* ReadAssFile(ASS_Library* library, CStringW fname, int overrideCharSet, const StyleCharSetFn& styleCharSet) {
+    std::ifstream t(fname, std::ios::in | std::ios::binary);
     std::stringstream buffer;
     buffer << t.rdbuf();
     auto str = buffer.str();
 
-    ASS_Track* track = ass_read_memory(library, (char*)str.c_str(), str.size(), "UTF-8");
-    if (!track) { //failed, try ansi file encoding
-        if (style.charSet == 0) {
-            track = ass_read_memory(library, (char*)str.c_str(), str.size(), 0);
-        } else {
-            DWORD cp = CharSetToCodePage(style.charSet);
-            std::string cpString = "CP" + std::to_string(cp);
-            track = ass_read_memory(library, (char*)str.c_str(), str.size(), (char*)cpString.c_str());
-        }
+    std::string utf8;
+    if (!DecodeSubtitleBytes(str.data(), str.size(), overrideCharSet, styleCharSet, utf8)) {
+        return nullptr;
     }
-    return track;
+    return ass_read_memory(library, (char*)utf8.c_str(), utf8.size(), nullptr);
 }
 
 void ConvertCPToUTF8(int charset, std::string& codepage_str) {
@@ -770,7 +956,16 @@ bool LibassContext::LoadASSFile(Subtitle::SubType subType) {
     if (subType == Subtitle::SRT) {
         m_track = decltype(m_track)(srt_read_file(m_ass.get(), m_STS->m_path, defStyle, m_STS->m_SubRendererSettings.openTypeLangHint));
     } else { //subType == Subtitle::SSA/ASS
-        m_track = decltype(m_track)(ass_read_fileW(m_ass.get(), m_STS->m_path, defStyle));
+        // the style an event names, or Default, as CSimpleTextSubtitle::GetStyle finds it
+        auto styleCharSet = [this](const CStringW& name) {
+            STSStyle* style = nullptr;
+            if (!m_STS->m_styles.Lookup(name, style)) {
+                m_STS->m_styles.Lookup(_T("Default"), style);
+            }
+            return style ? style->charSet : DEFAULT_CHARSET;
+        };
+        // SetOverride sets overrideANSICharset from this setting, but only after Open has loaded the file
+        m_track = decltype(m_track)(ReadAssFile(m_ass.get(), m_STS->m_path, GetSubRendererSettings().defaultStyle.charSet, styleCharSet));
     }
 
     if (!m_track) return false;

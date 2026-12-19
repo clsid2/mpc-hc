@@ -37,9 +37,6 @@
 [submodule "src/thirdparty/freetype2/freetype2"]
 	path = src/thirdparty/freetype2/freetype2
 	url = https://gitlab.freedesktop.org/freetype/freetype.git
-[submodule "src/thirdparty/libiconv/libiconv-for-Windows"]
-	path = src/thirdparty/libiconv/libiconv-for-Windows
-	url = https://github.com/pffang/libiconv-for-Windows.git
 [submodule "src/thirdparty/libunibreak/libunibreak"]
 	path = src/thirdparty/libunibreak/libunibreak
 	url = https://github.com/adah1972/libunibreak
