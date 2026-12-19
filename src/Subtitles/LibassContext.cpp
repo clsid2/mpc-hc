@@ -474,6 +474,44 @@ static bool DecodeAnsiSubtitle(const char* data, size_t size, int overrideCharSe
     return UTF16ToUTF8Strict(out, out.GetLength(), utf8);
 }
 
+// A file with a UTF-8 BOM that is not valid UTF-8, the way ISR sees it: CTextFile
+// stays in UTF-8 and turns each bad sequence (a lead byte and the continuation
+// bytes it announces, or a stray byte) into one '?', and drops a sequence cut
+// short by the end of the file. The BOM stays, as in the UTF-16 paths.
+static bool DecodeDamagedUtf8Subtitle(const char* data, size_t size, std::string& utf8) {
+    const unsigned char* b = (const unsigned char*)data;
+    std::wstring out(1, (wchar_t)0xFEFF);
+
+    for (size_t i = 3; i < size;) {
+        if (Utf8::isSingleByte(b[i])) {
+            out.push_back((wchar_t)b[i++]);
+        } else if (Utf8::isFirstOfMultibyte(b[i])) {
+            size_t n = Utf8::continuationBytes(b[i]);
+            if (i + n >= size) {
+                break;
+            }
+            bool valid = true;
+            for (size_t j = 1; j <= n; j++) {
+                valid = valid && Utf8::isContinuation(b[i + j]);
+            }
+            // as CTextFile, without MB_ERR_INVALID_CHARS
+            wchar_t w[4];
+            int nWchars = valid ? MultiByteToWideChar(CP_UTF8, 0, data + i, (int)n + 1, w, _countof(w)) : 0;
+            if (nWchars > 0) {
+                out.append(w, nWchars);
+            } else {
+                out.push_back(L'?');
+            }
+            i += n + 1;
+        } else {
+            out.push_back(L'?');
+            i++;
+        }
+    }
+
+    return UTF16ToUTF8Strict(out.c_str(), out.size(), utf8);
+}
+
 bool DecodeSubtitleBytes(const char* data, size_t size, int overrideCharSet, const StyleCharSetFn& styleCharSet, std::string& utf8) {
     const unsigned char* b = (const unsigned char*)data;
 
@@ -525,6 +563,9 @@ bool DecodeSubtitleBytes(const char* data, size_t size, int overrideCharSet, con
 
     if (size > INT_MAX) {
         return false;
+    }
+    if (size >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF) {
+        return DecodeDamagedUtf8Subtitle(data, size, utf8);
     }
     return DecodeAnsiSubtitle(data, size, overrideCharSet, styleCharSet, utf8);
 }
