@@ -475,9 +475,9 @@ static bool DecodeAnsiSubtitle(const char* data, size_t size, int overrideCharSe
 }
 
 // A file with a UTF-8 BOM that is not valid UTF-8, the way ISR sees it: CTextFile
-// stays in UTF-8 and turns each bad sequence (a lead byte and the continuation
-// bytes it announces, or a stray byte) into one '?', and drops a sequence cut
-// short by the end of the file. The BOM stays, as in the UTF-16 paths.
+// stays in UTF-8 and turns each bad byte into one '?', reading on from the next
+// byte, and drops a sequence cut short by the end of the file. The BOM stays,
+// as in the UTF-16 paths.
 static bool DecodeDamagedUtf8Subtitle(const char* data, size_t size, std::string& utf8) {
     const unsigned char* b = (const unsigned char*)data;
     std::wstring out(1, (wchar_t)0xFEFF);
@@ -485,7 +485,9 @@ static bool DecodeDamagedUtf8Subtitle(const char* data, size_t size, std::string
     for (size_t i = 3; i < size;) {
         if (Utf8::isSingleByte(b[i])) {
             out.push_back((wchar_t)b[i++]);
-        } else if (Utf8::isFirstOfMultibyte(b[i])) {
+            continue;
+        }
+        if (Utf8::isFirstOfMultibyte(b[i])) {
             size_t n = Utf8::continuationBytes(b[i]);
             if (i + n >= size) {
                 break;
@@ -499,14 +501,12 @@ static bool DecodeDamagedUtf8Subtitle(const char* data, size_t size, std::string
             int nWchars = valid ? MultiByteToWideChar(CP_UTF8, 0, data + i, (int)n + 1, w, _countof(w)) : 0;
             if (nWchars > 0) {
                 out.append(w, nWchars);
-            } else {
-                out.push_back(L'?');
+                i += n + 1;
+                continue;
             }
-            i += n + 1;
-        } else {
-            out.push_back(L'?');
-            i++;
         }
+        out.push_back(L'?');
+        i++;
     }
 
     return UTF16ToUTF8Strict(out.c_str(), out.size(), utf8);

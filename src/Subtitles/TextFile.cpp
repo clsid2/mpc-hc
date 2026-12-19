@@ -409,7 +409,9 @@ BOOL CTextFile::ReadString(CStringA& str)
                                 abuffer[nCharsRead] = '?';
                                 break;
                         }
-                        m_posInBuffer += nContinuationBytes;
+                        if (bValid) {
+                            m_posInBuffer += nContinuationBytes;
+                        }
                     }
                 } else {
                     bValid = false;
@@ -618,11 +620,11 @@ BOOL CTextFile::ReadString(CStringW& str)
                             if (nWchars > 0) {
                                 MultiByteToWideChar(CP_UTF8, 0, &m_buffer[m_posInBuffer], nContinuationBytes + 1, &m_wbuffer[nCharsRead], nWchars);
                                 nCharsRead += nWchars - 1; //subtract one for loop increment
+                                m_posInBuffer += nContinuationBytes;
                             } else {
                                 bValid = false;
                             }
                         }
-                        m_posInBuffer += nContinuationBytes;
                     }
                 } else {
                     bValid = false;
