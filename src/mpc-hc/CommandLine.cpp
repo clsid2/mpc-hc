@@ -380,6 +380,18 @@ void CCommandLine::ProcessCommandLine(std::list<CString>& cmdln, ULONGLONG tArri
         s.nCLSwitches &= ~CLSW_MUTE;
     }
 
+    // /castto without a file, sent to a running instance: cast what is already
+    // playing. With a file it waits for OnFilePostOpenmedia() instead, because
+    // there is nothing to cast until that file is open.
+    if ((s.nCLSwitches & CLSW_CASTTO) && s.slFiles.empty()) {
+        s.nCLSwitches &= ~CLSW_CASTTO;
+        if (m_frame.GetLoadState() == MLS::LOADED) {
+            m_frame.BeginCastTo(s.strCastTo);
+        } else {
+            TRACE(_T("/castto: nothing is playing\n"));
+        }
+    }
+
     if (fSetForegroundWindow && !(s.nCLSwitches & CLSW_NOFOCUS)) {
         m_frame.SetForegroundWindow();
     }

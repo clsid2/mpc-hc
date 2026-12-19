@@ -266,6 +266,7 @@
 #define ID_VIDEO_STREAMS                980
 #define ID_SUBTITLES_SECONDARY          981
 #define ID_SUBTITLES_SECONDARY_LOAD     982
+#define ID_CAST                         983
 #define ID_COLOR_BRIGHTNESS_INC         984
 #define ID_COLOR_BRIGHTNESS_DEC         985
 #define ID_COLOR_CONTRAST_INC           986
@@ -302,6 +303,8 @@
 #define ID_VIDEO_STREAMS_SUBITEM_END    2499
 #define ID_SUBTITLES_SECONDARY_SUBITEM_START 2500
 #define ID_SUBTITLES_SECONDARY_SUBITEM_END 2599
+#define ID_CAST_SUBITEM_START           2600
+#define ID_CAST_SUBITEM_END             2699
 #define ID_FAVORITES_FILE_START         2800
 #define ID_FAVORITES_FILE_END           3799
 #define ID_FAVORITES_DVD_START          3800
@@ -451,6 +454,7 @@
 #define IDC_CHECK12                     11091
 #define IDC_CHECK13                     11092
 #define IDC_CHECK14                     11093
+#define IDC_CHECK15                     11094
 #define IDC_SPIN1                       11100
 #define IDC_SPIN2                       11101
 #define IDC_SPIN3                       11102
@@ -677,6 +681,9 @@
 #define IDD_HISTORY                     20077
 #define IDD_COLORCONTROLS_DLG           20078
 #define IDD_REDIRECT_WAIT_DLG           20079
+#define IDD_CASTDEVICES_DLG             20080
+#define IDD_CASTSESSION_DLG             20081
+#define IDD_CASTTEST_DLG                20082
 #define IDB_DT_CB_96                    20050
 #define IDB_DT_CB_120                   20051
 #define IDB_DT_CB_144                   20052
@@ -776,6 +783,44 @@
 #define IDC_MODERNSEEKBARHEIGHT_SPIN    22093
 #define IDC_COLOR_CONTROLS              22103
 #define IDC_CHECK_ROUNDEDBOX            22104
+#define IDC_CASTDEV_LIST                22105
+#define IDC_CASTDEV_STATUS              22106
+#define IDC_CASTDEV_ADD                 22107
+#define IDC_CASTDEV_REMOVE              22108
+#define IDC_CASTDEV_RESCAN              22109
+#define IDC_CASTDEV_NAMELABEL           22110
+#define IDC_CASTDEV_NAME                22111
+#define IDC_CASTDEV_RENAME              22112
+#define IDC_CASTDEV_MANUAL_GRP          22113
+#define IDC_CASTDEV_HOSTLABEL           22114
+#define IDC_CASTDEV_HOST                22115
+#define IDC_CASTDEV_PORTLABEL           22116
+#define IDC_CASTDEV_PORT                22117
+#define IDC_CASTDEV_PROTOLABEL          22118
+#define IDC_CASTDEV_PROTOCOL            22119
+#define IDC_CASTDEV_ADDMANUAL           22120
+#define IDC_CASTSESS_DEVICE             22121
+#define IDC_CASTSESS_TITLE              22122
+#define IDC_CASTSESS_SEEK               22123
+#define IDC_CASTSESS_TIME               22124
+#define IDC_CASTSESS_STATUS             22125
+#define IDC_CASTSESS_PLAYPAUSE          22126
+#define IDC_CASTSESS_STOP               22127
+#define IDC_CASTSESS_VOLLABEL           22128
+#define IDC_CASTSESS_VOLUME             22129
+#define IDC_CASTSESS_PREV               22130
+#define IDC_CASTSESS_NEXT               22131
+#define IDC_CASTSESS_LOADFILE           22132
+#define IDC_CASTSESS_AUTONEXT           22133
+#define IDC_CASTDEV_CHANLABEL           22134
+#define IDC_CASTDEV_MAXCHANNELS         22135
+#define IDC_CASTDEV_TEST                22136
+#define IDC_CASTTEST_INFO               22137
+#define IDC_CASTTEST_CODECLABEL         22138
+#define IDC_CASTTEST_CODEC              22139
+#define IDC_CASTTEST_STATUS             22140
+#define IDC_CASTTEST_START              22141
+#define IDC_CASTSESS_REENCODE           22142
 #define ID_SUB_DELAY_DOWN               24000
 #define ID_SUB_DELAY_UP                 24001
 #define IDS_MPLAYERC_104                24002
@@ -1176,6 +1221,8 @@
 #define IDS_SEEKBAR_HOVER_TOOLTIP       33461
 #define IDS_AG_TOGGLE_OVERRIDE_SUBTITLE_STYLES 33462
 #define ID_COLOR_CONTROLS               33464
+#define ID_CAST_STOP                    33465
+#define ID_CAST_MANAGE                  33466
 #define ID_RECENT_FILE_START            34000
 #define ID_RECENT_FILE_END              34999
 #define IDS_MFMT_AVI                    39001
@@ -1912,14 +1959,55 @@
 #define IDS_FAVORITES_ADD_TITLE         58064
 #define IDS_FAVORITES_ADD_PROMPT        58065
 #define IDS_FAVORITES_ADD_PATH          58066
+#define IDS_CAST_STOP_CASTING           58067
+#define IDS_CAST_CASTING_TO             58068
+#define IDS_CAST_STOPPED                58069
+#define IDS_CAST_UNSUPPORTED_FILE       58070
+#define IDS_CAST_FAILED                 58071
+#define IDS_CAST_TAKEN_OVER             58072
+#define IDS_CAST_NO_DEVICE              58074
+#define IDS_CMD_CASTTO                  58075
+#define IDS_CAST_DISABLED               58076
+#define IDS_CAST_MANAGE_DEVICES         58077
+#define IDS_CAST_NOT_REACHABLE          58078
+#define IDS_CAST_DLG_COL_NAME           58079
+#define IDS_CAST_DLG_COL_ADVERTISED     58080
+#define IDS_CAST_DLG_COL_PROTOCOL       58081
+#define IDS_CAST_DLG_COL_ADDRESS        58082
+#define IDS_CAST_DLG_COL_STATUS         58083
+#define IDS_CAST_DLG_SEARCHING          58084
+#define IDS_CAST_DLG_STATUS_SAVED       58085
+#define IDS_CAST_DLG_STATUS_SAVED_FOUND 58086
+#define IDS_CAST_DLG_STATUS_FOUND       58087
+#define IDS_CAST_DLG_NO_ANSWER          58088
+#define IDS_CAST_CONNECTING             58089
+#define IDS_CAST_BUFFERING              58090
+#define IDS_CAST_MEDIAINFO_REQUIRED     58091
+#define IDS_CAST_NO_MORE_FILES          58092
+#define IDS_CAST_DLG_CHAN_UNKNOWN       58093
+#define IDS_CAST_DLG_CHAN_STEREO        58094
+#define IDS_CAST_DLG_CHAN_51            58095
+#define IDS_CAST_DLG_CHAN_71            58096
+#define IDS_CASTTEST_CONNECTING         58097
+#define IDS_CASTTEST_FETCHING           58098
+#define IDS_CASTTEST_PLAYING            58099
+#define IDS_CASTTEST_NOCONNECT          58100
+#define IDS_CASTTEST_NOTONE             58101
+#define IDS_CASTTEST_RESULT             58102
+#define IDS_CASTTEST_RESULT_STEREO      58103
+#define IDS_CASTTEST_STOPPED            58104
+#define IDS_CASTTEST_BUSY               58105
+#define IDS_CASTTEST_ASK_HEAR           58106
+#define IDS_CASTTEST_ASK_SURROUND       58107
+#define IDS_CAST_DEVICE_LOST            58108
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        20079
-#define _APS_NEXT_COMMAND_VALUE         33465
-#define _APS_NEXT_CONTROL_VALUE         22105
+#define _APS_NEXT_RESOURCE_VALUE        20083
+#define _APS_NEXT_COMMAND_VALUE         33467
+#define _APS_NEXT_CONTROL_VALUE         22143
 #define _APS_NEXT_SYMED_VALUE           24052
 #endif
 #endif
