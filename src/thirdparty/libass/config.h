@@ -30,7 +30,6 @@
 /* use iconv */
 /* #undef CONFIG_ICONV */
 
-#define CONFIG_UNIBREAK 1
 
 /* use small tiles */
 /* #undef CONFIG_LARGE_TILES */
