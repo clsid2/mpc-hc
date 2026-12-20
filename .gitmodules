@@ -37,9 +37,6 @@
 [submodule "src/thirdparty/freetype2/freetype2"]
 	path = src/thirdparty/freetype2/freetype2
 	url = https://gitlab.freedesktop.org/freetype/freetype.git
-[submodule "src/thirdparty/libunibreak/libunibreak"]
-	path = src/thirdparty/libunibreak/libunibreak
-	url = https://github.com/adah1972/libunibreak
 [submodule "src/thirdparty/stb"]
 	path = src/thirdparty/stb
 	url = https://github.com/nothings/stb
