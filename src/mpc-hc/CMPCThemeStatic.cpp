@@ -164,6 +164,10 @@ void CMPCThemeStatic::OnEnable(BOOL bEnable)
 
 BOOL CMPCThemeStatic::OnEraseBkgnd(CDC* pDC)
 {
+    if (!pDC) {
+        ASSERT(false);
+        return false;
+    }
     if (AppNeedsThemedControls() || isFileDialogChild) {
         CRect r;
         GetClientRect(r);
