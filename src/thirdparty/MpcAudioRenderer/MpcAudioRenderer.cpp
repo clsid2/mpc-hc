@@ -3214,7 +3214,7 @@ void CMpcAudioRenderer::WaitFinish()
 		int out_samples = m_Resampler.CalcOutSamples(0);
 		if (out_samples > 0 && m_pWaveFormatExOutput) {
 			REFERENCE_TIME rtStart = m_rtNextRenderedSampleTime;
-			for (;;) {
+			while (out_samples > 0) {
 				BYTE* buff = DNew BYTE[out_samples * m_output_params.channels * get_bytes_per_sample(m_output_params.sf)];
 				out_samples = m_Resampler.Receive(buff, out_samples);
 				if (out_samples) {
