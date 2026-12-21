@@ -1093,6 +1093,13 @@ void CMainFrame::OnDestroy()
     ShowTrayIcon(false);
     m_dropTarget.Revoke();
 
+    if (m_graph.m_pGB || m_previewGraph.m_pGB) {
+        PLAYER_LOG(_T("CMainFrame::OnDestroy - Graph still active"));
+        FLUSH_LOGGER();
+        ASSERT(false);
+        ThrowAndForceClose();
+    }
+
     if (m_shaders.m_pDebugShaders && IsWindow(m_shaders.m_pDebugShaders->m_hWnd)) {
         VERIFY(m_shaders.m_pDebugShaders->DestroyWindow());
     }
@@ -15733,6 +15740,12 @@ LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
     if (!m_hWnd) {
         ASSERT(false);
         return 0;
+    }
+
+    if (message == WM_DESTROY || message == WM_NCDESTROY) {
+        // These messages should not occur when closing state has not been set
+        ASSERT(false);
+        ThrowAndForceClose();
     }
 
     // A message sent from another thread leaves that thread blocked in its stack
