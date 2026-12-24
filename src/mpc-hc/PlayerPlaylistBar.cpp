@@ -1567,6 +1567,18 @@ CString CPlayerPlaylistBar::GetCurFileName(bool use_ydl_source)
     return fn;
 }
 
+void CPlayerPlaylistBar::GetAllFileNames(std::vector<CString>& names)
+{
+    names.clear();
+    POSITION pos = m_pl.GetHeadPosition();
+    while (pos) {
+        const CPlaylistItem& pli = m_pl.GetNext(pos);
+        if (!pli.m_fns.empty()) {
+            names.push_back(pli.m_fns.front());
+        }
+    }
+}
+
 CString CPlayerPlaylistBar::GetCurFileNameTitle()
 {
     CString fn;

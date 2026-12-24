@@ -56,8 +56,11 @@
       <WarningLevel>Level3</WarningLevel>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <CompileAs>CompileAsC</CompileAs>
-      <AdditionalIncludeDirectories>$(FFmpegCfg);$(FFmpegSrc);$(FFmpegSrc)compat\atomics;$(FFmpegSrc)compat\atomics\win32;$(SoxrSrc);$(MSBuildThisFileDirectory)..\LAVFilters\src\thirdparty\$(LavArch)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_ISOC99_SOURCE;_FILE_OFFSET_BITS=64;_LARGEFILE_SOURCE;_USE_MATH_DEFINES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;ZLIB_CONST;HAVE_AV_CONFIG_H;_WIN32_WINNT=0x0600;WINVER=0x0600;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(FFmpegCfg);$(FFmpegSrc);$(FFmpegSrc)compat\atomics;$(FFmpegSrc)compat\atomics\win32;$(SoxrSrc);$(MSBuildThisFileDirectory)..\zlib;$(MSBuildThisFileDirectory)..\LAVFilters\src\thirdparty\$(LavArch)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- WIN32_LEAN_AND_MEAN: under /std:c11 __STDC__ is 1, and the Windows 8.1 SDK's wtypes.h then
+           defines _VARIANT_BOOL as a /##/ comment trick the conforming preprocessor rejects, so
+           oaidl.h breaks in any source whose windows.h pulls in the OLE headers. Nothing here uses them. -->
+      <PreprocessorDefinitions>_ISOC99_SOURCE;_FILE_OFFSET_BITS=64;_LARGEFILE_SOURCE;_USE_MATH_DEFINES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;ZLIB_CONST;HAVE_AV_CONFIG_H;_WIN32_WINNT=0x0600;WINVER=0x0600;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Platform)'=='x64'">WIN64=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PreprocessorDefinitions Condition="'$(Platform)'=='Win32'">WIN32=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalOptions>-wd4018 -wd4146 -wd4244 -wd4305 -wd4554 -utf-8 %(AdditionalOptions)</AdditionalOptions>
@@ -77,8 +80,40 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\aac_ac3_parser.c">
+      <ObjectFileName>$(IntDir)libavcodec\aac_ac3_parser.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\ac3.c">
+      <ObjectFileName>$(IntDir)libavcodec\ac3.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\ac3_channel_layout_tab.c">
+      <ObjectFileName>$(IntDir)libavcodec\ac3_channel_layout_tab.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\ac3_parser.c">
       <ObjectFileName>$(IntDir)libavcodec\ac3_parser.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\ac3dsp.c">
+      <ObjectFileName>$(IntDir)libavcodec\ac3dsp.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\ac3enc.c">
+      <ObjectFileName>$(IntDir)libavcodec\ac3enc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\ac3enc_float.c">
+      <ObjectFileName>$(IntDir)libavcodec\ac3enc_float.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\ac3tab.c">
+      <ObjectFileName>$(IntDir)libavcodec\ac3tab.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\adts_header.c">
+      <ObjectFileName>$(IntDir)libavcodec\adts_header.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\adts_parser.c">
@@ -87,6 +122,14 @@
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\allcodecs.c">
       <ObjectFileName>$(IntDir)libavcodec\allcodecs.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\audio_frame_queue.c">
+      <ObjectFileName>$(IntDir)libavcodec\audio_frame_queue.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\audiodsp.c">
+      <ObjectFileName>$(IntDir)libavcodec\audiodsp.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\avcodec.c">
@@ -105,8 +148,16 @@
       <ObjectFileName>$(IntDir)libavcodec\bitstream_filters.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bitstreamfilter.c">
+      <ObjectFileName>$(IntDir)libavcodec\bitstreamfilter.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\bsf.c">
       <ObjectFileName>$(IntDir)libavcodec\bsf.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bsfgraph.c">
+      <ObjectFileName>$(IntDir)libavcodec\bsfgraph.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\codec_desc.c">
@@ -121,8 +172,20 @@
       <ObjectFileName>$(IntDir)libavcodec\decode.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\eac3_data.c">
+      <ObjectFileName>$(IntDir)libavcodec\eac3_data.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\eac3enc.c">
+      <ObjectFileName>$(IntDir)libavcodec\eac3enc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\encode.c">
       <ObjectFileName>$(IntDir)libavcodec\encode.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\exif.c">
+      <ObjectFileName>$(IntDir)libavcodec\exif.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\faandct.c">
@@ -137,8 +200,20 @@
       <ObjectFileName>$(IntDir)libavcodec\fdctdsp.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\frame_thread_encoder.c">
+      <ObjectFileName>$(IntDir)libavcodec\frame_thread_encoder.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\get_buffer.c">
       <ObjectFileName>$(IntDir)libavcodec\get_buffer.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\golomb.c">
+      <ObjectFileName>$(IntDir)libavcodec\golomb.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\h2645_parse.c">
+      <ObjectFileName>$(IntDir)libavcodec\h2645_parse.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\idctdsp.c">
@@ -165,8 +240,32 @@
       <ObjectFileName>$(IntDir)libavcodec\jrevdct.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\kbdwin.c">
+      <ObjectFileName>$(IntDir)libavcodec\kbdwin.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\lcevctab.c">
+      <ObjectFileName>$(IntDir)libavcodec\lcevctab.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\mathtables.c">
       <ObjectFileName>$(IntDir)libavcodec\mathtables.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\me_cmp.c">
+      <ObjectFileName>$(IntDir)libavcodec\me_cmp.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\mpeg4audio.c">
+      <ObjectFileName>$(IntDir)libavcodec\mpeg4audio.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\mpeg4audio_sample_rates.c">
+      <ObjectFileName>$(IntDir)libavcodec\mpeg4audio_sample_rates.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\mpegaudiotabs.c">
+      <ObjectFileName>$(IntDir)libavcodec\mpegaudiotabs.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\options.c">
@@ -209,8 +308,48 @@
       <ObjectFileName>$(IntDir)libavcodec\simple_idct.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\threadprogress.c">
+      <ObjectFileName>$(IntDir)libavcodec\threadprogress.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\tiff_common.c">
+      <ObjectFileName>$(IntDir)libavcodec\tiff_common.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\to_upper4.c">
+      <ObjectFileName>$(IntDir)libavcodec\to_upper4.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\utils.c">
       <ObjectFileName>$(IntDir)libavcodec\utils.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bsf\aac_adtstoasc.c">
+      <ObjectFileName>$(IntDir)libavcodec\bsf\aac_adtstoasc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bsf\null.c">
+      <ObjectFileName>$(IntDir)libavcodec\bsf\null.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bsf\sink.c">
+      <ObjectFileName>$(IntDir)libavcodec\bsf\sink.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bsf\source.c">
+      <ObjectFileName>$(IntDir)libavcodec\bsf\source.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\bsf\vp9_superframe.c">
+      <ObjectFileName>$(IntDir)libavcodec\bsf\vp9_superframe.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\x86\ac3dsp_init.c">
+      <ObjectFileName>$(IntDir)libavcodec\x86\ac3dsp_init.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\x86\audiodsp_init.c">
+      <ObjectFileName>$(IntDir)libavcodec\x86\audiodsp_init.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\x86\constants.c">
@@ -223,6 +362,10 @@
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavcodec\x86\idctdsp_init.c">
       <ObjectFileName>$(IntDir)libavcodec\x86\idctdsp_init.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavcodec\x86\me_cmp_init.c">
+      <ObjectFileName>$(IntDir)libavcodec\x86\me_cmp_init.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avcodec;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavfilter\af_aresample.c">
@@ -285,6 +428,226 @@
       <ObjectFileName>$(IntDir)libavfilter\video.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avfilter;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\allformats.c">
+      <ObjectFileName>$(IntDir)libavformat\allformats.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\apv.c">
+      <ObjectFileName>$(IntDir)libavformat\apv.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\av1.c">
+      <ObjectFileName>$(IntDir)libavformat\av1.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\avc.c">
+      <ObjectFileName>$(IntDir)libavformat\avc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\avformat.c">
+      <ObjectFileName>$(IntDir)libavformat\avformat.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\avio.c">
+      <ObjectFileName>$(IntDir)libavformat\avio.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\aviobuf.c">
+      <ObjectFileName>$(IntDir)libavformat\aviobuf.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\avlanguage.c">
+      <ObjectFileName>$(IntDir)libavformat\avlanguage.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\cbs.c">
+      <ObjectFileName>$(IntDir)libavformat\cbs.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\cbs_apv.c">
+      <ObjectFileName>$(IntDir)libavformat\cbs_apv.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\cbs_av1.c">
+      <ObjectFileName>$(IntDir)libavformat\cbs_av1.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\codecstring.c">
+      <ObjectFileName>$(IntDir)libavformat\codecstring.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\demux.c">
+      <ObjectFileName>$(IntDir)libavformat\demux.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\demux_utils.c">
+      <ObjectFileName>$(IntDir)libavformat\demux_utils.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\dovi_isom.c">
+      <ObjectFileName>$(IntDir)libavformat\dovi_isom.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\dump.c">
+      <ObjectFileName>$(IntDir)libavformat\dump.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\dv.c">
+      <ObjectFileName>$(IntDir)libavformat\dv.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\evc.c">
+      <ObjectFileName>$(IntDir)libavformat\evc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\file.c">
+      <ObjectFileName>$(IntDir)libavformat\file.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\file_open.c">
+      <ObjectFileName>$(IntDir)libavformat\file_open.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\format.c">
+      <ObjectFileName>$(IntDir)libavformat\format.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\hevc.c">
+      <ObjectFileName>$(IntDir)libavformat\hevc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\iamf.c">
+      <ObjectFileName>$(IntDir)libavformat\iamf.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\iamf_writer.c">
+      <ObjectFileName>$(IntDir)libavformat\iamf_writer.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\id3v1.c">
+      <ObjectFileName>$(IntDir)libavformat\id3v1.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\id3v2.c">
+      <ObjectFileName>$(IntDir)libavformat\id3v2.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\isom.c">
+      <ObjectFileName>$(IntDir)libavformat\isom.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\isom_tags.c">
+      <ObjectFileName>$(IntDir)libavformat\isom_tags.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\lcevc.c">
+      <ObjectFileName>$(IntDir)libavformat\lcevc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\metadata.c">
+      <ObjectFileName>$(IntDir)libavformat\metadata.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\mov_chan.c">
+      <ObjectFileName>$(IntDir)libavformat\mov_chan.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\movenc.c">
+      <ObjectFileName>$(IntDir)libavformat\movenc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\movenc_ttml.c">
+      <ObjectFileName>$(IntDir)libavformat\movenc_ttml.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\movenccenc.c">
+      <ObjectFileName>$(IntDir)libavformat\movenccenc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\movenchint.c">
+      <ObjectFileName>$(IntDir)libavformat\movenchint.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\mux.c">
+      <ObjectFileName>$(IntDir)libavformat\mux.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\mux_utils.c">
+      <ObjectFileName>$(IntDir)libavformat\mux_utils.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\nal.c">
+      <ObjectFileName>$(IntDir)libavformat\nal.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\network.c">
+      <ObjectFileName>$(IntDir)libavformat\network.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\options.c">
+      <ObjectFileName>$(IntDir)libavformat\options.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\os_support.c">
+      <ObjectFileName>$(IntDir)libavformat\os_support.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\packet_list.c">
+      <ObjectFileName>$(IntDir)libavformat\packet_list.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\protocols.c">
+      <ObjectFileName>$(IntDir)libavformat\protocols.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\rawutils.c">
+      <ObjectFileName>$(IntDir)libavformat\rawutils.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\riff.c">
+      <ObjectFileName>$(IntDir)libavformat\riff.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\riffenc.c">
+      <ObjectFileName>$(IntDir)libavformat\riffenc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\rtp.c">
+      <ObjectFileName>$(IntDir)libavformat\rtp.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\rtpenc_chain.c">
+      <ObjectFileName>$(IntDir)libavformat\rtpenc_chain.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\sdp.c">
+      <ObjectFileName>$(IntDir)libavformat\sdp.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\seek.c">
+      <ObjectFileName>$(IntDir)libavformat\seek.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\url.c">
+      <ObjectFileName>$(IntDir)libavformat\url.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\urldecode.c">
+      <ObjectFileName>$(IntDir)libavformat\urldecode.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\utils.c">
+      <ObjectFileName>$(IntDir)libavformat\utils.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\vpcc.c">
+      <ObjectFileName>$(IntDir)libavformat\vpcc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavformat\vvc.c">
+      <ObjectFileName>$(IntDir)libavformat\vvc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avformat;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\adler32.c">
       <ObjectFileName>$(IntDir)libavutil\adler32.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -337,12 +700,20 @@
       <ObjectFileName>$(IntDir)libavutil\channel_layout.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\container_fifo.c">
+      <ObjectFileName>$(IntDir)libavutil\container_fifo.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\cpu.c">
       <ObjectFileName>$(IntDir)libavutil\cpu.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\crc.c">
       <ObjectFileName>$(IntDir)libavutil\crc.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\csp.c">
+      <ObjectFileName>$(IntDir)libavutil\csp.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\des.c">
@@ -401,6 +772,14 @@
       <ObjectFileName>$(IntDir)libavutil\float_dsp.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\float_fmul_reverse.c">
+      <ObjectFileName>$(IntDir)libavutil\float_fmul_reverse.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\float_scalarproduct.c">
+      <ObjectFileName>$(IntDir)libavutil\float_scalarproduct.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\frame.c">
       <ObjectFileName>$(IntDir)libavutil\frame.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -419,6 +798,10 @@
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\hwcontext.c">
       <ObjectFileName>$(IntDir)libavutil\hwcontext.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\iamf.c">
+      <ObjectFileName>$(IntDir)libavutil\iamf.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\imgutils.c">
@@ -553,6 +936,10 @@
       <ObjectFileName>$(IntDir)libavutil\timecode.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\timecode_internal.c">
+      <ObjectFileName>$(IntDir)libavutil\timecode_internal.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\timestamp.c">
       <ObjectFileName>$(IntDir)libavutil\timestamp.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -595,6 +982,10 @@
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\xtea.c">
       <ObjectFileName>$(IntDir)libavutil\xtea.obj</ObjectFileName>
+      <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Include="$(FFmpegSrc)libavutil\x86\aes_init.c">
+      <ObjectFileName>$(IntDir)libavutil\x86\aes_init.obj</ObjectFileName>
       <PreprocessorDefinitions>BUILDING_avutil;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Include="$(FFmpegSrc)libavutil\x86\cpu.c">
@@ -660,8 +1051,24 @@
     <ClCompile Include="$(FFmpegSrc)libswresample\x86\resample_init.c">
       <ObjectFileName>$(IntDir)libswresample\x86\resample_init.obj</ObjectFileName>
     </ClCompile>
+    <Nasm Include="$(FFmpegSrc)libavcodec\x86\ac3dsp.asm">
+      <ObjectFileName>$(IntDir)libavcodec\x86\ac3dsp.obj</ObjectFileName>
+      <ExtraInclude>$(FFmpegSrc)libavcodec\x86</ExtraInclude>
+    </Nasm>
+    <Nasm Include="$(FFmpegSrc)libavcodec\x86\ac3dsp_downmix.asm">
+      <ObjectFileName>$(IntDir)libavcodec\x86\ac3dsp_downmix.obj</ObjectFileName>
+      <ExtraInclude>$(FFmpegSrc)libavcodec\x86</ExtraInclude>
+    </Nasm>
+    <Nasm Include="$(FFmpegSrc)libavcodec\x86\audiodsp.asm">
+      <ObjectFileName>$(IntDir)libavcodec\x86\audiodsp.obj</ObjectFileName>
+      <ExtraInclude>$(FFmpegSrc)libavcodec\x86</ExtraInclude>
+    </Nasm>
     <Nasm Include="$(FFmpegSrc)libavcodec\x86\idctdsp.asm">
       <ObjectFileName>$(IntDir)libavcodec\x86\idctdsp.obj</ObjectFileName>
+      <ExtraInclude>$(FFmpegSrc)libavcodec\x86</ExtraInclude>
+    </Nasm>
+    <Nasm Include="$(FFmpegSrc)libavcodec\x86\me_cmp.asm">
+      <ObjectFileName>$(IntDir)libavcodec\x86\me_cmp.obj</ObjectFileName>
       <ExtraInclude>$(FFmpegSrc)libavcodec\x86</ExtraInclude>
     </Nasm>
     <Nasm Include="$(FFmpegSrc)libavcodec\x86\simple_idct.asm">
@@ -672,8 +1079,16 @@
       <ObjectFileName>$(IntDir)libavcodec\x86\simple_idct10.obj</ObjectFileName>
       <ExtraInclude>$(FFmpegSrc)libavcodec\x86</ExtraInclude>
     </Nasm>
+    <Nasm Include="$(FFmpegSrc)libavutil\x86\aes.asm">
+      <ObjectFileName>$(IntDir)libavutil\x86\aes.obj</ObjectFileName>
+      <ExtraInclude>$(FFmpegSrc)libavutil\x86</ExtraInclude>
+    </Nasm>
     <Nasm Include="$(FFmpegSrc)libavutil\x86\cpuid.asm">
       <ObjectFileName>$(IntDir)libavutil\x86\cpuid.obj</ObjectFileName>
+      <ExtraInclude>$(FFmpegSrc)libavutil\x86</ExtraInclude>
+    </Nasm>
+    <Nasm Include="$(FFmpegSrc)libavutil\x86\crc.asm">
+      <ObjectFileName>$(IntDir)libavutil\x86\crc.obj</ObjectFileName>
       <ExtraInclude>$(FFmpegSrc)libavutil\x86</ExtraInclude>
     </Nasm>
     <Nasm Include="$(FFmpegSrc)libavutil\x86\emms.asm">

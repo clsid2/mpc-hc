@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <io.h>
 #include "PathUtils.h"
 #include "mplayerc.h"
 
@@ -29,6 +30,7 @@ enum class LogTargets {
     YDL       =  4,
     SUBTITLES =  8,
     BDA       = 16,
+    CASTING   = 32,
 };
 
 namespace
@@ -66,6 +68,12 @@ namespace
         return _T("youtubedl.log");
     }
 
+    template<>
+    constexpr LPCTSTR GetFileName<LogTargets::CASTING>()
+    {
+        return _T("casting.log");
+    }
+
     void WriteToFile(FILE* f, LPCSTR function, _In_z_ _Printf_format_string_ LPCTSTR fmt, va_list& args)
     {
         SYSTEMTIME local_time;
@@ -85,6 +93,58 @@ namespace
             local_time.wSecond, local_time.wMilliseconds);
         _vftprintf_s(f, fmt, args);
         _ftprintf_s(f, _T("\n"));
+    }
+    // A whole line at once, for a log several threads write to at the same
+    // time: three calls can interleave halfway through a line, one cannot.
+    // Flushed as it goes, because the interesting logs are the ones read
+    // after a hang.
+    void WriteLineToFile(FILE* f, _In_z_ _Printf_format_string_ LPCTSTR fmt, va_list& args)
+    {
+        SYSTEMTIME local_time;
+        GetLocalTime(&local_time);
+
+        CString line;
+        line.Format(_T("%.2hu:%.2hu:%.2hu.%.3hu: "), local_time.wHour, local_time.wMinute,
+                    local_time.wSecond, local_time.wMilliseconds);
+        CString message;
+        message.FormatV(fmt, args);
+        // A device name or a URL arrives from the network and is logged as it
+        // came, and this log gets pasted in public. So anything in it that
+        // could end the line early or start a forged one is shown rather than
+        // obeyed: a break becomes the two characters \r or \n, and every other
+        // control character its \uXXXX. A tab is the one kept.
+        for (int i = 0; i < message.GetLength(); i++) {
+            const TCHAR c = message[i];
+            if (c == _T('\r')) {
+                line += _T("\\r");
+            } else if (c == _T('\n')) {
+                line += _T("\\n");
+            } else if ((c < _T(' ') && c != _T('\t')) || (c >= 0x7F && c <= 0x9F)
+                       || c == 0x2028 || c == 0x2029) {
+                line.AppendFormat(_T("\\u%04X"), (unsigned)c);
+            } else {
+                line += c;
+            }
+        }
+        line += _T('\n');
+        // Written as UTF-8 bytes rather than through the wide stream functions:
+        // those convert through the C locale, which cannot represent anything
+        // outside ASCII and abandons the line at the first character it cannot
+        // encode, and a file name is very often not ASCII. A BOM goes in front
+        // of a log that is being started, so that an editor opening it knows.
+        const int bytes = WideCharToMultiByte(CP_UTF8, 0, line, line.GetLength(), nullptr, 0, nullptr, nullptr);
+        if (bytes <= 0) {
+            return;
+        }
+        CStringA utf8;
+        WideCharToMultiByte(CP_UTF8, 0, line, line.GetLength(),
+                            utf8.GetBufferSetLength(bytes), bytes, nullptr, nullptr);
+        utf8.ReleaseBuffer(bytes);
+        if (_filelengthi64(_fileno(f)) == 0) {
+            fputs("\xEF\xBB\xBF", f);
+        }
+        fputs(utf8, f);
+        fflush(f);
     }
 }
 
@@ -113,6 +173,25 @@ struct Logger final {
         va_start(args, fmt);
         WriteToFile2(logger.m_file, fmt, args);
         va_end(args);
+    }
+    static void LogLine(LPCTSTR fmt, ...) {
+        static Logger logger;
+
+        if (!logger.m_file) {
+            return;
+        }
+
+        va_list args;
+        va_start(args, fmt);
+        WriteLineToFile(logger.m_file, fmt, args);
+        va_end(args);
+    }
+
+    // Whether anything would be written at all, so that a caller with a
+    // summary to build can skip building it.
+    static bool IsEnabled() {
+        const auto& s = AfxGetAppSettings();
+        return s.IsInitialized() && (s.DebugLogMask & (int)TARGET) != 0;
     }
 
 private:
@@ -153,6 +232,8 @@ private:
 #define BDA_LOG(...) MPCHC_LOG(BDA, __VA_ARGS__)
 #define SUBTITLES_LOG(...) MPCHC_LOG(SUBTITLES, __VA_ARGS__)
 #define YDL_LOG(fmt, ...) MPCHC_LOG2(YDL, fmt, __VA_ARGS__)
+#define CASTING_LOG(...) Logger<LogTargets::CASTING>::LogLine(__VA_ARGS__)
+#define CASTING_LOGGING() Logger<LogTargets::CASTING>::IsEnabled()
 
 #define USE_LOGGER(s) (s.DebugLogMask & (int)LogTargets::PLAYER)
 #define USE_GRAPH_LOGGER(s) (s.DebugLogMask & (int)LogTargets::GRAPH)
