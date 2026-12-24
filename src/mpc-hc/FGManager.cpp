@@ -31,6 +31,7 @@
 #include "NullRenderers.h"
 #include "PathUtils.h"
 #include "SyncAllocatorPresenter.h"
+#include "VersionHelpersInternal.h"
 #include "../VideoRenderers/MPCVRAllocatorPresenter.h"
 #include "mplayerc.h"
 #include "sanear/src/Factory.h"
@@ -2349,7 +2350,7 @@ void CFGManagerCustom::InsertLAVVideo(bool IsPreview)
     pFGF->AddType(MEDIATYPE_Video, MEDIASUBTYPE_dx50);
 #endif
 #if INTERNAL_DECODER_WMV
-    pFGF = IsPreview || tra[TRA_WMV] ? pFGLAVVideo : pFGLAVVideoLM;
+    pFGF = IsPreview || tra[TRA_WMV] || !IsWindows8OrGreater() ? pFGLAVVideo : pFGLAVVideoLM;
     pFGF->AddType(MEDIATYPE_Video, MEDIASUBTYPE_WMV1);
     pFGF->AddType(MEDIATYPE_Video, MEDIASUBTYPE_wmv1);
     pFGF->AddType(MEDIATYPE_Video, MEDIASUBTYPE_WMV2);
