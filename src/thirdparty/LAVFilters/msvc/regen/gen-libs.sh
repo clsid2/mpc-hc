@@ -60,7 +60,7 @@ cl_item_bd() { local ob; ob=$(echo "${1%.*}" | sed 's|[/.]|_|g'); echo "    <ClC
 nasm_item()  { # <file> <include dirs relative to project, forward slashes>
   local f=$1; shift; local incs=""; for i in "$@"; do incs="$incs -I&quot;\$(ProjectDir)$(w "$i")/&quot;"; done
   local ob; ob=$(echo "${f%.*}" | sed 's|[/.]|_|g')
-  echo "    <CustomBuild Include=\"$(w "$f")\"><Command>nasm -f \$(NasmFormat)$incs -o &quot;\$(IntDir)${ob}_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>\$(IntDir)${ob}_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>"; }
+  echo "    <CustomBuild Include=\"$(w "$f")\"><Command>call &quot;\$(NasmExe)&quot; -f \$(NasmFormat)$incs -o &quot;\$(IntDir)${ob}_asm.obj&quot; &quot;%(FullPath)&quot;</Command><Outputs>\$(IntDir)${ob}_asm.obj</Outputs><Message>Assembling %(Filename).asm</Message></CustomBuild>"; }
 
 ############ speex (sources: libspeex/Makefile.am, floating point + smallft)
 mkdir -p "$L/speex/include/speex"
