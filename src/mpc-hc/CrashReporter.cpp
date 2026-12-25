@@ -20,10 +20,10 @@
 
 #include "stdafx.h"
 #include "CrashReporter.h"
-#if !defined(_DEBUG) && USE_DRDUMP_CRASH_REPORTER
-#include "CrashEventLog.h"
 #include "mplayerc.h"
 #include "CMPCThemeMenu.h"
+#if !defined(_DEBUG) && USE_DRDUMP_CRASH_REPORTER
+#include "CrashEventLog.h"
 #include "VersionInfo.h"
 #include "mpc-hc_config.h"
 #include "DoctorDump/CrashRpt.h"
@@ -165,13 +165,24 @@ void CrashReporter::LogEvent(CrashEvent e, int arg /*= 0*/)
     // #4257: a theme menu item pointer gets overwritten by someone else; log when it is first seen.
     // Menus are only touched on the main thread.
     if (GetCurrentThreadId() == AfxGetApp()->m_nThreadID && !g_bMenuDamageLogged) {
-        int i = CMPCThemeMenu::FindDamagedItem();
+        CStringW desc;
+        int i = CMPCThemeMenu::FindDamagedItem(desc);
         if (i >= 0) {
             g_bMenuDamageLogged = true;
             LogEvent(CrashEvent::MenuDamaged, i + 1);
+            SetInfo(L"MenuDamaged", desc);
         }
     }
 #else
+#ifdef _DEBUG
+    static bool bMenuDamageReported = false;
+    CStringW desc;
+    if (GetCurrentThreadId() == AfxGetApp()->m_nThreadID && !bMenuDamageReported && CMPCThemeMenu::FindDamagedItem(desc) >= 0) {
+        bMenuDamageReported = true; // set first, the assert dialog pumps messages and can get back here
+        TRACE(L"theme menu damaged: %s\n", desc.GetString());
+        ASSERT(!"theme menu pointer overwritten, see the debug output");
+    }
+#endif
     UNREFERENCED_PARAMETER(e);
     UNREFERENCED_PARAMETER(arg);
 #endif
