@@ -42,6 +42,7 @@ protected:
 
     void OnHScroll(UINT nSBCode, UINT nPos, CScrollBar* pScrollBar);
 
+    void OnDeviceSelChange();
     void OnCMoyButton();
     void OnJMeierButton();
 
@@ -52,6 +53,7 @@ protected:
     DECLARE_MESSAGE_MAP()
 
     std::vector<CString> m_deviceIds;
+    CString m_missingDeviceId; // a saved device that isn't in the list, kept unless another one is picked
 
     BOOL m_bExclusiveMode;
     BOOL m_bCrossfeedEnabled;
