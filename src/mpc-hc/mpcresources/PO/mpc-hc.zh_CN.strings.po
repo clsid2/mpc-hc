@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-11-27 17:46+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/mpchc/teams/106126/zh_CN/)\n"
 "MIME-Version: 1.0\n"
@@ -49,7 +49,7 @@ msgstr "章节"
 
 msgctxt "IDS_CONTROLS_COMPLETING"
 msgid "Completing..."
-msgstr "正在完成..."
+msgstr "正在完成…"
 
 msgctxt "IDS_AUTOPLAY_PLAYVIDEO"
 msgid "Play Video"
@@ -470,7 +470,7 @@ msgstr "保存(&V)"
 
 msgctxt "IDS_PLAYLIST_SAVEAS"
 msgid "&Save As..."
-msgstr "保存播放列表(&S)..."
+msgstr "另存为(&S)…"
 
 msgctxt "IDS_PLAYLIST_SORTBYLABEL"
 msgid "Sort by &label"
@@ -550,11 +550,11 @@ msgstr "选项"
 
 msgctxt "IDS_SHADERS_SELECT"
 msgid "&Select Shaders..."
-msgstr "选择着色器(&S)..."
+msgstr "选择着色器(&S)…"
 
 msgctxt "IDS_SHADERS_DEBUG"
 msgid "&Debug Shaders..."
-msgstr "调试着色器(&D)..."
+msgstr "调试着色器(&D)…"
 
 msgctxt "IDS_MPLAYERC_104"
 msgid "Subtitle Delay -"
@@ -756,11 +756,11 @@ msgstr "频道(&C)"
 
 msgctxt "IDS_PPAGE_OUTPUT_MPCVR"
 msgid "MPC Video Renderer"
-msgstr "MPC视频渲染器"
+msgstr "MPC 视频渲染器"
 
 msgctxt "IDS_PPAGE_OUTPUT_FRANKY"
 msgid "FrankyRenderer"
-msgstr ""
+msgstr "FrankyRenderer"
 
 msgctxt "IDS_PPAGE_OUTPUT_VMR7"
 msgid "Video Mixing Renderer 7"
@@ -964,7 +964,7 @@ msgstr ""
 
 msgctxt "IDC_DSFRANKY"
 msgid "Advanced video renderer that uses libplacebo."
-msgstr ""
+msgstr "使用 libplacebo 的高级视频渲染器。"
 
 msgctxt "IDS_PPAGE_OUTPUT_SYNC"
 msgid "Sync Renderer"
@@ -1032,7 +1032,7 @@ msgstr "不支持所有播放器功能。"
 
 msgctxt "IDS_PPAGE_OUTPUT_SUPPORT_FRANKY"
 msgid "Supports all player functionality, except pixelshaders."
-msgstr ""
+msgstr "支持除像素着色器之外的所有播放器功能。"
 
 msgctxt "IDS_PPAGE_OUTPUT_AUD_NULL_COMP"
 msgid "Null (anything)"
@@ -1066,7 +1066,7 @@ msgstr ""
 
 msgctxt "IDS_SUBTITLES_DOWNLOAD"
 msgid "Download Subtitles..."
-msgstr "下载字幕..."
+msgstr "下载字幕…"
 
 msgctxt "IDS_SUBFILE_DELAY"
 msgid "Delay (ms):"
@@ -1110,7 +1110,7 @@ msgstr "调谐器扫描"
 
 msgctxt "IDS_SUBTITLES_ERROR"
 msgid "Subtitles are not loaded or unsupported renderer."
-msgstr "字幕未被载入或是不支持的渲染器。"
+msgstr "字幕未加载或渲染器不受支持。"
 
 msgctxt "IDC_CACHESHADERS"
 msgid "Stores compiled shaders in local AppData to speed up load time."
@@ -1264,21 +1264,21 @@ msgstr ""
 
 msgctxt "IDS_FAVORITES_ADD"
 msgid "&Add to Favorites..."
-msgstr "添加到收藏夹(&A)..."
+msgstr "添加到收藏夹(&A)…"
 
 msgctxt "IDS_FAVORITES_ADD_TITLE"
 msgid "Add to Favorites"
-msgstr ""
+msgstr "添加到收藏夹"
 
 msgctxt "IDS_FAVORITES_ADD_PROMPT"
 msgid ""
 "Enter a file, folder, playlist or URL to add to Favorites without opening "
 "it."
-msgstr ""
+msgstr "输入文件、文件夹、播放列表或 URL，即可将其添加到收藏夹，而无需打开它。"
 
 msgctxt "IDS_FAVORITES_ADD_PATH"
 msgid "File, folder, playlist or URL:"
-msgstr ""
+msgstr "文件、文件夹、播放列表或 URL："
 
 msgctxt "IDS_FAVORITES_ORGANIZE"
 msgid "Organize Favorites..."
@@ -1294,7 +1294,7 @@ msgstr "打开文件位置(&N)"
 
 msgctxt "IDS_CONTROLS_CLOSING"
 msgid "Closing..."
-msgstr "正在关闭..."
+msgstr "正在关闭…"
 
 msgctxt "IDS_CONTROLS_PLAYING"
 msgid "Playing"
@@ -1492,15 +1492,15 @@ msgstr "已停止"
 
 msgctxt "IDS_CONTROLS_BUFFERING"
 msgid "Buffering... (%d%%)"
-msgstr "正在缓冲... (%d%%)"
+msgstr "正在缓冲… (%d%%)"
 
 msgctxt "IDS_CONTROLS_CAPTURING"
 msgid "Capturing..."
-msgstr "正在捕获..."
+msgstr "正在捕获…"
 
 msgctxt "IDS_CONTROLS_OPENING"
 msgid "Opening..."
-msgstr "正在打开..."
+msgstr "正在打开…"
 
 msgctxt "IDS_CONTROLS_CLOSED"
 msgid "Closed"
@@ -1508,11 +1508,11 @@ msgstr "已关闭"
 
 msgctxt "IDS_SUBTITLES_OPTIONS"
 msgid "&Options..."
-msgstr "选项(&O)..."
+msgstr "选项(&O)…"
 
 msgctxt "IDS_SUBTITLES_STYLES"
 msgid "&Styles..."
-msgstr "样式(&S)..."
+msgstr "样式(&S)…"
 
 msgctxt "IDS_SUBTITLES_RELOAD"
 msgid "&Reload"
@@ -1524,7 +1524,7 @@ msgstr "隐藏字幕(&H)"
 
 msgctxt "IDS_PANSCAN_EDIT"
 msgid "&Edit..."
-msgstr "编辑(&E)..."
+msgstr "编辑(&E)…"
 
 msgctxt "IDS_INFOBAR_TITLE"
 msgid "Title"
@@ -1536,7 +1536,7 @@ msgstr "作者"
 
 msgctxt "IDS_INFOBAR_ALBUM"
 msgid "Album"
-msgstr ""
+msgstr "专辑"
 
 msgctxt "IDS_INFOBAR_COPYRIGHT"
 msgid "Copyright"
@@ -1604,7 +1604,7 @@ msgstr "快速打开文件"
 
 msgctxt "IDS_AG_OPEN_FILE"
 msgid "Open File/URL"
-msgstr "打开文件"
+msgstr "打开文件/URL"
 
 msgctxt "IDS_AG_OPEN_DVD"
 msgid "Open DVD/BD"
@@ -1821,7 +1821,7 @@ msgstr "没有可用信息"
 
 msgctxt "IDS_MEDIAINFO_ANALYSIS_IN_PROGRESS"
 msgid "Please wait, analysis in progress..."
-msgstr "请稍等，分析正在进行中..."
+msgstr "请稍候，分析正在进行中…"
 
 msgctxt "IDS_ASPECT_RATIO_FMT"
 msgid "AR %d:%d"
@@ -1915,11 +1915,11 @@ msgstr "已成功保存图像"
 
 msgctxt "IDS_AG_LOAD_SUBTITLES"
 msgid "Load Subtitles..."
-msgstr "载入字幕..."
+msgstr "加载字幕…"
 
 msgctxt "IDS_AG_SAVE_SUBTITLES"
 msgid "Save Subtitles..."
-msgstr "保存字幕..."
+msgstr "保存字幕…"
 
 msgctxt "IDS_AG_PROPERTIES"
 msgid "Properties"
@@ -2305,7 +2305,7 @@ msgstr "正在下载 [%s] \"%s\""
 
 msgctxt "IDS_SUBDL_DLG_PARSING"
 msgid "Parsing list..."
-msgstr "正在解析列表..."
+msgstr "正在解析列表…"
 
 msgctxt "IDS_SUBDL_DLG_NOT_FOUND"
 msgid "No subtitles found."
@@ -2946,7 +2946,7 @@ msgstr "无法连接滤镜"
 
 msgctxt "IDS_MAINFRM_87"
 msgid "Cannot load any source filter"
-msgstr "无法载入任何源滤镜"
+msgstr "无法加载任何源滤镜"
 
 msgctxt "IDS_MAINFRM_88"
 msgid "Cannot render the file"
@@ -3028,11 +3028,11 @@ msgstr "已放弃"
 
 msgctxt "IDS_MAINFRM_116"
 msgid "&Properties..."
-msgstr "属性(&P)..."
+msgstr "属性(&P)…"
 
 msgctxt "IDS_MAINFRM_117"
 msgid " (pin) properties..."
-msgstr " (pin) 属性..."
+msgstr " (pin) 属性…"
 
 msgctxt "IDS_AG_UNKNOWN_STREAM"
 msgid "Unknown Stream"
@@ -3264,11 +3264,11 @@ msgstr "在当前的文件夹中没有更多的媒体。"
 
 msgctxt "IDS_FIRST_IN_FOLDER"
 msgid "The first file of the folder is already loaded."
-msgstr "文件夹中的首个文件已经被载入。"
+msgstr "文件夹中的第一个文件已加载。"
 
 msgctxt "IDS_LAST_IN_FOLDER"
 msgid "The last file of the folder is already loaded."
-msgstr "文件夹中的最后一个文件已经被载入。"
+msgstr "文件夹中的最后一个文件已加载。"
 
 msgctxt "IDS_FRONT_LEFT"
 msgid "Front Left"
@@ -4188,11 +4188,11 @@ msgstr "下载字幕"
 
 msgctxt "IDS_SUBDL_DLG_SEARCHING"
 msgid "Searching for subtitles online, please wait..."
-msgstr "正在在线搜索字幕，请稍后.."
+msgstr "正在在线搜索字幕，请稍候…"
 
 msgctxt "IDS_SUBDL_DLG_ABORTING"
 msgid "Online subtitles search aborting..."
-msgstr "正在中止在线字幕搜索..."
+msgstr "正在中止在线字幕搜索…"
 
 msgctxt "IDS_SUBUL_DLG_USERNAME_COL"
 msgid "Username"
@@ -4204,7 +4204,7 @@ msgstr "状态"
 
 msgctxt "IDS_SUBUL_DLG_STATUS_READY"
 msgid "Ready..."
-msgstr "就绪..."
+msgstr "就绪…"
 
 msgctxt "IDS_CMD_PNS"
 msgid "/pns \"name\"\tSpecify PnS Frame Adjust Preset to use (for example: /pns \"%s\")"
@@ -4279,7 +4279,7 @@ msgstr "尚未实现。"
 
 msgctxt "IDS_SUBUL_DLG_STATUS_UPLOADING"
 msgid "Uploading..."
-msgstr "上传中..."
+msgstr "正在上传…"
 
 msgctxt "IDS_SUBUL_DLG_STATUS_UPLOADED"
 msgid "Subtitles uploaded successfully."
@@ -4299,7 +4299,7 @@ msgstr "字幕已存在。"
 
 msgctxt "IDS_SUBUL_DLG_UPLOADING"
 msgid "Uploading subtitles, please wait..."
-msgstr "正在上传字幕，请稍候..."
+msgstr "正在上传字幕，请稍候…"
 
 msgctxt "IDS_SUBUL_DLG_UPLOADED"
 msgid "Upload finished."
@@ -4335,7 +4335,7 @@ msgstr "向下移动"
 
 msgctxt "IDS_SUBMENU_OPENURL"
 msgid "Open URL"
-msgstr "打开链接"
+msgstr "打开 URL"
 
 msgctxt "IDS_SUBPP_DLG_LANGUAGES_COL"
 msgid "Languages"
@@ -4371,7 +4371,7 @@ msgstr "您确定要上传字幕文件“%s”吗？"
 
 msgctxt "IDS_SUBPP_DLG_FETCHING_LANGUAGES"
 msgid "Fetching supported languages..."
-msgstr "正在获取受支持的语言..."
+msgstr "正在获取受支持的语言…"
 
 msgctxt "IDS_OPENSUBTITLES_LOGIN_ERROR"
 msgid ""
@@ -4516,7 +4516,7 @@ msgstr "Youtube-DL 启动失败。请确保yt-dlp.exe或youtube-dl.exe在MPC-HC�
 
 msgctxt "IDS_CONTROLS_YOUTUBEDL"
 msgid "Calling yt-dlp/youtube-dl..."
-msgstr "调用 yt-dlp/youtube-dl..."
+msgstr "正在调用 yt-dlp/youtube-dl…"
 
 msgctxt "IDS_VERTICAL_ALIGN_VIDEO_TOP"
 msgid "Align Top"

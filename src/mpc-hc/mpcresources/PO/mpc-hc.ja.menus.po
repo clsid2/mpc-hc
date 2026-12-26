@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-08-31 14:37+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: Japanese (https://app.transifex.com/mpchc/teams/106126/ja/)\n"
 "MIME-Version: 1.0\n"
@@ -30,11 +30,11 @@ msgstr "クイック再生(&Q)..."
 
 msgctxt "ID_FILE_OPENMEDIA"
 msgid "&Open File/URL..."
-msgstr "ファイル/URL を開く(&O)..."
+msgstr "ファイル/URLを開く(&O)..."
 
 msgctxt "ID_FILE_OPENDVDBD"
 msgid "Open &DVD/BD..."
-msgstr "DVD/BD を開く(&D)..."
+msgstr "DVD/BDを開く(&D)..."
 
 msgctxt "ID_FILE_OPENDEVICE"
 msgid "Open De&vice..."
@@ -194,7 +194,7 @@ msgstr "レンダラーの設定(&E)"
 
 msgctxt "ID_VIEW_TEARING_TEST"
 msgid "&Tearing Test"
-msgstr "テアリング テスト(&T)"
+msgstr "テアリングテスト(&T)"
 
 msgctxt "ID_VIEW_DISPLAY_RENDERER_STATS"
 msgid "&Display Statistics"
@@ -226,23 +226,23 @@ msgstr "表示(&P)"
 
 msgctxt "ID_VIEW_D3DFULLSCREEN"
 msgid "D3D Fullscreen &Mode"
-msgstr "D3D フルスクリーン モード(&M)"
+msgstr "D3Dフルスクリーンモード(&M)"
 
 msgctxt "ID_VIEW_FULLSCREENGUISUPPORT"
 msgid "D3D Fullscreen &GUI Support"
-msgstr "D3D フルスクリーン GUI 対応(&G)"
+msgstr "D3DフルスクリーンGUI対応(&G)"
 
 msgctxt "ID_VIEW_HIGHCOLORRESOLUTION"
 msgid "10-bit &RGB Output"
-msgstr "10-bit RGB 出力(&R)"
+msgstr "10-bit RGB出力(&R)"
 
 msgctxt "ID_VIEW_FORCEINPUTHIGHCOLORRESOLUTION"
 msgid "Force 10-bit RGB &Input"
-msgstr "強制的に 10-bit RGB 入力(&I)"
+msgstr "10-bit RGB入力を強制(&I)"
 
 msgctxt "ID_VIEW_FULLFLOATINGPOINTPROCESSING"
 msgid "&Full Floating Point Processing"
-msgstr "完全浮動小数点処理(&F)"
+msgstr "フル浮動小数点処理(&F)"
 
 msgctxt "ID_VIEW_HALFFLOATINGPOINTPROCESSING"
 msgid "&Half Floating Point Processing"
@@ -250,7 +250,7 @@ msgstr "半精度浮動小数点処理(&H)"
 
 msgctxt "ID_VIEW_DISABLEDESKTOPCOMPOSITION"
 msgid "Disable desktop composition (&Aero)"
-msgstr "デスクトップ コンポジション (Aero) の無効化(&A)"
+msgstr "デスクトップコンポジション（Aero）の無効化(&A)"
 
 msgctxt "ID_VIEW_ENABLEFRAMETIMECORRECTION"
 msgid "Enable Frame Time &Correction"
@@ -290,19 +290,19 @@ msgstr "環境光(&L)"
 
 msgctxt "ID_VIEW_CM_AMBIENTLIGHT_BRIGHT"
 msgid "&Bright (2.2 Gamma)"
-msgstr "明るい (ガンマ 2.2)(&B)"
+msgstr "明るい（ガンマ 2.2）(&B)"
 
 msgctxt "ID_VIEW_CM_AMBIENTLIGHT_DIM"
 msgid "&Dim (2.35 Gamma)"
-msgstr "薄暗い (ガンマ 2.35)(&D)"
+msgstr "薄暗い（ガンマ 2.35）(&D)"
 
 msgctxt "ID_VIEW_CM_AMBIENTLIGHT_DARK"
 msgid "D&ark (2.4 Gamma)"
-msgstr "暗い (ガンマ 2.4)(&A)"
+msgstr "暗い（ガンマ 2.4）(&A)"
 
 msgctxt "POPUP"
 msgid "&Rendering Intent"
-msgstr "レンダリング インテント(&R)"
+msgstr "レンダリングインテント(&R)"
 
 msgctxt "ID_VIEW_CM_INTENT_PERCEPTUAL"
 msgid "&Perceptual"
@@ -346,15 +346,15 @@ msgstr "垂直同期オフセットの増加(&I)"
 
 msgctxt "POPUP"
 msgid "&GPU Control"
-msgstr "GPU 制御(&G)"
+msgstr "GPU制御(&G)"
 
 msgctxt "ID_VIEW_FLUSHGPU_BEFOREVSYNC"
 msgid "Flush GPU &before VSync"
-msgstr "垂直同期前に GPU をフラッシュ(&B)"
+msgstr "垂直同期前にGPUをフラッシュ(&B)"
 
 msgctxt "ID_VIEW_FLUSHGPU_AFTERPRESENT"
 msgid "Flush GPU &after Present"
-msgstr "表示後に GPU をフラッシュ(&A)"
+msgstr "表示後にGPUをフラッシュ(&A)"
 
 msgctxt "ID_VIEW_FLUSHGPU_WAIT"
 msgid "&Wait for flushes"
@@ -366,11 +366,11 @@ msgstr "既定の設定にリセット(&D)"
 
 msgctxt "POPUP"
 msgid "Video &Frame"
-msgstr "ビデオ フレーム(&F)"
+msgstr "ビデオフレーム(&F)"
 
 msgctxt "ID_VIEW_VF_HALF"
 msgid "&Half Size"
-msgstr "1/2 のサイズ(&H)"
+msgstr "1/2のサイズ(&H)"
 
 msgctxt "ID_VIEW_VF_NORMAL"
 msgid "&Normal Size"
@@ -378,11 +378,11 @@ msgstr "標準のサイズ(&N)"
 
 msgctxt "ID_VIEW_VF_DOUBLE"
 msgid "&Double Size"
-msgstr "2 倍のサイズ(&D)"
+msgstr "2倍のサイズ(&D)"
 
 msgctxt "ID_VIEW_VF_STRETCH"
 msgid "&Stretch To Window"
-msgstr "ウィンドウに合わせて表示(&S)"
+msgstr "ウィンドウに合わせて伸縮(&S)"
 
 msgctxt "ID_VIEW_VF_FROMINSIDE"
 msgid "Touch Window From &Inside"
@@ -390,11 +390,11 @@ msgstr "ウィンドウに内接させる(&I)"
 
 msgctxt "ID_VIEW_VF_ZOOM1"
 msgid "Zoom &1"
-msgstr "ズーム 1(&1)"
+msgstr "ズーム1(&1)"
 
 msgctxt "ID_VIEW_VF_ZOOM2"
 msgid "Zoom &2"
-msgstr "ズーム 2(&2)"
+msgstr "ズーム2(&2)"
 
 msgctxt "ID_VIEW_VF_FROMOUTSIDE"
 msgid "Touch Window From &Outside"
@@ -406,7 +406,7 @@ msgstr "縦横比(&A)"
 
 msgctxt "ID_ASPECTRATIO_DAR"
 msgid "&Default (DAR)"
-msgstr "標準 (&DAR)"
+msgstr "標準（DAR）(&D)"
 
 msgctxt "ID_ASPECTRATIO_4_3"
 msgid "&4:3"
@@ -430,7 +430,7 @@ msgstr "185:100(&8)"
 
 msgctxt "ID_ASPECTRATIO_SAR"
 msgid "Assume &square pixels (SAR)"
-msgstr "正方形ピクセルを想定 (&SAR)"
+msgstr "正方形ピクセルを想定（SAR）(&S)"
 
 msgctxt "ID_VIEW_VF_COMPMONDESKARDIFF"
 msgid "&Correct Monitor/Desktop AR Diff"
@@ -438,7 +438,7 @@ msgstr "モニターとデスクトップの比率差を補正(&C)"
 
 msgctxt "POPUP"
 msgid "P&nS Frame Adjust"
-msgstr "PnS フレーム調整(&N)"
+msgstr "PnSフレーム調整(&N)"
 
 msgctxt "ID_VIEW_INCSIZE"
 msgid "&Increase Size"
@@ -562,15 +562,15 @@ msgstr "プレイリスト(&P)"
 
 msgctxt "ID_PLAY_REPEAT_AB"
 msgid "A-B (&Reset)"
-msgstr "A-B 解除(&R)"
+msgstr "A-B解除(&R)"
 
 msgctxt "ID_PLAY_REPEAT_AB_MARK_A"
 msgid "A-B (Mark &A)"
-msgstr "A-B 始点(&A)"
+msgstr "A-B始点(&A)"
 
 msgctxt "ID_PLAY_REPEAT_AB_MARK_B"
 msgid "A-B (Mark &B)"
-msgstr "A-B 終点(&B)"
+msgstr "A-B終点(&B)"
 
 msgctxt "POPUP"
 msgid "&Playback Rate"
@@ -578,59 +578,59 @@ msgstr "再生速度(&P)"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_025"
 msgid "0.25 x"
-msgstr "0.25 倍"
+msgstr "0.25倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_050"
 msgid "0.50 x"
-msgstr "0.50 倍"
+msgstr "0.50倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_075"
 msgid "0.75 x"
-msgstr "0.75 倍"
+msgstr "0.75倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_090"
 msgid "0.90 x"
-msgstr "0.90 倍"
+msgstr "0.90倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_100"
 msgid "1.00 x"
-msgstr "1.00 倍"
+msgstr "1.00倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_110"
 msgid "1.10 x"
-msgstr "1.10 倍"
+msgstr "1.10倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_125"
 msgid "1.25 x"
-msgstr "1.25 倍"
+msgstr "1.25倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_150"
 msgid "1.50 x"
-msgstr "1.50 倍"
+msgstr "1.50倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_175"
 msgid "1.75 x"
-msgstr "1.75 倍"
+msgstr "1.75倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_200"
 msgid "2.00 x"
-msgstr "2.00 倍"
+msgstr "2.00倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_300"
 msgid "3.00 x"
-msgstr "3.00 倍"
+msgstr "3.00倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_400"
 msgid "4.00 x"
-msgstr "4.00 倍"
+msgstr "4.00倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_600"
 msgid "6.00 x"
-msgstr "6.00 倍"
+msgstr "6.00倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_800"
 msgid "8.00 x"
-msgstr "8.00 倍"
+msgstr "8.00倍"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_FPS23"
 msgid "23.976 fps"
@@ -650,15 +650,15 @@ msgstr "59.94 fps"
 
 msgctxt "ID_PLAY_DECRATE"
 msgid "&Decrease Rate"
-msgstr "再生速度 遅く(&D)"
+msgstr "再生速度を遅く(&D)"
 
 msgctxt "ID_PLAY_INCRATE"
 msgid "&Increase Rate"
-msgstr "再生速度 速く(&I)"
+msgstr "再生速度を速く(&I)"
 
 msgctxt "ID_PLAY_RESETRATE"
 msgid "R&eset Rate"
-msgstr "再生速度 標準(&E)"
+msgstr "再生速度をリセット(&E)"
 
 msgctxt "ID_FILTERS"
 msgid "&Filters"
@@ -666,7 +666,7 @@ msgstr "フィルター(&F)"
 
 msgctxt "ID_COLOR_CONTROLS"
 msgid "&Color controls..."
-msgstr "カラー コントロール(&C)..."
+msgstr "カラーコントロール(&C)..."
 
 msgctxt "ID_SHADERS"
 msgid "S&haders"
@@ -762,11 +762,11 @@ msgstr "移動(&G)..."
 
 msgctxt "ID_NAVIGATE_TITLEMENU"
 msgid "&Title Menu"
-msgstr "タイトル メニュー(&T)"
+msgstr "タイトルメニュー(&T)"
 
 msgctxt "ID_NAVIGATE_ROOTMENU"
 msgid "&Root Menu"
-msgstr "ルート メニュー(&R)"
+msgstr "ルートメニュー(&R)"
 
 msgctxt "ID_NAVIGATE_SUBPICTUREMENU"
 msgid "&Subtitle Menu"
@@ -778,11 +778,11 @@ msgstr "音声メニュー(&A)"
 
 msgctxt "ID_NAVIGATE_ANGLEMENU"
 msgid "An&gle Menu"
-msgstr "アングル メニュー(&G)"
+msgstr "アングルメニュー(&G)"
 
 msgctxt "ID_NAVIGATE_CHAPTERMENU"
 msgid "&Chapter Menu"
-msgstr "チャプター メニュー(&C)"
+msgstr "チャプターメニュー(&C)"
 
 msgctxt "ID_FAVORITES"
 msgid "F&avorites"
@@ -794,7 +794,7 @@ msgstr "ヘルプ(&H)"
 
 msgctxt "ID_HELP_HOMEPAGE"
 msgid "&Home Page"
-msgstr "ホーム ページ(&H)"
+msgstr "ホームページ(&H)"
 
 msgctxt "ID_HELP_CHECKFORUPDATE"
 msgid "Check for &updates"
@@ -802,7 +802,7 @@ msgstr "更新の確認(&U)"
 
 msgctxt "ID_HELP_SHOWCOMMANDLINESWITCHES"
 msgid "&Command Line Switches"
-msgstr "コマンド ライン スイッチ(&C)"
+msgstr "コマンドラインスイッチ(&C)"
 
 msgctxt "ID_HELP_TOOLBARIMAGES"
 msgid "Download &Toolbar Images"

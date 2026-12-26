@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-11-27 17:46+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: Czech (https://app.transifex.com/mpchc/teams/106126/cs/)\n"
 "MIME-Version: 1.0\n"
@@ -30,11 +30,11 @@ msgstr "&Rychle otevřít soubor..."
 
 msgctxt "ID_FILE_OPENMEDIA"
 msgid "&Open File/URL..."
-msgstr "Otevřít &soubor / URL..."
+msgstr "Otevřít &soubor/URL..."
 
 msgctxt "ID_FILE_OPENDVDBD"
 msgid "Open &DVD/BD..."
-msgstr "Otevřít &DVD / BD..."
+msgstr "Otevřít &DVD/BD..."
 
 msgctxt "ID_FILE_OPENDEVICE"
 msgid "Open De&vice..."
@@ -106,7 +106,7 @@ msgstr "Záh&laví a Hlavní nabídka"
 
 msgctxt "ID_VIEW_SEEKER"
 msgid "See&k Bar"
-msgstr "Panel &hledání"
+msgstr "Posuvník pře&hrávání"
 
 msgctxt "ID_VIEW_CONTROLS"
 msgid "&Controls"
@@ -138,7 +138,7 @@ msgstr "&Záznam"
 
 msgctxt "ID_VIEW_NAVIGATION"
 msgid "Na&vigation"
-msgstr "Navigace"
+msgstr "Navi&gace"
 
 msgctxt "POPUP"
 msgid "&Presets..."
@@ -186,11 +186,11 @@ msgstr "&200%"
 
 msgctxt "ID_VIEW_ZOOM_AUTOFIT"
 msgid "Auto &Fit"
-msgstr "Automaticky přizpůsobit"
+msgstr "&Automaticky přizpůsobit"
 
 msgctxt "POPUP"
 msgid "R&enderer Settings"
-msgstr "Nastavení rendereru"
+msgstr "Nastavení renderer&u"
 
 msgctxt "ID_VIEW_TEARING_TEST"
 msgid "&Tearing Test"
@@ -198,7 +198,7 @@ msgstr "&Test trhání"
 
 msgctxt "ID_VIEW_DISPLAY_RENDERER_STATS"
 msgid "&Display Statistics"
-msgstr "Zobrazit statistiku"
+msgstr "Zobrazit statisti&ku"
 
 msgctxt "ID_VIEW_OSD_DISPLAY_TIME"
 msgid "Display Current T&ime"
@@ -226,35 +226,36 @@ msgstr "&Zobrazení"
 
 msgctxt "ID_VIEW_D3DFULLSCREEN"
 msgid "D3D Fullscreen &Mode"
-msgstr "D3D Fullscreen režim"
+msgstr "D3D Fullscreen &režim"
 
 msgctxt "ID_VIEW_FULLSCREENGUISUPPORT"
 msgid "D3D Fullscreen &GUI Support"
-msgstr "D3D Fullscreen s podporou GUI"
+msgstr "D3D Fullscreen s podporou &GUI"
 
 msgctxt "ID_VIEW_HIGHCOLORRESOLUTION"
 msgid "10-bit &RGB Output"
-msgstr "10bitový RGB výstup"
+msgstr "10bitový RGB &výstup"
 
 msgctxt "ID_VIEW_FORCEINPUTHIGHCOLORRESOLUTION"
 msgid "Force 10-bit RGB &Input"
-msgstr "Vynutit 10bitový RGB vstup"
+msgstr "Vynutit 10bitový RGB v&stup"
 
 msgctxt "ID_VIEW_FULLFLOATINGPOINTPROCESSING"
 msgid "&Full Floating Point Processing"
-msgstr "Zpracovat ve formátu s plovoucí desetinnou čárkou"
+msgstr "Zpracovat ve formátu s &plovoucí desetinnou čárkou"
 
 msgctxt "ID_VIEW_HALFFLOATINGPOINTPROCESSING"
 msgid "&Half Floating Point Processing"
-msgstr "Zpracovat ve formátu s plovoucí desetinnou čárkou poloviční přesnosti"
+msgstr ""
+"Zpracovat ve formátu s plovoucí desetinnou čárkou po&loviční přesnosti"
 
 msgctxt "ID_VIEW_DISABLEDESKTOPCOMPOSITION"
 msgid "Disable desktop composition (&Aero)"
-msgstr "Zakázat kompozici plochy"
+msgstr "&Zakázat kompozici plochy"
 
 msgctxt "ID_VIEW_ENABLEFRAMETIMECORRECTION"
 msgid "Enable Frame Time &Correction"
-msgstr "Povolit opravu času snímků"
+msgstr "Povolit &opravu času snímků"
 
 msgctxt "POPUP"
 msgid "&Color Management"
@@ -262,15 +263,15 @@ msgstr "&Správa barev"
 
 msgctxt "ID_VIEW_CM_ENABLE"
 msgid "&Enable"
-msgstr "Povolit"
+msgstr "&Povolit"
 
 msgctxt "POPUP"
 msgid "&Input Type"
-msgstr "Typ vstupu"
+msgstr "&Typ vstupu"
 
 msgctxt "ID_VIEW_CM_INPUT_AUTO"
 msgid "&Auto-Detect"
-msgstr "Detekovat automaticky"
+msgstr "&Detekovat automaticky"
 
 msgctxt "ID_VIEW_CM_INPUT_HDTV"
 msgid "&HDTV"
@@ -286,39 +287,39 @@ msgstr "SDTV &PAL"
 
 msgctxt "POPUP"
 msgid "Ambient &Light"
-msgstr "Osvětlení prostředí"
+msgstr "&Osvětlení prostředí"
 
 msgctxt "ID_VIEW_CM_AMBIENTLIGHT_BRIGHT"
 msgid "&Bright (2.2 Gamma)"
-msgstr "Jasno (gamma 2.2)"
+msgstr "&Jasno (gamma 2.2)"
 
 msgctxt "ID_VIEW_CM_AMBIENTLIGHT_DIM"
 msgid "&Dim (2.35 Gamma)"
-msgstr "Šero (gamma 2.35)"
+msgstr "Š&ero (gamma 2.35)"
 
 msgctxt "ID_VIEW_CM_AMBIENTLIGHT_DARK"
 msgid "D&ark (2.4 Gamma)"
-msgstr "Tma (gamma 2.4)"
+msgstr "&Tma (gamma 2.4)"
 
 msgctxt "POPUP"
 msgid "&Rendering Intent"
-msgstr "Vykreslení"
+msgstr "&Vykreslení"
 
 msgctxt "ID_VIEW_CM_INTENT_PERCEPTUAL"
 msgid "&Perceptual"
-msgstr "Percepční"
+msgstr "&Percepční"
 
 msgctxt "ID_VIEW_CM_INTENT_RELATIVECOLORIMETRIC"
 msgid "&Relative Colorimetric"
-msgstr "Relativní kolorimetrické"
+msgstr "&Relativní kolorimetrické"
 
 msgctxt "ID_VIEW_CM_INTENT_SATURATION"
 msgid "&Saturation"
-msgstr "Sytost"
+msgstr "&Sytost"
 
 msgctxt "ID_VIEW_CM_INTENT_ABSOLUTECOLORIMETRIC"
 msgid "&Absolute Colorimetric"
-msgstr "Absolutní kolorimetrické"
+msgstr "&Absolutní kolorimetrické"
 
 msgctxt "POPUP"
 msgid "&VSync"
@@ -370,11 +371,11 @@ msgstr "Snímek v&idea"
 
 msgctxt "ID_VIEW_VF_HALF"
 msgid "&Half Size"
-msgstr "Poloviční velikost"
+msgstr "&Poloviční velikost"
 
 msgctxt "ID_VIEW_VF_NORMAL"
 msgid "&Normal Size"
-msgstr "Standardní velikost"
+msgstr "&Standardní velikost"
 
 msgctxt "ID_VIEW_VF_DOUBLE"
 msgid "&Double Size"
@@ -382,11 +383,11 @@ msgstr "Dvojnásobná velikost"
 
 msgctxt "ID_VIEW_VF_STRETCH"
 msgid "&Stretch To Window"
-msgstr "Roztáhnout do okna"
+msgstr "&Roztáhnout do okna"
 
 msgctxt "ID_VIEW_VF_FROMINSIDE"
 msgid "Touch Window From &Inside"
-msgstr "Dotknout se okna zevnitř"
+msgstr "Dotknout se okna ze&vnitř"
 
 msgctxt "ID_VIEW_VF_ZOOM1"
 msgid "Zoom &1"
@@ -398,15 +399,15 @@ msgstr "Přiblížit &2"
 
 msgctxt "ID_VIEW_VF_FROMOUTSIDE"
 msgid "Touch Window From &Outside"
-msgstr "Dotknout se okna zvenčí"
+msgstr "Dot&knout se okna zvenčí"
 
 msgctxt "POPUP"
 msgid "&Aspect Ratio"
-msgstr "Poměr stran"
+msgstr "Po&měr stran"
 
 msgctxt "ID_ASPECTRATIO_DAR"
 msgid "&Default (DAR)"
-msgstr "Výchozí (DAR)"
+msgstr "&Výchozí (DAR)"
 
 msgctxt "ID_ASPECTRATIO_4_3"
 msgid "&4:3"
@@ -438,31 +439,31 @@ msgstr "&Opravit rozdíl poměru stran obrazovky a plochy"
 
 msgctxt "POPUP"
 msgid "P&nS Frame Adjust"
-msgstr "Pan a Scan přizpůsobení obrazu"
+msgstr "Pan a Scan přizpůsobení ob&razu"
 
 msgctxt "ID_VIEW_INCSIZE"
 msgid "&Increase Size"
-msgstr "Zvětšit velikost"
+msgstr "Z&většit velikost"
 
 msgctxt "ID_VIEW_DECSIZE"
 msgid "&Decrease Size"
-msgstr "Zmenšit velikost"
+msgstr "Z&menšit velikost"
 
 msgctxt "ID_VIEW_INCWIDTH"
 msgid "I&ncrease Width"
-msgstr "Zvětšit šířku"
+msgstr "Zvětš&it šířku"
 
 msgctxt "ID_VIEW_DECWIDTH"
 msgid "D&ecrease Width"
-msgstr "Zmenšit šířku"
+msgstr "Zmenši&t šířku"
 
 msgctxt "ID_VIEW_INCHEIGHT"
 msgid "In&crease Height"
-msgstr "Zvětšit výšku"
+msgstr "Zvětšit výš&ku"
 
 msgctxt "ID_VIEW_DECHEIGHT"
 msgid "Decre&ase Height"
-msgstr "Zmenšit výšku"
+msgstr "Zmenšit výšk&u"
 
 msgctxt "ID_PANSCAN_MOVERIGHT"
 msgid "Move &Right"
@@ -502,7 +503,7 @@ msgstr "&Zrcadlit"
 
 msgctxt "ID_VIEW_RESET"
 msgid "Re&set"
-msgstr "Výchozí"
+msgstr "Výc&hozí"
 
 msgctxt "POPUP"
 msgid "On &Top"
@@ -534,7 +535,7 @@ msgstr "&Přehrát"
 
 msgctxt "ID_PLAY_PLAYPAUSE"
 msgid "&Play/Pause"
-msgstr "&Přehrát/Pozastavit"
+msgstr "&Přehrát/pozastavit"
 
 msgctxt "ID_PLAY_STOP"
 msgid "&Stop"
@@ -562,7 +563,7 @@ msgstr "Seznam sto&p"
 
 msgctxt "ID_PLAY_REPEAT_AB"
 msgid "A-B (&Reset)"
-msgstr "A-B (&Reset)"
+msgstr "A-B (&Zrušit)"
 
 msgctxt "ID_PLAY_REPEAT_AB_MARK_A"
 msgid "A-B (Mark &A)"
@@ -574,7 +575,7 @@ msgstr "A-B (Konec &B)"
 
 msgctxt "POPUP"
 msgid "&Playback Rate"
-msgstr "Rychlost přehrávání"
+msgstr "R&ychlost přehrávání"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_025"
 msgid "0.25 x"
@@ -658,7 +659,7 @@ msgstr "Z&rychlit přehrávání"
 
 msgctxt "ID_PLAY_RESETRATE"
 msgid "R&eset Rate"
-msgstr "Výchozí rychlost"
+msgstr "Vý&chozí rychlost"
 
 msgctxt "ID_FILTERS"
 msgid "&Filters"
@@ -686,7 +687,7 @@ msgstr "Sekundární titulková stopa"
 
 msgctxt "ID_VIDEO_STREAMS"
 msgid "Vide&o Track"
-msgstr "&Video stopa"
+msgstr "Obrazo&vá stopa"
 
 msgctxt "POPUP"
 msgid "&Volume"
@@ -694,15 +695,15 @@ msgstr "&Hlasitost"
 
 msgctxt "ID_VOLUME_UP"
 msgid "&Up"
-msgstr "Zvýšit"
+msgstr "&Zvýšit"
 
 msgctxt "ID_VOLUME_DOWN"
 msgid "&Down"
-msgstr "Snížit"
+msgstr "&Snížit"
 
 msgctxt "ID_VOLUME_MUTE"
 msgid "&Mute"
-msgstr "Ztlumit"
+msgstr "Z&tlumit"
 
 msgctxt "POPUP"
 msgid "Af&ter Playback"
@@ -714,7 +715,7 @@ msgstr "Žádná &akce"
 
 msgctxt "ID_AFTERPLAYBACK_PLAYNEXT"
 msgid "Play &next file in the folder"
-msgstr "Přehrát &další soubor v adresáři"
+msgstr "Přehrát &další soubor ve složce"
 
 msgctxt "ID_AFTERPLAYBACK_MONITOROFF"
 msgid "Turn off the &monitor"
@@ -726,7 +727,7 @@ msgstr "&Ukončit přehrávač"
 
 msgctxt "ID_AFTERPLAYBACK_STANDBY"
 msgid "&Stand By"
-msgstr "Pohotovostní režim"
+msgstr "&Pohotovostní režim"
 
 msgctxt "ID_AFTERPLAYBACK_HIBERNATE"
 msgid "&Hibernate"
@@ -734,15 +735,15 @@ msgstr "&Hibernace"
 
 msgctxt "ID_AFTERPLAYBACK_SHUTDOWN"
 msgid "Shut&down"
-msgstr "Vypnout počítač"
+msgstr "&Vypnout počítač"
 
 msgctxt "ID_AFTERPLAYBACK_LOGOFF"
 msgid "Log &Off"
-msgstr "Odhlásit uživatele"
+msgstr "Odhlásit uživa&tele"
 
 msgctxt "ID_AFTERPLAYBACK_LOCK"
 msgid "&Lock"
-msgstr "Uzamknout počítač"
+msgstr "U&zamknout počítač"
 
 msgctxt "POPUP"
 msgid "&Navigate"
@@ -762,31 +763,31 @@ msgstr "Přejít &na..."
 
 msgctxt "ID_NAVIGATE_TITLEMENU"
 msgid "&Title Menu"
-msgstr "Úvodní nabídka"
+msgstr "Ú&vodní nabídka"
 
 msgctxt "ID_NAVIGATE_ROOTMENU"
 msgid "&Root Menu"
-msgstr "Hlavní nabídka"
+msgstr "&Hlavní nabídka"
 
 msgctxt "ID_NAVIGATE_SUBPICTUREMENU"
 msgid "&Subtitle Menu"
-msgstr "Nabídka titulků"
+msgstr "Nabídka &titulků"
 
 msgctxt "ID_NAVIGATE_AUDIOMENU"
 msgid "&Audio Menu"
-msgstr "Nabídka zvukových stop"
+msgstr "Nabídka &zvukových stop"
 
 msgctxt "ID_NAVIGATE_ANGLEMENU"
 msgid "An&gle Menu"
-msgstr "Nabídka úhlů pohledu kamery"
+msgstr "Nabídka úhlů pohledu &kamery"
 
 msgctxt "ID_NAVIGATE_CHAPTERMENU"
 msgid "&Chapter Menu"
-msgstr "Nabídka kapitol"
+msgstr "Nabídka kap&itol"
 
 msgctxt "ID_FAVORITES"
 msgid "F&avorites"
-msgstr "Oblíbené"
+msgstr "Oblíb&ené"
 
 msgctxt "POPUP"
 msgid "&Help"
@@ -802,15 +803,15 @@ msgstr "Vyhledat &aktualizace"
 
 msgctxt "ID_HELP_SHOWCOMMANDLINESWITCHES"
 msgid "&Command Line Switches"
-msgstr "&Parametry příkazového řádku"
+msgstr "&Přepínače příkazového řádku"
 
 msgctxt "ID_HELP_TOOLBARIMAGES"
 msgid "Download &Toolbar Images"
-msgstr "Vzhledy panelu tlačítek"
+msgstr "&Vzhledy panelu tlačítek"
 
 msgctxt "ID_HELP_DONATE"
 msgid "&Donate"
-msgstr "Zaslat dar"
+msgstr "Zaslat da&r"
 
 msgctxt "ID_HELP_ABOUT"
 msgid "&About..."

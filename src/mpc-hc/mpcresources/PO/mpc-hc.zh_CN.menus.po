@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-11-27 17:46+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/mpchc/teams/106126/zh_CN/)\n"
 "MIME-Version: 1.0\n"
@@ -28,23 +28,23 @@ msgstr "文件(&F)"
 
 msgctxt "ID_FILE_OPENQUICK"
 msgid "&Quick Open File..."
-msgstr "快速打开文件(&Q)..."
+msgstr "快速打开文件(&Q)…"
 
 msgctxt "ID_FILE_OPENMEDIA"
 msgid "&Open File/URL..."
-msgstr "打开文件(&O)..."
+msgstr "打开文件/URL(&O)…"
 
 msgctxt "ID_FILE_OPENDVDBD"
 msgid "Open &DVD/BD..."
-msgstr "打开 DVD/BD(&D)..."
+msgstr "打开 DVD/BD(&D)…"
 
 msgctxt "ID_FILE_OPENDEVICE"
 msgid "Open De&vice..."
-msgstr "打开设备(&V)..."
+msgstr "打开设备(&V)…"
 
 msgctxt "ID_FILE_OPENDIRECTORY"
 msgid "Open Dir&ectory..."
-msgstr "打开目录(&E)..."
+msgstr "打开目录(&E)…"
 
 msgctxt "ID_FILE_OPENDISC"
 msgid "O&pen Disc"
@@ -60,15 +60,15 @@ msgstr "关闭(&C)"
 
 msgctxt "ID_FILE_SAVE_COPY"
 msgid "&Save a Copy..."
-msgstr "保存副本(&S)..."
+msgstr "保存副本(&S)…"
 
 msgctxt "ID_FILE_SAVE_IMAGE"
 msgid "Save &Image..."
-msgstr "保存图像(&I)..."
+msgstr "保存图像(&I)…"
 
 msgctxt "ID_FILE_SAVE_THUMBNAILS"
 msgid "Save &Thumbnails..."
-msgstr "保存缩略图(&T)..."
+msgstr "保存缩略图(&T)…"
 
 msgctxt "POPUP"
 msgid "S&ubtitles"
@@ -76,15 +76,15 @@ msgstr "字幕(&U)"
 
 msgctxt "ID_FILE_SUBTITLES_LOAD"
 msgid "&Load Subtitles..."
-msgstr "载入字幕(&L)..."
+msgstr "加载字幕(&L)…"
 
 msgctxt "ID_FILE_SUBTITLES_SAVE"
 msgid "Save S&ubtitles..."
-msgstr "保存字幕(&U)..."
+msgstr "保存字幕(&U)…"
 
 msgctxt "ID_FILE_SUBTITLES_DOWNLOAD"
 msgid "&Download Subtitles..."
-msgstr "下载字幕(&D)..."
+msgstr "下载字幕(&D)…"
 
 msgctxt "ID_FILE_PROPERTIES"
 msgid "P&roperties"
@@ -144,7 +144,7 @@ msgstr "导航(&V)"
 
 msgctxt "POPUP"
 msgid "&Presets..."
-msgstr "预设布局(&P)..."
+msgstr "预设(&P)…"
 
 msgctxt "ID_VIEW_PRESETS_MINIMAL"
 msgid "&Minimal"
@@ -528,7 +528,7 @@ msgstr "仅播放视频时(&V)"
 
 msgctxt "ID_VIEW_OPTIONS"
 msgid "&Options..."
-msgstr "选项(&O)..."
+msgstr "选项(&O)…"
 
 msgctxt "POPUP"
 msgid "&Play"
@@ -760,7 +760,7 @@ msgstr "下一个(&N)"
 
 msgctxt "ID_NAVIGATE_GOTO"
 msgid "&Go To..."
-msgstr "转到(&G)..."
+msgstr "转到(&G)…"
 
 msgctxt "ID_NAVIGATE_TITLEMENU"
 msgid "&Title Menu"
@@ -816,4 +816,4 @@ msgstr "捐赠(&D)"
 
 msgctxt "ID_HELP_ABOUT"
 msgid "&About..."
-msgstr "关于(&A)..."
+msgstr "关于(&A)…"
