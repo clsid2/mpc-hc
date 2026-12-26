@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-11-27 17:46+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: Chinese (China) (https://app.transifex.com/mpchc/teams/106126/zh_CN/)\n"
 "MIME-Version: 1.0\n"
@@ -140,7 +140,7 @@ msgstr "按住 Shift 键点击可立即生效"
 
 msgctxt "IDD_GOTO_DLG_CAPTION"
 msgid "Go To..."
-msgstr "转到..."
+msgstr "转到…"
 
 msgctxt "IDD_GOTO_DLG_IDC_STATIC"
 msgid ""
@@ -178,15 +178,15 @@ msgctxt "IDD_OPEN_DLG_IDC_STATIC2"
 msgid ""
 "Type the address of a movie or audio file (on the Internet or your computer)"
 " and the player will open it for you."
-msgstr "输入视频/音频文件地址（网络或本地），播放器将自动播放。"
+msgstr "输入电影或音频文件的地址（在互联网或您的计算机上），播放器将为您打开它。"
 
 msgctxt "IDD_OPEN_DLG_IDC_STATIC3"
 msgid "Open:"
-msgstr "打开:"
+msgstr "打开："
 
 msgctxt "IDD_OPEN_DLG_IDC_BUTTON1"
 msgid "Browse..."
-msgstr "浏览..."
+msgstr "浏览…"
 
 msgctxt "IDD_OPEN_DLG_IDC_STATIC1"
 msgid "Dub:"
@@ -194,7 +194,7 @@ msgstr "配音:"
 
 msgctxt "IDD_OPEN_DLG_IDC_BUTTON2"
 msgid "Browse..."
-msgstr "浏览..."
+msgstr "浏览…"
 
 msgctxt "IDD_OPEN_DLG_IDC_CHECK1"
 msgid "Add to playlist without opening"
@@ -327,7 +327,7 @@ msgstr "记住文件的播放位置"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_DVD_POS"
 msgid "Remember DVD position"
-msgstr "记住DVD的播放位置"
+msgstr "记住 DVD 的播放位置"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK6"
 msgid "Remember last window position"
@@ -343,7 +343,7 @@ msgstr "记住画面的平移缩放"
 
 msgctxt "IDD_PPAGEDVD_IDC_STATIC"
 msgid "\"Open DVD/BD\" behavior"
-msgstr "\"打开 DVD/BD\" 行为"
+msgstr "“打开 DVD/BD”行为"
 
 msgctxt "IDD_PPAGEDVD_IDC_RADIO1"
 msgid "Prompt for location"
@@ -355,7 +355,7 @@ msgstr "总是打开默认的位置:"
 
 msgctxt "IDD_PPAGEDVD_IDC_STATIC"
 msgid "Preferred language for DVD"
-msgstr "DVD首选语言"
+msgstr "DVD 首选语言"
 
 msgctxt "IDD_PPAGEDVD_IDC_RADIO3"
 msgid "Menu"
@@ -679,7 +679,7 @@ msgstr "快速定位 (按关键帧)"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON1"
 msgid "Add Filter..."
-msgstr "添加滤镜..."
+msgstr "添加滤镜…"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON2"
 msgid "Remove"
@@ -707,11 +707,11 @@ msgstr "下"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON5"
 msgid "Add Media Type..."
-msgstr "添加媒体类型..."
+msgstr "添加媒体类型…"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON6"
 msgid "Add Sub Type..."
-msgstr "添加子类..."
+msgstr "添加子类型…"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON7"
 msgid "Delete"
@@ -799,7 +799,7 @@ msgstr "整理收藏夹"
 
 msgctxt "IDD_FAVORGANIZE_IDC_BUTTON5"
 msgid "Browse..."
-msgstr ""
+msgstr "浏览…"
 
 msgctxt "IDD_FAVORGANIZE_IDC_BUTTON1"
 msgid "Rename"
@@ -905,7 +905,7 @@ msgstr "关闭"
 
 msgctxt "IDD_SAVE_DLG_CAPTION"
 msgid "Saving..."
-msgstr "正在保存..."
+msgstr "正在保存…"
 
 msgctxt "IDD_SAVE_DLG_IDCANCEL"
 msgid "Cancel"
@@ -917,7 +917,7 @@ msgstr "选择滤镜"
 
 msgctxt "IDD_ADDREGFILTER_IDC_BUTTON1"
 msgid "Browse..."
-msgstr "浏览..."
+msgstr "浏览…"
 
 msgctxt "IDD_ADDREGFILTER_IDOK"
 msgid "OK"
@@ -965,7 +965,7 @@ msgstr "不透明框"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_CHECK_ROUNDEDBOX"
 msgid "Rounded corners"
-msgstr ""
+msgstr "圆角"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC5"
 msgid "Width"
@@ -1111,7 +1111,7 @@ msgstr "外部:"
 
 msgctxt "IDD_PPAGELOGO_IDC_BUTTON2"
 msgid "Browse..."
-msgstr "浏览..."
+msgstr "浏览…"
 
 msgctxt "IDD_PPAGEOUTPUT_IDC_STATIC"
 msgid "Video Renderer"
@@ -1131,7 +1131,7 @@ msgstr "监听端口:"
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_STATIC1"
 msgid "Launch in web browser..."
-msgstr "在 web 浏览器中打开..."
+msgstr "在网络浏览器中启动…"
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_CHECK3"
 msgid "Enable compression"
@@ -1155,11 +1155,11 @@ msgstr "服务页面来自: "
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_BUTTON1"
 msgid "Browse..."
-msgstr "浏览..."
+msgstr "浏览…"
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_BUTTON2"
 msgid "Deploy..."
-msgstr "部署..."
+msgstr "部署…"
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_STATIC"
 msgid "Default page:"
@@ -1199,7 +1199,7 @@ msgstr "搜索"
 
 msgctxt "IDD_FILEPROPRES_IDC_BUTTON1"
 msgid "Save As..."
-msgstr "另存为..."
+msgstr "另存为…"
 
 msgctxt "IDD_PPAGEMISC_IDC_STATIC"
 msgid "Update check"
@@ -1531,7 +1531,7 @@ msgstr "忽略内嵌字幕"
 
 msgctxt "IDD_PPAGESUBMISC_IDC_STATIC"
 msgid "Autoload paths"
-msgstr "自动载入路径"
+msgstr "自动加载路径"
 
 msgctxt "IDD_PPAGESUBMISC_IDC_BUTTON1"
 msgid "Reset"
@@ -1607,7 +1607,7 @@ msgstr "着色器预设"
 
 msgctxt "IDD_PPAGESHADERS_IDC_BUTTON3"
 msgid "Load"
-msgstr "载入"
+msgstr "加载"
 
 msgctxt "IDD_PPAGESHADERS_IDC_BUTTON4"
 msgid "Save"

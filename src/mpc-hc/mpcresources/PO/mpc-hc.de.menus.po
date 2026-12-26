@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-11-27 17:46+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: German (https://app.transifex.com/mpchc/teams/106126/de/)\n"
 "MIME-Version: 1.0\n"
@@ -94,7 +94,7 @@ msgstr "&Eigenschaften"
 
 msgctxt "ID_FILE_OPEN_LOCATION"
 msgid "Open File &Location"
-msgstr "Dateispeicherort öffnen"
+msgstr "Dateispeicher&ort öffnen"
 
 msgctxt "ID_FILE_EXIT"
 msgid "E&xit"
@@ -586,7 +586,7 @@ msgstr "0,25 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_050"
 msgid "0.50 x"
-msgstr "0,50 x"
+msgstr "&0,50 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_075"
 msgid "0.75 x"
@@ -598,7 +598,7 @@ msgstr "0,90 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_100"
 msgid "1.00 x"
-msgstr "1,00 x"
+msgstr "&1,00 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_110"
 msgid "1.10 x"
@@ -618,23 +618,23 @@ msgstr "1,75 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_200"
 msgid "2.00 x"
-msgstr "2,00 x"
+msgstr "&2,00 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_300"
 msgid "3.00 x"
-msgstr "3,00 x"
+msgstr "&3,00 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_400"
 msgid "4.00 x"
-msgstr "4,00 x"
+msgstr "&4,00 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_600"
 msgid "6.00 x"
-msgstr "6,00 x"
+msgstr "&6,00 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_800"
 msgid "8.00 x"
-msgstr "8,00 x"
+msgstr "&8,00 x"
 
 msgctxt "ID_PLAY_PLAYBACKRATE_FPS23"
 msgid "23.976 fps"
@@ -662,7 +662,7 @@ msgstr "Geschwindigkeit e&rhöhen"
 
 msgctxt "ID_PLAY_RESETRATE"
 msgid "R&eset Rate"
-msgstr "Tempo &zurücksetzen"
+msgstr "Geschwindigkeit &zurücksetzen"
 
 msgctxt "ID_FILTERS"
 msgid "&Filters"

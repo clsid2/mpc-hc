@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MPC-HC\n"
 "POT-Creation-Date: 2026-07-18 21:00:08+0000\n"
-"PO-Revision-Date: 2026-11-27 17:46+0000\n"
+"PO-Revision-Date: 2026-12-26 05:53+0000\n"
 "Last-Translator: Transifex sync (Studio)\n"
 "Language-Team: Japanese (https://app.transifex.com/mpchc/teams/106126/ja/)\n"
 "MIME-Version: 1.0\n"
@@ -23,7 +23,7 @@ msgstr ""
 
 msgctxt "IDD_SELECTMEDIATYPE_CAPTION"
 msgid "Select Media Type"
-msgstr "メディア タイプを選択"
+msgstr "メディアタイプを選択"
 
 msgctxt "IDD_SELECTMEDIATYPE_IDOK"
 msgid "OK"
@@ -67,11 +67,11 @@ msgstr "プレビュー"
 
 msgctxt "IDD_CAPTURE_DLG_IDC_STATIC"
 msgid "V/A Buffers:"
-msgstr "V/A バッファ:"
+msgstr "V/Aバッファ："
 
 msgctxt "IDD_CAPTURE_DLG_IDC_CHECK5"
 msgid "Audio to wav"
-msgstr "音声: WAV 形式"
+msgstr "音声：WAV形式"
 
 msgctxt "IDD_CAPTURE_DLG_IDC_BUTTON2"
 msgid "Record"
@@ -79,7 +79,7 @@ msgstr "開始"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_CHECK2"
 msgid "Enable built-in audio switcher filter (requires restart)"
-msgstr "内蔵オーディオ スイッチャー フィルターを有効にする (再起動が必要)"
+msgstr "内蔵オーディオスイッチャーフィルターを有効にする（再起動が必要）"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_CHECK5"
 msgid "Normalize"
@@ -87,7 +87,7 @@ msgstr "音量の正規化"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC4"
 msgid "Max amplification:"
-msgstr "最大増幅:"
+msgstr "最大増幅："
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC5"
 msgid "%"
@@ -95,19 +95,19 @@ msgstr "%"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_CHECK6"
 msgid "Regain volume"
-msgstr "音量を回復する"
+msgstr "音量の自動復帰"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC6"
 msgid "Boost:"
-msgstr "ブースト:"
+msgstr "ブースト："
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC7"
 msgid "ReplayGain:"
-msgstr "リプレイゲイン:"
+msgstr "リプレイゲイン："
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC8"
 msgid "Preamp (dB):"
-msgstr "プリアンプ (dB):"
+msgstr "プリアンプ（dB）："
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_CHECK7"
 msgid "Prevent clipping"
@@ -115,15 +115,15 @@ msgstr "クリッピングを防ぐ"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_CHECK4"
 msgid "Audio time shift (ms):"
-msgstr "音声のタイム シフト (ミリ秒):"
+msgstr "音声のタイムシフト（ミリ秒）："
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_CHECK1"
 msgid "Enable custom channel mapping"
-msgstr "カスタム チャンネル マッピングを有効にする"
+msgstr "カスタムチャンネルマッピングを有効にする"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC_CM1"
 msgid "Speaker configuration for"
-msgstr "入力スピーカーの設定:"
+msgstr "入力スピーカーの設定："
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC_CM2"
 msgid "input channels:"
@@ -131,7 +131,7 @@ msgstr "チャンネル"
 
 msgctxt "IDD_PPAGEAUDIOSWITCHER_IDC_STATIC_CM3"
 msgid "Hold shift for immediate changes when clicking something"
-msgstr "Shift キーを押したままクリックすると、即座に変更されます"
+msgstr "Shiftキーを押したままクリックすると、即座に変更されます"
 
 msgctxt "IDD_GOTO_DLG_CAPTION"
 msgid "Go To..."
@@ -155,7 +155,7 @@ msgctxt "IDD_GOTO_DLG_IDC_STATIC"
 msgid ""
 "Enter two numbers to jump to a specified frame, the first is the frame "
 "number, the second is the frame rate."
-msgstr "指定フレームにジャンプするには、フレーム番号、フレーム レートの順に 2 つの数値を入力してください。"
+msgstr "指定フレームにジャンプするには、フレーム番号、フレームレートの順に2つの数値を入力してください。"
 
 msgctxt "IDD_GOTO_DLG_IDC_STATIC"
 msgid "Frame"
@@ -173,11 +173,11 @@ msgctxt "IDD_OPEN_DLG_IDC_STATIC2"
 msgid ""
 "Type the address of a movie or audio file (on the Internet or your computer)"
 " and the player will open it for you."
-msgstr "再生したい動画やオーディオ ファイルのアドレス (URL またはコンピューター内の場所) を入力してください。プレーヤーで開きます。"
+msgstr "インターネット上やPC内にあるビデオ・オーディオファイルのアドレスを入力すると、そのファイルを開きます。"
 
 msgctxt "IDD_OPEN_DLG_IDC_STATIC3"
 msgid "Open:"
-msgstr "開く:"
+msgstr "開く："
 
 msgctxt "IDD_OPEN_DLG_IDC_BUTTON1"
 msgid "Browse..."
@@ -185,7 +185,7 @@ msgstr "参照..."
 
 msgctxt "IDD_OPEN_DLG_IDC_STATIC1"
 msgid "Dub:"
-msgstr "副音声:"
+msgstr "副音声："
 
 msgctxt "IDD_OPEN_DLG_IDC_BUTTON2"
 msgid "Browse..."
@@ -210,11 +210,11 @@ msgstr "バージョン情報"
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid ""
 "This program is freeware and released under the GNU General Public License."
-msgstr "このプログラムはフリーウェアであり、GNU 一般公衆利用許諾書 (GPL) に基づいて配布されます。"
+msgstr "このプログラムはフリーウェアであり、GNU一般公衆利用許諾書（GPL）に基づいて配布されます。"
 
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid "English translation made by MPC-HC Team"
-msgstr "日本語訳は Transifex の Japanese 翻訳チームが作成します"
+msgstr "日本語訳はTransifexのJapanese翻訳チームが作成しました"
 
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid "Build information"
@@ -222,23 +222,23 @@ msgstr "ビルド情報"
 
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid "Version:"
-msgstr "バージョン:"
+msgstr "バージョン："
 
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid "Build date:"
-msgstr "ビルドの日付:"
+msgstr "ビルド日："
 
 msgctxt "IDD_ABOUTBOX_IDC_LAVFILTERS_VERSION"
 msgid "Not used"
-msgstr "使用されていません"
+msgstr "未使用"
 
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid "Operating system"
-msgstr "オペレーティング システム"
+msgstr "オペレーティングシステム"
 
 msgctxt "IDD_ABOUTBOX_IDC_STATIC"
 msgid "Name:"
-msgstr "システム名:"
+msgstr "システム名："
 
 msgctxt "IDD_ABOUTBOX_IDC_BUTTON1"
 msgid "Copy to clipboard"
@@ -255,22 +255,22 @@ msgstr "開くオプション"
 msgctxt "IDD_PPAGEPLAYER_IDC_RADIO1"
 msgid "Use the same player for each media file"
 msgstr ""
-"すべてのメディア ファイルを同じ\n"
+"すべてのメディアファイルを同じ\n"
 "プレーヤーで開く"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_RADIO2"
 msgid "Open a new player for each media file played"
 msgstr ""
-"再生するメディア ファイルごとに\n"
+"再生するメディアファイルごとに\n"
 "新規プレーヤーを開く"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_STATIC"
 msgid "Title bar"
-msgstr "タイトル バー"
+msgstr "タイトルバー"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_RADIO3"
 msgid "Display full path"
-msgstr "フル パスを表示する"
+msgstr "フルパスを表示する"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_RADIO4"
 msgid "File name only"
@@ -282,7 +282,7 @@ msgstr "プログラム名のみ"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK13"
 msgid "Replace file name with title"
-msgstr "ファイル名をタイトルに置換する"
+msgstr "ファイル名をタイトルに置き換える"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_STATIC"
 msgid "Other"
@@ -290,19 +290,19 @@ msgstr "その他"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK3"
 msgid "Tray icon"
-msgstr "タスク トレイ アイコン"
+msgstr "タスクトレイアイコン"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK8"
 msgid "Store settings in .ini file"
-msgstr "設定を .ini ファイルに保存する"
+msgstr "設定を.iniファイルに保存する"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK10"
 msgid "Disable \"Open Disc\" menu"
-msgstr "「ディスクを開く」 のメニューを無効にする"
+msgstr "「ディスクを開く」メニューを無効にする"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK9"
 msgid "Process priority above normal"
-msgstr "プロセスの優先度を 通常以上 にする"
+msgstr "プロセスの優先度を「通常以上」にする"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK14"
 msgid "Enable cover-art support"
@@ -326,7 +326,7 @@ msgstr "ファイルの再生位置を記憶する"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_DVD_POS"
 msgid "Remember DVD position"
-msgstr "DVD の再生位置を記憶する"
+msgstr "DVDの再生位置を記憶する"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK6"
 msgid "Remember last window position"
@@ -334,7 +334,7 @@ msgstr "終了時のウィンドウの位置を記憶する"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK7"
 msgid "Remember last window size"
-msgstr "終了時のウィンドウ サイズを記憶する"
+msgstr "終了時のウィンドウサイズを記憶する"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK11"
 msgid "Remember last Pan && Scan Zoom"
@@ -342,7 +342,7 @@ msgstr "終了時のパン＆スキャンのズーム率を記憶する"
 
 msgctxt "IDD_PPAGEDVD_IDC_STATIC"
 msgid "\"Open DVD/BD\" behavior"
-msgstr "「DVD/BD を開く」 の挙動"
+msgstr "「DVD/BDを開く」の動作"
 
 msgctxt "IDD_PPAGEDVD_IDC_RADIO1"
 msgid "Prompt for location"
@@ -350,11 +350,11 @@ msgstr "場所を確認する"
 
 msgctxt "IDD_PPAGEDVD_IDC_RADIO2"
 msgid "Always open the default location:"
-msgstr "常に既定の場所を開く:"
+msgstr "常に既定の場所を開く："
 
 msgctxt "IDD_PPAGEDVD_IDC_STATIC"
 msgid "Preferred language for DVD"
-msgstr "DVD 用の優先言語"
+msgstr "DVD用の優先言語"
 
 msgctxt "IDD_PPAGEDVD_IDC_RADIO3"
 msgid "Menu"
@@ -374,7 +374,7 @@ msgstr "追加の設定"
 
 msgctxt "IDD_PPAGEDVD_IDC_CHECK2"
 msgid "Allow closed captions in \"Line 21 Decoder\""
-msgstr "「Line 21 Decoder」 でクローズド キャプションを許可する"
+msgstr "「Line 21 Decoder」でクローズドキャプションを許可する"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "Audio"
@@ -410,7 +410,7 @@ msgstr "コントロール"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC5"
 msgid "Volume step:"
-msgstr "音量調節の刻み幅:"
+msgstr "音量調節の刻み幅："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "%"
@@ -418,7 +418,7 @@ msgstr "%"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC6"
 msgid "Speed step:"
-msgstr "速度調節の刻み幅:"
+msgstr "速度調節の刻み幅："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "Playback"
@@ -438,7 +438,7 @@ msgstr "回"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC7"
 msgid "Repeat mode:"
-msgstr "リピート モード:"
+msgstr "リピートモード："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "After Playback"
@@ -450,23 +450,23 @@ msgstr "ズーム率と配置"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_CHECK5"
 msgid "Auto-zoom:"
-msgstr "自動ズーム:"
+msgstr "自動ズーム："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC2"
 msgid "Auto fit factor:"
-msgstr "自動調整の倍率:"
+msgstr "自動調整の倍率："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "min %"
-msgstr "最小 %"
+msgstr "最小%"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "max %"
-msgstr "最大 %"
+msgstr "最大%"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC4"
 msgid "Vertical Alignment:"
-msgstr "垂直方向の配置:"
+msgstr "垂直方向の配置："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "Default track preference"
@@ -474,11 +474,11 @@ msgstr "既定のトラックの優先順位"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC8"
 msgid "Subtitles:"
-msgstr "字幕:"
+msgstr "字幕："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC9"
 msgid "Audio:"
-msgstr "音声:"
+msgstr "音声："
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_CHECK4"
 msgid "Allow overriding external splitter choice"
@@ -486,11 +486,11 @@ msgstr "外部スプリッターでの選択の上書きを許可する"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_STATIC"
 msgid "Open settings"
-msgstr "開くの設定"
+msgstr "開く際の設定"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_CHECK7"
 msgid "Use worker thread to construct the filter graph"
-msgstr "ワーカー スレッドを使用してフィルター グラフを作成する"
+msgstr "ワーカースレッドを使用してフィルターグラフを作成する"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_CHECK6"
 msgid "Report pins which fail to render"
@@ -498,7 +498,7 @@ msgstr "レンダリングに失敗したピンを報告する"
 
 msgctxt "IDD_PPAGEPLAYBACK_IDC_CHECK2"
 msgid "Auto-load audio files"
-msgstr "オーディオ ファイルを自動で読み込む"
+msgstr "オーディオファイルを自動で読み込む"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_CHECK3"
 msgid "Override placement"
@@ -506,7 +506,7 @@ msgstr "配置を強制的に指定する"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC1"
 msgid "Horizontal:"
-msgstr "水平方向:"
+msgstr "水平方向："
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC2"
 msgid "%"
@@ -514,7 +514,7 @@ msgstr "%"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC3"
 msgid "Vertical:"
-msgstr "垂直方向:"
+msgstr "垂直方向："
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC4"
 msgid "%"
@@ -522,7 +522,7 @@ msgstr "%"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC"
 msgid "Delay step"
-msgstr "遅延のステップ"
+msgstr "遅延の刻み幅"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC"
 msgid "ms"
@@ -530,15 +530,15 @@ msgstr "ミリ秒"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC"
 msgid "Texture settings (open the video again to see the changes)"
-msgstr "テクスチャの設定 (変更を有効にするにはビデオを開き直してください)"
+msgstr "テクスチャの設定（変更を有効にするにはビデオを開き直してください）"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC9"
 msgid "Sub pictures to buffer:"
-msgstr "先読みサブ ピクチャー数:"
+msgstr "サブピクチャのバッファ数："
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC21"
 msgid "Maximum texture resolution:"
-msgstr "テクスチャの最大解像度:"
+msgstr "テクスチャの最大解像度："
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_CHECK_NO_SUB_ANIM"
 msgid "Never animate the subtitles"
@@ -550,19 +550,19 @@ msgstr "アニメーションの"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC6"
 msgid "% of the animation"
-msgstr "% で表示する"
+msgstr "%で表示する"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC7"
 msgid "Animate at"
-msgstr "ビデオのフレーム レートの"
+msgstr "ビデオのフレームレートの"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC8"
 msgid "% of the video frame rate"
-msgstr "% でアニメーション化する"
+msgstr "%でアニメーション化する"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_CHECK_ALLOW_DROPPING_SUBPIC"
 msgid "Allow dropping some subpictures if the queue is running late"
-msgstr "キューが遅れている場合に、サブピクチャーの欠落を許可する"
+msgstr "キューが遅れている場合に、サブピクチャの欠落を許可する"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC"
 msgid "Renderer Layout"
@@ -570,7 +570,7 @@ msgstr "レンダラーのレイアウト"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_CHECK_SUB_AR_COMPENSATION"
 msgid "Apply aspect ratio compensation for anamorphic videos"
-msgstr "アナモルフィック ビデオに縦横比の補正を適用する"
+msgstr "アナモルフィックビデオに縦横比の補正を適用する"
 
 msgctxt "IDD_PPAGESUBTITLES_IDC_STATIC"
 msgid "Warning"
@@ -581,8 +581,7 @@ msgid ""
 "If you override and enable fullscreen antialiasing somewhere at your "
 "videocard's settings, subtitles aren't going to look any better but it will "
 "surely eat your CPU."
-msgstr ""
-"字幕の配置を強制的に指定して、ビデオカードの設定で全画面アンチエイリアスを有効にしても、字幕はまったく綺麗にならず、CPU を余計に消費するだけです。"
+msgstr "ビデオカードの設定で全画面アンチエイリアスを強制的に有効にしても、字幕がより綺麗になるわけではなく、確実にCPUを消費するだけです。"
 
 msgctxt "IDD_PPAGEFORMATS_IDC_STATIC2"
 msgid "File extensions"
@@ -614,11 +613,11 @@ msgstr "既定のプログラムに設定(&D)"
 
 msgctxt "IDD_PPAGEFORMATS_IDC_STATIC"
 msgid "Explorer Context Menu"
-msgstr "エクスプローラーのコンテキスト メニュー"
+msgstr "エクスプローラーのコンテキストメニュー"
 
 msgctxt "IDD_PPAGEFORMATS_IDC_CHECK6"
 msgid "Directory"
-msgstr "ディレクトリ"
+msgstr "フォルダー"
 
 msgctxt "IDD_PPAGEFORMATS_IDC_CHECK7"
 msgid "Playlist"
@@ -642,11 +641,11 @@ msgstr "DVD"
 
 msgctxt "IDD_PPAGEFORMATS_IDC_CHECK3"
 msgid "Audio CD"
-msgstr "オーディオ CD"
+msgstr "オーディオCD"
 
 msgctxt "IDD_PPAGETWEAKS_IDC_STATIC"
 msgid "Jump distances (small, medium, large in ms)"
-msgstr "ジャンプの間隔 (小, 中, 大: ミリ秒単位)"
+msgstr "ジャンプの間隔（小、中、大：ミリ秒単位）"
 
 msgctxt "IDD_PPAGETWEAKS_IDC_BUTTON1"
 msgid "Default"
@@ -654,11 +653,11 @@ msgstr "既定"
 
 msgctxt "IDD_PPAGETWEAKS_IDC_CHECK3"
 msgid "Auto-hide the mouse pointer during playback in windowed mode"
-msgstr "ウィンドウ モードで再生中にマウス ポインターを自動で隠す"
+msgstr "ウィンドウモードで再生中にマウスポインターを自動で隠す"
 
 msgctxt "IDD_PPAGETWEAKS_IDC_CHECK_LCD"
 msgid "Enable Logitech LCD support (experimental)"
-msgstr "Logitech LCD サポートを有効にする (試験的)"
+msgstr "Logitech LCDサポートを有効にする（試験的）"
 
 msgctxt "IDD_PPAGETWEAKS_IDC_CHECK6"
 msgid ""
@@ -669,11 +668,11 @@ msgctxt "IDD_PPAGETWEAKS_IDC_CHECK7"
 msgid ""
 "Open previous/next file in folder on \"Skip back/forward\" when there is "
 "only one item in playlist"
-msgstr "プレイリストに項目が 1 つしかない場合、 「前へ/次へ」 でフォルダー内の前/次のファイルを開く"
+msgstr "プレイリストに項目が1つしかない場合、「前へ/次へ」でフォルダー内の前/次のファイルを開く"
 
 msgctxt "IDD_PPAGETWEAKS_IDC_FASTSEEK_CHECK"
 msgid "Fast seek (on keyframe)"
-msgstr "高速シーク (キーフレーム単位)"
+msgstr "高速シーク（キーフレーム単位）"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON1"
 msgid "Add Filter..."
@@ -693,7 +692,7 @@ msgstr "使用しない"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_RADIO3"
 msgid "Set merit:"
-msgstr "メリット値を設定:"
+msgstr "メリット値を設定："
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON3"
 msgid "Up"
@@ -705,11 +704,11 @@ msgstr "下へ"
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON5"
 msgid "Add Media Type..."
-msgstr "メディア タイプを追加..."
+msgstr "メディアタイプを追加..."
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON6"
 msgid "Add Sub Type..."
-msgstr "サブ タイプを追加..."
+msgstr "サブタイプを追加..."
 
 msgctxt "IDD_PPAGEEXTERNALFILTERS_IDC_BUTTON7"
 msgid "Delete"
@@ -721,47 +720,47 @@ msgstr "リストをリセット"
 
 msgctxt "IDD_FILEPROPDETAILS_IDC_STATIC"
 msgid "Type:"
-msgstr "ファイルの種類:"
+msgstr "ファイルの種類："
 
 msgctxt "IDD_FILEPROPDETAILS_IDC_STATIC"
 msgid "Size:"
-msgstr "サイズ:"
+msgstr "サイズ："
 
 msgctxt "IDD_FILEPROPDETAILS_IDC_STATIC"
 msgid "Media length:"
-msgstr "メディアの長さ:"
+msgstr "メディアの長さ："
 
 msgctxt "IDD_FILEPROPDETAILS_IDC_STATIC"
 msgid "Video size:"
-msgstr "ビデオのサイズ:"
+msgstr "ビデオのサイズ："
 
 msgctxt "IDD_FILEPROPDETAILS_IDC_STATIC"
 msgid "Created:"
-msgstr "作成日:"
+msgstr "作成日："
 
 msgctxt "IDD_FILEPROPCLIP_IDC_STATIC"
 msgid "Clip:"
-msgstr "タイトル:"
+msgstr "タイトル："
 
 msgctxt "IDD_FILEPROPCLIP_IDC_STATIC"
 msgid "Author:"
-msgstr "作成者:"
+msgstr "作成者："
 
 msgctxt "IDD_FILEPROPCLIP_IDC_STATIC"
 msgid "Copyright:"
-msgstr "著作権:"
+msgstr "著作権："
 
 msgctxt "IDD_FILEPROPCLIP_IDC_STATIC"
 msgid "Rating:"
-msgstr "評価:"
+msgstr "評価："
 
 msgctxt "IDD_FILEPROPCLIP_IDC_STATIC"
 msgid "Location:"
-msgstr "場所:"
+msgstr "場所："
 
 msgctxt "IDD_FILEPROPCLIP_IDC_STATIC"
 msgid "Description:"
-msgstr "説明:"
+msgstr "説明："
 
 msgctxt "IDD_FAVADD_CAPTION"
 msgid "Add Favorite"
@@ -769,7 +768,7 @@ msgstr "お気に入りに追加"
 
 msgctxt "IDD_FAVADD_IDC_STATIC1"
 msgid "Choose a name for your shortcut:"
-msgstr "ショートカットの名前を選択してください:"
+msgstr "ショートカットの名前を入力してください："
 
 msgctxt "IDD_FAVADD_IDC_CHECK1"
 msgid "Remember position"
@@ -777,7 +776,7 @@ msgstr "再生位置を記憶する"
 
 msgctxt "IDD_FAVADD_IDC_CHECK3"
 msgid "Remember A-B repeat marks"
-msgstr "A-B リピート マークを記憶します"
+msgstr "A-Bリピートマークを記憶する"
 
 msgctxt "IDD_FAVADD_IDC_CHECK2"
 msgid "Relative drive"
@@ -797,7 +796,7 @@ msgstr "お気に入りの整理"
 
 msgctxt "IDD_FAVORGANIZE_IDC_BUTTON5"
 msgid "Browse..."
-msgstr ""
+msgstr "参照..."
 
 msgctxt "IDD_FAVORGANIZE_IDC_BUTTON1"
 msgid "Rename"
@@ -829,7 +828,7 @@ msgstr "適用"
 
 msgctxt "IDD_PNSPRESET_DLG_CAPTION"
 msgid "PnS Frame Adjust Presets"
-msgstr "PnS フレーム調整プリセット"
+msgstr "PnSフレーム調整プリセット"
 
 msgctxt "IDD_PNSPRESET_DLG_IDC_BUTTON2"
 msgid "New"
@@ -861,19 +860,19 @@ msgstr "保存(&S)"
 
 msgctxt "IDD_PNSPRESET_DLG_IDC_STATIC2"
 msgid "Pos: 0.0 -> 1.0"
-msgstr "位置: 0.0 -> 1.0"
+msgstr "位置：0.0 -> 1.0"
 
 msgctxt "IDD_PNSPRESET_DLG_IDC_STATIC3"
 msgid "Zoom: 0.2 -> 3.0"
-msgstr "ズーム率: 0.2 -> 3.0"
+msgstr "ズーム率：0.2 -> 3.0"
 
 msgctxt "IDD_PPAGEACCELTBL_CAPTION"
 msgid "Shortcut Keys"
-msgstr "ショートカット キー"
+msgstr "ショートカットキー"
 
 msgctxt "IDD_PPAGEACCELTBL_IDC_CHECK2"
 msgid "Global Media Keys"
-msgstr "グローバル メディア キー"
+msgstr "グローバルメディアキー"
 
 msgctxt "IDD_PPAGEACCELTBL_IDC_BUTTON1"
 msgid "Select All"
@@ -892,11 +891,11 @@ msgid ""
 "MPC-HC could not render some of the pins in the graph, you may not have the "
 "needed codecs or filters installed on the system."
 msgstr ""
-"MPC-HC はグラフ内の一部のピンをレンダリングできませんでした。必要なコーデックやフィルターがシステムにインストールされていない可能性があります。"
+"MPC-HCはグラフ内の一部のピンをレンダリングできませんでした。必要なコーデックやフィルターがシステムにインストールされていない可能性があります。"
 
 msgctxt "IDD_MEDIATYPES_DLG_IDC_STATIC2"
 msgid "The following pin(s) failed to find a connectable filter:"
-msgstr "次のピンが接続可能なフィルターを見つけられませんでした:"
+msgstr "次のピンが接続可能なフィルターを見つけられませんでした："
 
 msgctxt "IDD_MEDIATYPES_DLG_IDOK"
 msgid "Close"
@@ -940,15 +939,15 @@ msgstr "文字間隔"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC2"
 msgid "Angle (z,°)"
-msgstr "回転角度 (°)"
+msgstr "回転角度（°）"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC3"
 msgid "Scale (x,%)"
-msgstr "横倍率 (%)"
+msgstr "横倍率（%）"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC4"
 msgid "Scale (y,%)"
-msgstr "縦倍率 (%)"
+msgstr "縦倍率（%）"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC"
 msgid "Border Style"
@@ -996,11 +995,11 @@ msgstr "下"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_CHECK_RELATIVETO"
 msgid "Position subtitles relative to the video frame"
-msgstr "ビデオ フレームを基準に字幕を配置する"
+msgstr "ビデオフレームを基準に字幕を配置する"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC"
 msgid "Colors && Transparency"
-msgstr "色と鮮明さ"
+msgstr "色と透明度"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC"
 msgid "0%"
@@ -1012,11 +1011,11 @@ msgstr "100%"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC"
 msgid "Primary"
-msgstr "色 1"
+msgstr "色1"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC"
 msgid "Secondary"
-msgstr "色 2"
+msgstr "色2"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC"
 msgid "Outline"
@@ -1028,23 +1027,23 @@ msgstr "影"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_CHECK1"
 msgid "Link alpha channels"
-msgstr "アルファ チャンネルを連動させる"
+msgstr "アルファチャンネルを連動させる"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC21"
 msgid "8-bit Character Set"
-msgstr "8-bit 文字セット"
+msgstr "8-bit文字セット"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC22"
 msgid "OpenType Language"
-msgstr "OpenType 言語"
+msgstr "OpenType言語"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_STATIC_LIBASS"
 msgid "Libass Options"
-msgstr "Libass のオプション"
+msgstr "Libassのオプション"
 
 msgctxt "IDD_PPAGESUBSTYLE_IDC_CHECK2"
 msgid "Use libass for SSA/ASS"
-msgstr "SSA/ASS 字幕に libass を使用する"
+msgstr "SSA/ASS字幕にlibassを使用する"
 
 msgctxt "IDD_PPAGEMOUSE_IDC_STATIC"
 msgid "Buttons"
@@ -1056,7 +1055,7 @@ msgstr "クリック"
 
 msgctxt "IDD_PPAGEMOUSE_IDC_STATIC"
 msgid "Double click"
-msgstr "ダブル クリック"
+msgstr "ダブルクリック"
 
 msgctxt "IDD_PPAGEMOUSE_IDC_STATIC"
 msgid "Right click"
@@ -1074,7 +1073,7 @@ msgstr "スタンドアロン版や代替フィルターを使用する場合は
 
 msgctxt "IDD_PPAGEINTERNALFILTERS_IDC_STATIC"
 msgid "Source Filters"
-msgstr "ソース フィルター"
+msgstr "ソースフィルター"
 
 msgctxt "IDD_PPAGEINTERNALFILTERS_IDC_STATIC"
 msgid "Transform Filters"
@@ -1082,7 +1081,7 @@ msgstr "変換フィルター"
 
 msgctxt "IDD_PPAGEINTERNALFILTERS_IDC_STATIC"
 msgid "Internal LAV Filters settings"
-msgstr "内部 LAV Filters の設定"
+msgstr "内部LAV Filtersの設定"
 
 msgctxt "IDD_PPAGEINTERNALFILTERS_IDC_SPLITTER_CONF"
 msgid "Splitter"
@@ -1090,23 +1089,23 @@ msgstr "スプリッター"
 
 msgctxt "IDD_PPAGEINTERNALFILTERS_IDC_VIDEO_DEC_CONF"
 msgid "Video decoder"
-msgstr "ビデオ デコーダー"
+msgstr "ビデオデコーダー"
 
 msgctxt "IDD_PPAGEINTERNALFILTERS_IDC_AUDIO_DEC_CONF"
 msgid "Audio decoder"
-msgstr "オーディオ デコーダー"
+msgstr "オーディオデコーダー"
 
 msgctxt "IDD_PPAGELOGO_IDC_CHECK1"
 msgid "Apply Monitor Color Profile"
-msgstr "モニター カラー プロファイルを適用する"
+msgstr "モニターカラープロファイルを適用する"
 
 msgctxt "IDD_PPAGELOGO_IDC_RADIO1"
 msgid "Internal:"
-msgstr "内部:"
+msgstr "内部："
 
 msgctxt "IDD_PPAGELOGO_IDC_RADIO2"
 msgid "External:"
-msgstr "外部:"
+msgstr "外部："
 
 msgctxt "IDD_PPAGELOGO_IDC_BUTTON2"
 msgid "Browse..."
@@ -1114,11 +1113,11 @@ msgstr "参照..."
 
 msgctxt "IDD_PPAGEOUTPUT_IDC_STATIC"
 msgid "Video Renderer"
-msgstr "ビデオ レンダラー"
+msgstr "ビデオレンダラー"
 
 msgctxt "IDD_PPAGEOUTPUT_IDC_STATIC"
 msgid "Audio Renderer"
-msgstr "オーディオ レンダラー"
+msgstr "オーディオレンダラー"
 
 msgctxt "IDD_PPAGEOUTPUT_IDC_STATIC"
 msgid "Subtitle Renderer"
@@ -1126,11 +1125,11 @@ msgstr "字幕レンダラー"
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_CHECK1"
 msgid "Listen on port:"
-msgstr "待機するポート:"
+msgstr "待機するポート："
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_STATIC1"
 msgid "Launch in web browser..."
-msgstr "ウェブ ブラウザーで開く..."
+msgstr "ウェブブラウザーで開く..."
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_CHECK3"
 msgid "Enable compression"
@@ -1150,7 +1149,7 @@ msgstr "デバッグ情報を表示する"
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_CHECK4"
 msgid "Serve pages from:"
-msgstr "サーバーのルート ディレクトリ:"
+msgstr "サーバーのルートディレクトリ："
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_BUTTON1"
 msgid "Browse..."
@@ -1162,11 +1161,11 @@ msgstr "展開..."
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_STATIC"
 msgid "Default page:"
-msgstr "既定のページ:"
+msgstr "既定のページ："
 
 msgctxt "IDD_PPAGEWEBSERVER_IDC_STATIC"
 msgid "CGI handlers: (.ext1=path1;.ext2=path2;...)"
-msgstr "CGI ハンドラー: (拡張子1=パス1; 拡張子2=パス2;...)"
+msgstr "CGIハンドラー：（.拡張子1=パス1;.拡張子2=パス2;...）"
 
 msgctxt "IDD_SUBTITLEDL_DLG_CAPTION"
 msgid "Download subtitles"
@@ -1210,7 +1209,7 @@ msgstr "更新を自動的に確認する"
 
 msgctxt "IDD_PPAGEMISC_IDC_STATIC5"
 msgid "Check every:"
-msgstr "確認する間隔:"
+msgstr "確認する間隔："
 
 msgctxt "IDD_PPAGEMISC_IDC_STATIC6"
 msgid "day(s)"
@@ -1218,7 +1217,7 @@ msgstr "日"
 
 msgctxt "IDD_PPAGEMISC_IDC_STATIC"
 msgid "Color controls"
-msgstr "カラー コントロール"
+msgstr "カラーコントロール"
 
 msgctxt "IDD_PPAGEMISC_IDC_COLOR_CONTROLS"
 msgid "Open"
@@ -1242,7 +1241,7 @@ msgstr "エクスポート"
 
 msgctxt "IDD_TUNER_SCAN_CAPTION"
 msgid "Tuner scan"
-msgstr "チューナー検出"
+msgstr "チューナースキャン"
 
 msgctxt "IDD_TUNER_SCAN_ID_START"
 msgid "Start"
@@ -1286,7 +1285,7 @@ msgstr "オフセットを使用する"
 
 msgctxt "IDD_TUNER_SCAN_IDC_STATIC"
 msgid "Symbol Rate"
-msgstr "シンボル レート"
+msgstr "シンボルレート"
 
 msgctxt "IDD_PPAGECAPTURE_IDC_STATIC"
 msgid "Default Device"
@@ -1318,11 +1317,11 @@ msgstr "地域"
 
 msgctxt "IDD_PPAGECAPTURE_IDC_STATIC"
 msgid "Digital settings (BDA)"
-msgstr "デジタルの設定 (BDA)"
+msgstr "デジタルの設定（BDA）"
 
 msgctxt "IDD_PPAGECAPTURE_IDC_STATIC4"
 msgid "Network Provider"
-msgstr "ネットワーク プロバイダー"
+msgstr "ネットワークプロバイダー"
 
 msgctxt "IDD_PPAGECAPTURE_IDC_STATIC5"
 msgid "Tuner"
@@ -1334,15 +1333,15 @@ msgstr "受信機"
 
 msgctxt "IDD_PPAGECAPTURE_IDC_PPAGECAPTURE_ST10"
 msgid "Channel switching approach:"
-msgstr "チャンネル切り替え方式:"
+msgstr "チャンネル切り替え方式："
 
 msgctxt "IDD_PPAGECAPTURE_IDC_PPAGECAPTURE_ST11"
 msgid "Rebuild filter graph"
-msgstr "フィルター グラフを再構築"
+msgstr "フィルターグラフを再構築"
 
 msgctxt "IDD_PPAGECAPTURE_IDC_PPAGECAPTURE_ST12"
 msgid "Stop filter graph"
-msgstr "フィルター グラフを停止"
+msgstr "フィルターグラフを停止"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC"
 msgid "Common"
@@ -1350,15 +1349,15 @@ msgstr "共通設定"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC"
 msgid "Resizer:"
-msgstr "リサイザー:"
+msgstr "リサイザー："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC"
 msgid "Surface:"
-msgstr "サーフェス:"
+msgstr "サーフェス："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_EVR_BUFFERS_TXT"
 msgid "EVR Buffers:"
-msgstr "EVR バッファ:"
+msgstr "EVRバッファ："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_RESETDEVICE"
 msgid "Reinitialize when changing display"
@@ -1370,15 +1369,15 @@ msgstr "コンパイル済みシェーダーをキャッシュする"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_FULLSCREEN_MONITOR_CHECK"
 msgid "D3D Fullscreen"
-msgstr "D3D フルスクリーン"
+msgstr "D3Dフルスクリーン"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_DSVMR9LOADMIXER"
 msgid "VMR-9 Mixer Mode"
-msgstr "VMR-9 ミキサー モード"
+msgstr "VMR-9ミキサーモード"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_D3D9DEVICE"
 msgid "Select D3D9 Render Device"
-msgstr "D3D9 レンダリング デバイスを選択する"
+msgstr "D3D9レンダリングデバイスを選択する"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_SYNC_GROUP"
 msgid "Sync Renderer"
@@ -1390,7 +1389,7 @@ msgstr "ビデオをディスプレイに同期する"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC1"
 msgid "Frequency adjustment:"
-msgstr "周波数調整:"
+msgstr "周波数調整："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_SYNCDISPLAY"
 msgid "Sync display to video"
@@ -1398,7 +1397,7 @@ msgstr "ディスプレイをビデオに同期する"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC2"
 msgid "Frequency adjustment:"
-msgstr "周波数調整:"
+msgstr "周波数調整："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC3"
 msgid "lines"
@@ -1414,7 +1413,7 @@ msgstr "最も近い垂直同期で表示する"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC5"
 msgid "Target sync offset:"
-msgstr "目標同期オフセット:"
+msgstr "目標同期オフセット："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC6"
 msgid "ms"
@@ -1422,7 +1421,7 @@ msgstr "ミリ秒"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC7"
 msgid "Control limits:"
-msgstr "調整制限:"
+msgstr "調整制限："
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC8"
 msgid "+/-"
@@ -1438,7 +1437,7 @@ msgstr "ファイルを開き直すと、変更が有効になります。"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_STATIC"
 msgid "More renderer settings are available in the Play menu"
-msgstr "その他のレンダラーの設定は再生メニューから利用可能です"
+msgstr "その他のレンダラー設定は再生メニューで利用できます"
 
 msgctxt "IDD_PPAGEVIDEORENDERER_IDC_RESET"
 msgid "Reset"
@@ -1450,11 +1449,11 @@ msgstr "全画面表示モニター"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_CHECK1"
 msgid "Launch files in fullscreen"
-msgstr "全画面表示でファイルを起動する"
+msgstr "全画面表示でファイルを開く"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_CHECK7"
 msgid "Allow separate control window"
-msgstr "個別の制御ウィンドウを許可する"
+msgstr "個別のコントロールウィンドウを許可する"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_CHECK5"
 msgid "Exit fullscreen at the end of playback"
@@ -1470,11 +1469,11 @@ msgstr "ミリ秒"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_CHECK6"
 msgid "Hide docked panels"
-msgstr "ドックされたパネルを隠す"
+msgstr "ドッキングパネルを隠す"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_CHECK2"
 msgid "Use autochange fullscreen monitor mode"
-msgstr "全画面表示時にモニター モードの自動変更を使用する"
+msgstr "全画面表示時にモニターモードの自動変更を使用する"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_BUTTON1"
 msgid "Add"
@@ -1502,7 +1501,7 @@ msgstr "秒"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_CHECK3"
 msgid "Apply default monitor mode on fullscreen exit"
-msgstr "全画面表示の解除時に既定のモニター モードを適用する"
+msgstr "全画面表示の解除時に既定のモニターモードを適用する"
 
 msgctxt "IDD_PPAGEFULLSCREEN_IDC_RESTORERESCHECK"
 msgid "Restore resolution on program exit"
@@ -1518,7 +1517,7 @@ msgstr "スキャン"
 
 msgctxt "IDD_PPAGESUBMISC_IDC_CHECK1"
 msgid "Prefer forced and/or default subtitles tracks"
-msgstr "強制字幕および/または既定の字幕を優先する"
+msgstr "強制字幕や既定の字幕トラックを優先する"
 
 msgctxt "IDD_PPAGESUBMISC_IDC_CHECK2"
 msgid "Prefer external subtitles over embedded subtitles"
@@ -1547,20 +1546,20 @@ msgstr "ローカルで見つからない場合は、字幕を自動的に検索
 msgctxt "IDD_PPAGESUBMISC_IDC_CHECK5"
 msgid ""
 "Prefer subtitles for hearing impaired (when indicated by subtitles provider)"
-msgstr "聴覚障害者用の字幕を優先する (字幕プロバイダーによって示された場合)"
+msgstr "聴覚障害者向けの字幕を優先する（字幕プロバイダーが指定している場合）"
 
 msgctxt "IDD_PPAGESUBMISC_IDC_STATIC1"
 msgid "Ignore files containing any of the following word(s):"
-msgstr "次の単語のいずれかを含むファイルを無視する:"
+msgstr "次の単語のいずれかを含むファイルを無視する："
 
 msgctxt "IDD_PPAGESUBMISC_IDC_STATIC2"
 msgid "Languages in order of preference:"
-msgstr "言語の優先順位:"
+msgstr "言語の優先順位："
 
 msgctxt "IDD_PPAGESUBMISC_IDC_CHECK_AUTOSAVE_ONLINE_SUBTITLE"
 msgid ""
 "Automatically save downloaded subtitles to the first autoload path folder"
-msgstr "ダウンロードした字幕を最初の自動読み込みパス フォルダーに自動的に保存する"
+msgstr "ダウンロードした字幕を最初の自動読み込みパスのフォルダーに自動で保存する"
 
 msgctxt "IDD_UPDATE_DIALOG_CAPTION"
 msgid "Update Checker"
@@ -1586,7 +1585,7 @@ msgstr "シェーダーには、ビデオのレンダリング処理に追加で
 
 msgctxt "IDD_PPAGESHADERS_IDC_BUTTON12"
 msgid "Add shader file"
-msgstr "シェーダー ファイルを追加"
+msgstr "シェーダーファイルを追加"
 
 msgctxt "IDD_PPAGESHADERS_IDC_BUTTON13"
 msgid "Remove"
@@ -1602,7 +1601,7 @@ msgstr "リサイズ後のシェーダーに追加"
 
 msgctxt "IDD_PPAGESHADERS_IDC_STATIC"
 msgid "Shader presets"
-msgstr "シェーダー プリセット"
+msgstr "シェーダープリセット"
 
 msgctxt "IDD_PPAGESHADERS_IDC_BUTTON3"
 msgid "Load"
@@ -1628,11 +1627,11 @@ msgctxt "IDD_PPAGESHADERS_IDC_STATIC5"
 msgid ""
 "MPC-VR does not support pre-resize shaders. It will run them after resize, "
 "before the post-resize shaders."
-msgstr "MPC-VR はリサイズ前のシェーダーには対応していません。これらはリサイズ後に、リサイズ後のシェーダーの前に実行されます。"
+msgstr "MPC-VRはリサイズ前のシェーダーには対応していません。これらはリサイズ後に、リサイズ後のシェーダーの前に実行されます。"
 
 msgctxt "IDD_DEBUGSHADERS_DLG_CAPTION"
 msgid "Debug Shaders"
-msgstr "シェーダー デバッガー"
+msgstr "シェーダーデバッガー"
 
 msgctxt "IDD_DEBUGSHADERS_DLG_IDC_RADIO1"
 msgid "PS 2.0"
@@ -1656,7 +1655,7 @@ msgstr "デバッグ情報"
 
 msgctxt "IDD_PPAGEADVANCED_IDC_STATIC"
 msgid "Advanced Settings, do not edit unless you know what you are doing."
-msgstr "高度な設定: 内容を十分に理解している場合のみ編集してください。"
+msgstr "高度な設定：内容を十分に理解している場合のみ編集してください。"
 
 msgctxt "IDD_PPAGEADVANCED_IDC_RADIO1"
 msgid "True"
@@ -1684,11 +1683,11 @@ msgstr "排他モード"
 
 msgctxt "IDD_PPAGEAUDIORENDERER_IDC_CHECK4"
 msgid "Ignore system channel mixer (always ignored in exclusive WASAPI mode)"
-msgstr "システム チャンネル ミキサーを無視する (WASAPI 排他モードでは常に無視される)"
+msgstr "システムチャンネルミキサーを無視する（WASAPI排他モードでは常に無視）"
 
 msgctxt "IDD_PPAGEAUDIORENDERER_IDC_CHECK3"
 msgid "Enable stereo crossfeed (for headphones)"
-msgstr "ステレオ クロスフィードを有効にする (ヘッドフォン用)"
+msgstr "ステレオクロスフィードを有効にする（ヘッドホン用）"
 
 msgctxt "IDD_PPAGEAUDIORENDERER_IDC_BUTTON1"
 msgid "C. Moy"
@@ -1700,11 +1699,11 @@ msgstr "J. Meier"
 
 msgctxt "IDD_PPAGEAUDIORENDERER_IDC_STATIC1"
 msgid "Cut-off:"
-msgstr "カットオフ:"
+msgstr "カットオフ："
 
 msgctxt "IDD_PPAGEAUDIORENDERER_IDC_STATIC3"
 msgid "Level:"
-msgstr "レベル:"
+msgstr "レベル："
 
 msgctxt "IDD_PPAGEAUDIORENDERER_IDC_STATIC7"
 msgid "Note"
@@ -1714,11 +1713,11 @@ msgctxt "IDD_PPAGEAUDIORENDERER_IDC_STATIC8"
 msgid ""
 "To minimize audio distortion, it is recommended to keep player volume at "
 "around 85% when playing loud lossy-encoded content."
-msgstr "大音量の非可逆圧縮コンテンツを再生する場合、音声の歪みを最小限に抑えるため、プレーヤーの音量は約 85% に維持することを推奨します。"
+msgstr "大音量の非可逆圧縮コンテンツを再生する場合、音声の歪みを最小限に抑えるため、プレーヤーの音量は約85%に維持することを推奨します。"
 
 msgctxt "IDD_CMD_LINE_HELP_CAPTION"
 msgid "Command line help"
-msgstr "コマンド ライン ヘルプ"
+msgstr "コマンドラインヘルプ"
 
 msgctxt "IDD_CMD_LINE_HELP_IDOK"
 msgid "OK"
@@ -1726,11 +1725,11 @@ msgstr "OK"
 
 msgctxt "IDD_CRASH_REPORTER_CAPTION"
 msgid "Crash reporter"
-msgstr "クラッシュ レポート"
+msgstr "クラッシュレポーター"
 
 msgctxt "IDD_CRASH_REPORTER_IDC_STATIC"
 msgid "We are sorry, it seems MPC-HC just crashed. :("
-msgstr "申し訳ありません。MPC-HC がクラッシュしました。"
+msgstr "申し訳ありません。MPC-HCがクラッシュしました。"
 
 msgctxt "IDD_CRASH_REPORTER_IDC_CHECK1"
 msgid "Send a bug report to help us diagnose and fix the problem."
@@ -1742,25 +1741,25 @@ msgstr "任意情報"
 
 msgctxt "IDD_CRASH_REPORTER_IDC_STATIC2"
 msgid "Email:"
-msgstr "メールアドレス:"
+msgstr "メールアドレス："
 
 msgctxt "IDD_CRASH_REPORTER_IDC_STATIC3"
 msgid ""
 "Your email address is optional and will only be used if the developers need "
 "to contact you for more information."
-msgstr "メール アドレスの入力は任意です。開発者が追加の情報を確認する必要がある場合にのみ使用されます。"
+msgstr "メールアドレスの入力は任意です。開発者が追加の情報を確認する必要がある場合にのみ使用されます。"
 
 msgctxt "IDD_CRASH_REPORTER_IDC_STATIC4"
 msgid "Problem description (use English only):"
-msgstr "問題の詳細 (英語のみ):"
+msgstr "問題の詳細（英語のみ）："
 
 msgctxt "IDD_CRASH_REPORTER_IDC_BUTTON1"
 msgid "Restart MPC-HC"
-msgstr "MPC-HC を再起動"
+msgstr "MPC-HCを再起動"
 
 msgctxt "IDD_CRASH_REPORTER_IDC_BUTTON2"
 msgid "Quit MPC-HC"
-msgstr "MPC-HC を終了"
+msgstr "MPC-HCを終了"
 
 msgctxt "IDD_PPAGEDPICALC_IDC_STATIC1"
 msgid "Groupbox"
@@ -1776,7 +1775,7 @@ msgstr "コマンドを選択"
 
 msgctxt "IDD_ADDCOMMAND_DLG_IDC_STATIC"
 msgid "Filter:"
-msgstr "検索:"
+msgstr "検索："
 
 msgctxt "IDD_ADDCOMMAND_DLG_IDOK"
 msgid "OK"
@@ -1800,7 +1799,7 @@ msgstr "選択項目を除去"
 
 msgctxt "IDD_COLORCONTROLS_DLG_CAPTION"
 msgid "Color controls"
-msgstr "カラー コントロール"
+msgstr "カラーコントロール"
 
 msgctxt "IDD_COLORCONTROLS_DLG_IDC_STATIC5"
 msgid "Brightness"
@@ -1834,11 +1833,11 @@ msgctxt "IDD_REDIRECT_WAIT_DLG_IDC_STATIC"
 msgid ""
 "Opening files is taking some time. Waiting for the first MPC-HC instance to "
 "respond."
-msgstr "ファイルを開くのに時間がかかっています。最初に起動した MPC-HC の応答を待っています。"
+msgstr "ファイルを開くのに時間がかかっています。最初に起動したMPC-HCの応答を待っています。"
 
 msgctxt "IDD_REDIRECT_WAIT_DLG_IDC_STATIC"
 msgid "Please wait and do not open more files for the next 30 seconds."
-msgstr "しばらくお待ちください。これから 30 秒間は、これ以上ファイルを開かないでください。"
+msgstr "しばらくお待ちください。これから30秒間は、これ以上ファイルを開かないでください。"
 
 msgctxt "IDD_REDIRECT_WAIT_DLG_IDCANCEL"
 msgid "Open new window"
@@ -1850,11 +1849,11 @@ msgstr "テーマ"
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK1"
 msgid "Use Modern Theme"
-msgstr "モダン テーマを使用する"
+msgstr "モダンテーマを使用する"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC2"
 msgid "Modern Theme Color:"
-msgstr "モダン テーマ カラー:"
+msgstr "モダンテーマカラー："
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC4"
 msgid "Seekbar"
@@ -1862,23 +1861,23 @@ msgstr "シークバー"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC22"
 msgid "Modern Seekbar height:"
-msgstr " モダン シークバーの高さ:"
+msgstr "モダンシークバーの高さ："
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK2"
 msgid "Show chapter marks on seekbar"
-msgstr "シークバーにチャプター マークを表示する"
+msgstr "シークバーにチャプターマークを表示する"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC"
 msgid "Time on seekbar:"
-msgstr "シークバーの時間表示:"
+msgstr "シークバーの時間表示："
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC8"
 msgid "Seekbar Hover"
-msgstr "シークバー ホバー"
+msgstr "シークバーホバー"
 
 msgctxt "IDD_PPAGETHEME_IDC_SEEK_PREVIEW"
 msgid "Show video preview"
-msgstr "ビデオ プレビューを表示する"
+msgstr "ビデオプレビューを表示する"
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK14"
 msgid "Show time"
@@ -1886,15 +1885,15 @@ msgstr "時間を表示する"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC11"
 msgid "Hover Position:"
-msgstr "ホバー位置:"
+msgstr "ホバー位置："
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC7"
 msgid "Preview width (% of screen)"
-msgstr "プレビュー幅 (画面幅の %)"
+msgstr "プレビュー幅（画面幅の%）"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC10"
 msgid "Status Bar Elements"
-msgstr "ステータス バーの項目"
+msgstr "ステータスバーの項目"
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK3"
 msgid "Track Language"
@@ -1914,7 +1913,7 @@ msgstr "FPS"
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK6"
 msgid "A-B Marks"
-msgstr "A-B マーク"
+msgstr "A-Bマーク"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC21"
 msgid "Language"
@@ -1922,23 +1921,23 @@ msgstr "言語"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC5"
 msgid "Language:"
-msgstr "言語:"
+msgstr "言語："
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC9"
 msgid "On Screen Display (OSD)"
-msgstr "オン スクリーン ディスプレイ (OSD)"
+msgstr "オンスクリーンディスプレイ（OSD）"
 
 msgctxt "IDD_PPAGETHEME_IDC_SHOW_OSD"
 msgid "Show OSD (requires restart)"
-msgstr "OSD を表示する (再起動が必要)"
+msgstr "OSDを表示する（再起動が必要）"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC6"
 msgid "Font:"
-msgstr "フォント:"
+msgstr "フォント："
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC23"
 msgid "Font size:"
-msgstr "フォント サイズ:"
+msgstr "フォントサイズ："
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK13"
 msgid "Display Current Time"
@@ -1962,7 +1961,7 @@ msgstr "ウィンドウ表示でコントロールを隠す"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC"
 msgid "Windows Integration"
-msgstr "Windows との連携"
+msgstr "Windowsとの連携"
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK_ENHANCED_TASKBAR"
 msgid "Use enhanced taskbar features"
@@ -1970,11 +1969,11 @@ msgstr "タスクバーの拡張機能を使用する"
 
 msgctxt "IDD_PPAGETHEME_IDC_CHECK11"
 msgid "Control via Windows UI (SMTC)"
-msgstr "Windows UI (SMTC) による制御"
+msgstr "Windows UI（SMTC）による制御"
 
 msgctxt "IDD_PPAGETHEME_IDC_STATIC"
 msgid "Custom Preset (4)"
-msgstr "カスタム プリセット (4)"
+msgstr "カスタムプリセット（4）"
 
 msgctxt "IDD_PPAGETHEME_IDC_CUSTOMPRESET_MENU"
 msgid "Menu"
@@ -2002,7 +2001,7 @@ msgstr "統計情報"
 
 msgctxt "IDD_RAR_ENTRY_SELECTOR_CAPTION"
 msgid "Select Media from RAR"
-msgstr "RAR からメディアを選択する"
+msgstr "RARからメディアを選択"
 
 msgctxt "IDD_RAR_ENTRY_SELECTOR_IDOK"
 msgid "Select"
@@ -2018,19 +2017,19 @@ msgstr "ツールバーのスタイル"
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC3"
 msgid "Toolbar Scale:"
-msgstr "ツールバーのサイズ:"
+msgstr "ツールバーのサイズ："
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Toolbar Alignment:"
-msgstr "ツールバーの配置:"
+msgstr "ツールバーの配置："
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Active Style:"
-msgstr "現在のスタイル:"
+msgstr "現在のスタイル："
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Custom Button 1"
-msgstr "カスタム ボタン 1"
+msgstr "カスタムボタン1"
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Click"
@@ -2042,15 +2041,15 @@ msgstr "右クリック"
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Custom Button 2"
-msgstr "カスタム ボタン 2"
+msgstr "カスタムボタン2"
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Custom Button 3"
-msgstr "カスタム ボタン 3"
+msgstr "カスタムボタン3"
 
 msgctxt "IDD_PPAGETOOLBAR_IDC_STATIC"
 msgid "Custom Button 4"
-msgstr "カスタム ボタン 4"
+msgstr "カスタムボタン4"
 
 msgctxt "IDD_PPAGETOOLBARLAYOUT_IDC_BUTTON3"
 msgid "<<"
