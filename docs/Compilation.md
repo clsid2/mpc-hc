@@ -135,7 +135,7 @@ update; the msvc README explains that.
    This allows you to run GCC and all other MSYS tools from the Windows command line.  
    Windows Control Panel > System > Advanced System Settings > Environment variables.  
    On Windows 10 you can access the legacy control panel by clicking on the Windows Start menu and typing `control.exe`.
-8. Add the paths, and optionally the number of make jobs (default 4), to **build.user.bat**:
+8. Add the paths, and optionally the number of make jobs (default: the number of processors), to **build.user.bat**:
    ```bat
    SET "MPCHC_MSYS=C:\MSYS64"
    SET "MPCHC_MINGW32=C:\MSYS64\mingw64"
