@@ -1317,17 +1317,28 @@ void CMainFrame::OnClose()
         return;
     }
 
-    // held in an optional so it can be released before __super::OnClose(),
-    // which deletes the frame (CFrameWnd::PostNcDestroy)
-    std::optional<CDeferredActionScope> actionScope;
-    actionScope.emplace(*this);
-
-    m_OnClose_called = true;
-
     if (USE_LOGGER(s)) {
         PLAYER_LOG(_T("CMainFrame::OnClose"));
         FLUSH_LOGGER();
     }
+
+    CloseForExit();
+
+    __super::OnClose();
+}
+
+// Releases the media and everything that reads the frame, and sets the closing
+// state. Run by OnClose, and by WindowProc when the frame is destroyed without one
+void CMainFrame::CloseForExit()
+{
+    CAppSettings& s = AfxGetAppSettings();
+
+    // released when this returns, before __super::OnClose(), which deletes the
+    // frame (CFrameWnd::PostNcDestroy). m_OnClose_called keeps a close or open
+    // dispatched by the pumps below from running or being posted again
+    CDeferredActionScope actionScope(*this);
+
+    m_OnClose_called = true;
 
     // the legacy web handlers read frame members on the web server thread,
     // so stop it while the frame is still intact rather than in its destructor
@@ -1402,9 +1413,6 @@ void CMainFrame::OnClose()
         PLAYER_LOG(_T("CMainFrame::OnClose - closing state has been set"));
         FLUSH_LOGGER();
     }
-
-    actionScope.reset();
-    __super::OnClose();
 }
 
 LRESULT CMainFrame::OnTaskBarRestart(WPARAM, LPARAM)
@@ -15743,9 +15751,22 @@ LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
     }
 
     if (message == WM_DESTROY || message == WM_NCDESTROY) {
-        // These messages should not occur when closing state has not been set
-        ASSERT(false);
-        ThrowAndForceClose();
+        if (m_OnClose_called) {
+            // dispatched by a pump inside CloseForExit; going on would delete the frame under it
+            ASSERT(false);
+            ThrowAndForceClose();
+        }
+        // destroyed without OnClose: another process made the frame a child of its
+        // own window and destroyed that, or something posted these messages. The frame
+        // and its child windows are still alive here, so release the media now rather
+        // than exiting with the graph still running
+        CrashReporter::LogEvent(CrashEvent::DestroyNoClose, message);
+        if (USE_LOGGER(AfxGetAppSettings())) {
+            PLAYER_LOG(_T("CMainFrame::WindowProc - destroy message 0x%x without OnClose"), message);
+            FLUSH_LOGGER();
+        }
+        CloseForExit();
+        return __super::WindowProc(message, wParam, lParam);
     }
 
     // A message sent from another thread leaves that thread blocked in its stack

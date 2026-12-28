@@ -37,6 +37,7 @@ enum class CrashEvent : unsigned short {
     MenuDamaged,    // arg: 1-based index of the first overwritten theme menu item
     Suspend,
     ResetDevicePV,
+    DestroyNoClose, // arg: the destroy message
 };
 
 namespace CrashReporter

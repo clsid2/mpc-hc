@@ -732,6 +732,7 @@ protected:
 
     void ForceCloseProcess();
     void ThrowAndForceClose();
+    void CloseForExit();
 
     // Operations
     bool OpenMediaPrivate(std::unique_ptr<OpenMediaData> pOMD);
