@@ -14931,6 +14931,7 @@ void CMainFrame::CloseMediaInternal(bool bNextIsQueued/* = false*/, bool bPendin
                         if (no_gb_before_abort && !m_bOpenMediaActive && !m_graph.m_pGB) {
                             killprocess = false;
                             processmsg = false;
+                            bGraphTerminated = true;
                             continue;
                         }
                         ULONGLONG cur = GetTickCount64();
@@ -15144,9 +15145,9 @@ void CMainFrame::CloseMediaInternal(bool bNextIsQueued/* = false*/, bool bPendin
                         }
                     }
 
-                    if (extendedwait || m_fFullScreen || s.hMasterWnd || hibernating || app_closing || m_OnClose_queued) {
+                    if (extendedwait || m_fFullScreen || s.hMasterWnd || hibernating || app_closing || m_OnClose_queued || m_dwLastPause == 1ULL) {
                         #if !defined(_DEBUG) && USE_DRDUMP_CRASH_REPORTER && (MPC_VERSION_REV > 10)
-                        if (extendedwait && CrashReporter::IsEnabled()) {
+                        if (extendedwait && (m_dwLastPause != 1ULL) && CrashReporter::IsEnabled()) {
                             if (IDYES == AfxMessageBox(L"It looks like the filter graph might be deadlocked.\n\nClick YES to submit a crash report.\nClick NO to terminate the player process.\n\nIf you can reproduce this problem with a specific file, then please share details with the developers.", MB_ICONEXCLAMATION | MB_YESNO, 0)) {
                                 throw 0xdead;
                             }
