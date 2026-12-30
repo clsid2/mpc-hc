@@ -31,4 +31,24 @@
     <NMakeReBuildCommandLine>sync.bat Silent</NMakeReBuildCommandLine>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- sync.bat regenerates every mpc-hc.*.rc, so each run relinks all the language DLLs. Run it only
+       when one of its inputs is newer than the stamp it left last time, or when an .rc is missing. -->
+  <PropertyGroup>
+    <SyncStamp>$(IntDir)sync.stamp</SyncStamp>
+  </PropertyGroup>
+  <ItemGroup>
+    <SyncInput Include="..\mpc-hc.rc;PO\mpc-hc.*.po;cfg\*.cfg;*.py;*.csv;sync.bat;common_python.bat" />
+    <SyncMenusPo Include="PO\mpc-hc.*.menus.po" />
+    <SyncRc Include="@(SyncMenusPo->'%(Filename)'->Replace('.menus', '.rc'))" />
+  </ItemGroup>
+  <Target Name="_SyncForgetStampIfRcMissing" BeforeTargets="Build">
+    <Delete Files="$(SyncStamp)" Condition="!Exists('%(SyncRc.Identity)')" />
+  </Target>
+  <Target Name="Build" DependsOnTargets="PrepareForNMakeBuild;ResolveReferences;GetTargetPath" Returns="$(NMakeManagedOutput)" Inputs="@(SyncInput)" Outputs="$(SyncStamp)">
+    <Exec Command="$(NMakeBuildCommandLine)" UseUtf8Encoding="Always" StdErrEncoding="UTF-8" StdOutEncoding="UTF-8" />
+    <Touch Files="$(SyncStamp)" AlwaysCreate="true" />
+  </Target>
+  <Target Name="_SyncDeleteStamp" AfterTargets="Clean">
+    <Delete Files="$(SyncStamp)" />
+  </Target>
 </Project>
