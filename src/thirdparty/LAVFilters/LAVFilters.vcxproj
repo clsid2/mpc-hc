@@ -45,6 +45,12 @@
     <NMakeCleanCommandLine>build_lavfilters.bat Clean $(Platform) $(Configuration) Silent Nocolors</NMakeCleanCommandLine>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- The stock Makefile Build target runs NMakeBuildCommandLine with an Exec that keeps its MSBuild
+       node for the whole LAV build, and projects queued on that node (ffmpeg.vcxproj) wait minutes for it.
+       Same target, but the Exec yields the node while it runs. -->
+  <Target Name="Build" DependsOnTargets="PrepareForNMakeBuild;ResolveReferences;GetTargetPath;$(PreNMakeBuildTarget)" Returns="$(NMakeManagedOutput)">
+    <Exec Command="$(NMakeBuildCommandLine)" YieldDuringToolExecution="true" UseUtf8Encoding="Always" StdErrEncoding="UTF-8" StdOutEncoding="UTF-8" />
+  </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
