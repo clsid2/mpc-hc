@@ -144,3 +144,8 @@ update; the msvc README explains that.
    SET "MSYS2_PATH_TYPE=inherit"
    SET "MPCHC_LAV_JOBS=4"
    ```
+9. Optionally, `SET "MPCHC_LAV_CACHE=C:\lav-cache"` keeps the LAV Filters outputs of each build in that
+   folder, so a later build of the same LAV Filters sources and tools, in this or another checkout,
+   copies them instead of building them. The key covers the LAV Filters commit and its submodules,
+   uncommitted changes in them, mpc-hc's build scripts for them, and the gcc, ld, nasm, MSVC and SDK
+   versions. Each entry is about 160 MB; delete the folder whenever you like.
