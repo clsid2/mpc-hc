@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
-    <IntDir>$(SolutionDir)bin\obj\$(Configuration)_$(PlatformName)\$(ProjectName)\</IntDir>
-    <OutDir>$(SolutionDir)bin\lib\$(Configuration)_$(PlatformName)\</OutDir>
+    <!-- MPCHC_FASTLINK=true (environment or /p:) makes a Release build a developer build that links fast:
+         no /GL or LTCG, no /OPT:REF or /OPT:ICF, incremental linking with DebugFastLink. It keeps its own
+         obj, lib and output directories, so it never mixes with a real Release build. -->
+    <MpcFastLink>false</MpcFastLink>
+    <MpcFastLink Condition="'$(MPCHC_FASTLINK)'=='true' and '$(Configuration)'=='Release'">true</MpcFastLink>
+    <MpcFastLinkSuffix Condition="'$(MpcFastLink)'=='true'">FastLink</MpcFastLinkSuffix>
+    <IntDir>$(SolutionDir)bin\obj\$(Configuration)$(MpcFastLinkSuffix)_$(PlatformName)\$(ProjectName)\</IntDir>
+    <OutDir>$(SolutionDir)bin\lib\$(Configuration)$(MpcFastLinkSuffix)_$(PlatformName)\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug Filter|Win32'">$(SolutionDir)bin\Filters_x86_Debug\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug Filter|x64'">$(SolutionDir)bin\Filters_x64_Debug\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release Filter|Win32'">$(SolutionDir)bin\Filters_x86\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release Filter|x64'">$(SolutionDir)bin\Filters_x64\</OutDir>
     <LinkIncremental Condition="$(Configuration.Contains('Debug'))">true</LinkIncremental>
     <LinkIncremental Condition="$(Configuration.Contains('Release'))">false</LinkIncremental>
+    <LinkIncremental Condition="'$(MpcFastLink)'=='true'">true</LinkIncremental>
     <UseCommonOutputDirectory>True</UseCommonOutputDirectory>
   </PropertyGroup>
   <ItemDefinitionGroup>
@@ -83,7 +90,7 @@
       <LinkTimeCodeGeneration>true</LinkTimeCodeGeneration>
     </Lib>
     <Link>
-      <AdditionalOptions>/OPT:ICF=3 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions Condition="'$(MpcFastLink)'!='true'">/OPT:ICF=3 %(AdditionalOptions)</AdditionalOptions>
       <LargeAddressAware Condition="'$(Platform)'=='Win32'">true</LargeAddressAware>
       <LinkTimeCodeGeneration>UseFastLinkTimeCodeGeneration</LinkTimeCodeGeneration>
       <OptimizeReferences>true</OptimizeReferences>
@@ -92,5 +99,20 @@
     <ResourceCompile>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(MpcFastLink)'=='true'">
+    <ClCompile>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+    </ClCompile>
+    <Lib>
+      <LinkTimeCodeGeneration>false</LinkTimeCodeGeneration>
+    </Lib>
+    <Link>
+      <GenerateDebugInformation>DebugFastLink</GenerateDebugInformation>
+      <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
+      <OptimizeReferences>false</OptimizeReferences>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <SetChecksum>false</SetChecksum>
+    </Link>
   </ItemDefinitionGroup>
 </Project>

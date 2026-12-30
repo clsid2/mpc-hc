@@ -64,6 +64,7 @@
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release Lite|Win32'">$(SolutionDir)bin\mpc-hc_x86 Lite\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(SolutionDir)bin\mpc-hc_x64\</OutDir>
     <OutDir Condition="'$(Configuration)|$(Platform)'=='Release Lite|x64'">$(SolutionDir)bin\mpc-hc_x64 Lite\</OutDir>
+    <OutDir Condition="'$(MpcFastLink)'=='true'">$(OutDir.TrimEnd('\'))_FastLink\</OutDir>
     <TargetName Condition="'$(Platform)'=='x64'">$(ProjectName)64</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup>
@@ -95,7 +96,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="$(Configuration.Contains('Release'))">
     <Link>
-      <AdditionalLibraryDirectories>$(SolutionDir)bin\lib\Release_$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)bin\lib\Release$(MpcFastLinkSuffix)_$(Platform);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>msvcrt.lib;vcruntime.lib;ucrt.lib</IgnoreSpecificDefaultLibraries>
     </Link>
     <ClCompile>
@@ -123,13 +124,13 @@
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="$(Configuration.Contains('Lite')) and '$(Platform)'=='x64'">
+  <ItemDefinitionGroup Condition="($(Configuration.Contains('Lite')) or '$(MpcFastLink)'=='true') and '$(Platform)'=='x64'">
     <PostBuildEvent>
       <Command>if not exist "$(OutDir)Lang" if exist "$(SolutionDir)bin\mpc-hc_x64\Lang" mklink /J "$(OutDir)Lang" "$(SolutionDir)bin\mpc-hc_x64\Lang"
 if not exist "$(OutDir)LAVFilters64" if exist "$(SolutionDir)bin\mpc-hc_x64\LAVFilters64" mklink /J "$(OutDir)LAVFilters64" "$(SolutionDir)bin\mpc-hc_x64\LAVFilters64"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
-  <ItemDefinitionGroup Condition="$(Configuration.Contains('Lite')) and '$(Platform)'=='Win32'">
+  <ItemDefinitionGroup Condition="($(Configuration.Contains('Lite')) or '$(MpcFastLink)'=='true') and '$(Platform)'=='Win32'">
     <PostBuildEvent>
       <Command>if not exist "$(OutDir)Lang" if exist "$(SolutionDir)bin\mpc-hc_x86\Lang" mklink /J "$(OutDir)Lang" "$(SolutionDir)bin\mpc-hc_x86\Lang"
 if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFilters" mklink /J "$(OutDir)LAVFilters" "$(SolutionDir)bin\mpc-hc_x86\LAVFilters"</Command>

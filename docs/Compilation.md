@@ -66,6 +66,11 @@ REM [Optional] Windows SDK version to use
 SET "MPCHC_WINSDK_VER=10.0.22621.0"
 ```
 
+For development, `SET "MPCHC_FASTLINK=true"` (or `/p:MPCHC_FASTLINK=true` on an MSBuild command line)
+builds Release without whole program optimization and links incrementally, so a relink after an edit
+takes seconds. That build goes to **bin\mpc-hc_x64_FastLink** (or **_x86_FastLink**) with its own obj
+and lib folders. Do not release it.
+
 If you don't have Git installed the build still works, but the revision number will be zero.
 
 ## Part E: Compiling
