@@ -48,6 +48,10 @@ copy_libs() {
     for file in lib*/*-lav-*.dll; do
       file_basename=$(basename $file)
       file_pdb=$(basename $file .dll).pdb
+      # cv2pdb takes seconds per dll; skip it when its dll and pdb are newer than the one make left
+      if [ ${FFMPEG_DLL_PATH}/${file_basename} -nt ${file} ] && [ ${FFMPEG_DLL_PATH}/${file_pdb} -nt ${file} ]; then
+        continue
+      fi
       ${CV2PDB} -p${file_pdb} ${file} ${FFMPEG_DLL_PATH}/${file_basename}
     done
   else
