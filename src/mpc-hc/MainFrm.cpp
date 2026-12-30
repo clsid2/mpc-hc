@@ -15260,12 +15260,12 @@ void CMainFrame::SetLoadState(MLS eState)
     UpdateControlState(UPDATE_CONTROLS_VISIBILITY);
 }
 
-inline MLS CMainFrame::GetLoadState() const
+MLS CMainFrame::GetLoadState() const
 {
     return m_eMediaLoadState;
 }
 
-inline bool CMainFrame::IsStateLoaded()
+bool CMainFrame::IsStateLoaded()
 {
     return m_eMediaLoadState == MLS::LOADED;
 }
@@ -15280,7 +15280,7 @@ inline bool CMainFrame::IsStateClosed()
     return m_eMediaLoadState == MLS::CLOSED;
 }
 
-inline bool CMainFrame::IsStateClosedOrLoaded()
+bool CMainFrame::IsStateClosedOrLoaded()
 {
     return m_eMediaLoadState == MLS::CLOSED || m_eMediaLoadState == MLS::LOADED;
 }
@@ -15878,7 +15878,7 @@ LRESULT CMainFrame::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 }
 
 // Forwards a message to the renderer that would otherwise have subclassed hWnd; returns true when it handled the message
-inline bool CMainFrame::ForwardMessageToRenderer(HWND hWnd, UINT message, WPARAM& wParam, LPARAM& lParam, LRESULT& ret)
+bool CMainFrame::ForwardMessageToRenderer(HWND hWnd, UINT message, WPARAM& wParam, LPARAM& lParam, LRESULT& ret)
 {
     if (m_graph.m_pMVRSR) {
         return !!m_graph.m_pMVRSR->ParentWindowProc(hWnd, message, &wParam, &lParam, &ret);
