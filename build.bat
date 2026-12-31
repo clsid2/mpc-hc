@@ -500,7 +500,8 @@ ECHO.
 ECHO Notes: You can also prefix the commands with "-", "--" or "/".
 ECHO        Debug only applies to mpc-hc.sln and LAVFilters.sln.
 ECHO        NoLAV skips LAVFilters.sln, so that src\thirdparty\LAVFilters\build_lavfilters.bat
-ECHO        can build LAV Filters separately, at the same time if you like.
+ECHO        can build LAV Filters separately. build_parallel.bat takes the same switches and
+ECHO        builds LAV Filters at the same time as the rest, which is quicker.
 ECHO        The arguments are not case sensitive and can be ommitted.
 ECHO. & ECHO.
 ECHO Executing %~nx0 without any arguments will use the default ones:

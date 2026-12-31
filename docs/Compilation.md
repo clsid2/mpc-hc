@@ -91,10 +91,11 @@ development building **mpc-hc.sln** alone is enough after the first time.
 
 Alternatively, **build.bat** can build everything for you (run `build.bat help` for more info).
 It builds LAVFilters.sln and then mpc-hc.sln. LAV Filters builds its own copy of zlib, so the two
-share nothing, and a cold build is quicker with both at once: run
-`src\thirdparty\LAVFilters\build_lavfilters.bat` in one console and `build.bat` with the **NoLAV**
-switch in another. Wait for LAV Filters to finish before packaging, since **Packages**,
-**Installer** and **7z** take LAV Filters from the bin folder.
+share nothing, and a cold build is quicker with both at once. **build_parallel.bat** does that: it
+takes the same switches as build.bat, builds LAV Filters in the background (its output goes to
+`bin\logs\lavfilters_<config>_<platform>.log`), and makes any packages once both have finished.
+Switches that leave LAV Filters out, such as **Lite** or **Filters**, are passed to build.bat as
+they are.
 
 The "Release Lite"/"Debug Lite" configurations build the player without LAV Filters when using
 build.bat. The resulting binary will be missing the internal filter functionality, so don't use
