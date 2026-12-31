@@ -17,6 +17,9 @@ REM You should have received a copy of the GNU General Public License
 REM along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
+REM :SubLAVStart runs this file again in a background process to build LAV Filters
+IF "%~1" == ":SubLAVJob" GOTO SubLAVJob
+
 SETLOCAL EnableDelayedExpansion
 
 SET ARG=/%*
@@ -218,21 +221,89 @@ IF %ERRORLEVEL% NEQ 0 EXIT /B
 TITLE Compiling MPC-HC %COMPILER% - %BUILDCFG%^|%1...
 CALL "update_version.bat"
 
+REM LAV Filters (LAVFilters.sln) builds in a process of its own while mpc-hc.sln builds.
+REM The Lite configurations leave it out.
+SET "SLN_TARGET=%BUILDTYPE%"
+SET "WITH_LAV="
+IF NOT DEFINED MPCHC_LITE SET "WITH_LAV=True"
+IF DEFINED WITH_LAV CALL :SubLAVStart %1
+IF %ERRORLEVEL% NEQ 0 EXIT /B
+
 MSBuild.exe mpc-hc.sln %MSBUILD_SWITCHES%^
- /target:%BUILDTYPE% /property:Configuration="%BUILDCFG%";Platform=%1^
+ /target:%SLN_TARGET% /property:Configuration="%BUILDCFG%";Platform=%1^
  /flp1:LogFile="%LOG_DIR%\mpc-hc_errors_%BUILDCFG%_%1.log";errorsonly;Verbosity=diagnostic^
  /flp2:LogFile="%LOG_DIR%\mpc-hc_warnings_%BUILDCFG%_%1.log";warningsonly;Verbosity=diagnostic
-IF %ERRORLEVEL% NEQ 0 (
+SET "SLN_RESULT=%ERRORLEVEL%"
+SET "LAV_RESULT=0"
+IF DEFINED WITH_LAV CALL :SubLAVWait %1 || SET "LAV_RESULT=1"
+IF %SLN_RESULT% NEQ 0 (
   CALL "%COMMON%" :SubMsg "ERROR" "mpc-hc.sln %BUILDCFG% %1 - Compilation failed!"
   EXIT /B
 ) ELSE (
   CALL "%COMMON%" :SubMsg "INFO" "mpc-hc.sln %BUILDCFG% %1 compiled successfully"
 )
+IF %LAV_RESULT% NEQ 0 EXIT /B 1
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC mpc-hc*.exe
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC *.dll %LAVFILTERSDIR%
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC *.ax %LAVFILTERSDIR%
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC CrashReporterDialog.dll CrashReporter
 
+EXIT /B
+
+
+:SubLAVStart
+REM %1 is the platform. Starts the LAV Filters build in the background; :SubLAVWait waits for it.
+REM Its output goes to %LAV_LOG%.log so that it doesn't interleave with mpc-hc.sln's.
+SET "LAV_LOG=%LOG_DIR%\lavfilters_%BUILDCFG%_%1"
+IF EXIST "%LAV_LOG%.status" DEL "%LAV_LOG%.status"
+IF /I "%BUILDTYPE%" == "Clean" GOTO SubLAVStartJob
+
+REM LAV's ffmpeg links mpc-hc.sln's zlib.lib, so zlib is built before both start and mpc-hc.sln
+REM then finds it up to date. A Rebuild of mpc-hc.sln would rebuild zlib while LAV uses it, so
+REM mpc-hc.sln is cleaned here and then built.
+IF /I "%BUILDTYPE%" == "Rebuild" (
+  MSBuild.exe mpc-hc.sln %MSBUILD_SWITCHES% /target:Clean /property:Configuration="%BUILDCFG%";Platform=%1
+  IF !ERRORLEVEL! NEQ 0 CALL "%COMMON%" :SubMsg "ERROR" "mpc-hc.sln %BUILDCFG% %1 - Clean failed!" & EXIT /B
+  SET "SLN_TARGET=Build"
+)
+MSBuild.exe mpc-hc.sln %MSBUILD_SWITCHES% /target:Libraries\zlib /property:Configuration="%BUILDCFG%";Platform=%1
+IF %ERRORLEVEL% NEQ 0 CALL "%COMMON%" :SubMsg "ERROR" "mpc-hc.sln %BUILDCFG% %1 zlib - Compilation failed!" & EXIT /B
+
+:SubLAVStartJob
+START "LAV Filters" /B cmd /c ""%FILE_DIR%build.bat" :SubLAVJob %BUILDTYPE% %1 %BUILDCFG%"
+EXIT /B 0
+
+
+:SubLAVWait
+REM %1 is the platform
+IF NOT EXIST "%LAV_LOG%.status" ECHO Waiting for LAV Filters %BUILDCFG% %1, see %LAV_LOG%.log
+:SubLAVWaitLoop
+IF NOT EXIST "%LAV_LOG%.status" (
+  PING -n 2 127.0.0.1 >NUL
+  GOTO SubLAVWaitLoop
+)
+SET /P LAV_EXIT=<"%LAV_LOG%.status"
+DEL "%LAV_LOG%.status"
+IF "%LAV_EXIT%" NEQ "0" (
+  CALL "%COMMON%" :SubMsg "ERROR" "LAVFilters %BUILDCFG% %1 - Compilation failed! See %LAV_LOG%.log"
+  EXIT /B 1
+)
+CALL "%COMMON%" :SubMsg "INFO" "LAVFilters %BUILDCFG% %1 compiled successfully"
+EXIT /B 0
+
+
+:SubLAVJob
+REM The background process :SubLAVStart starts. %2 is the target, %3 the platform, %4 the configuration.
+REM It builds LAVFilters.vcxproj rather than LAVFilters.sln because zlib is mpc-hc.sln's to build here.
+REM The status file appears only when the build has finished, holding its exit code.
+SET "LAV_LOG=%LOG_DIR%\lavfilters_%~4_%~3"
+MSBuild.exe "src\thirdparty\LAVFilters\LAVFilters.vcxproj" %MSBUILD_SWITCHES%^
+ /target:%~2 /property:Configuration=%~4;Platform=%~3;SolutionDir="%FILE_DIR%\"^
+ /flp1:LogFile="%LOG_DIR%\lavfilters_errors_%~4_%~3.log";errorsonly;Verbosity=diagnostic^
+ /flp2:LogFile="%LOG_DIR%\lavfilters_warnings_%~4_%~3.log";warningsonly;Verbosity=diagnostic^
+ >"%LAV_LOG%.log" 2>&1
+>"%LAV_LOG%.status.tmp" ECHO %ERRORLEVEL%
+MOVE /Y "%LAV_LOG%.status.tmp" "%LAV_LOG%.status" >NUL
 EXIT /B
 
 
@@ -474,7 +545,7 @@ ECHO Usage:
 ECHO %~nx0 [Clean^|Build^|Rebuild] [x86^|x64^|Both] [Main^|Resources^|MPCHC^|IconLib^|Translations^|Filters^|API^|All] [Debug^|Release] [Lite] [Packages^|Installer^|7z] [LAVFilters] [Analyze]
 ECHO.
 ECHO Notes: You can also prefix the commands with "-", "--" or "/".
-ECHO        Debug only applies to mpc-hc.sln.
+ECHO        Debug only applies to mpc-hc.sln and LAVFilters.sln.
 ECHO        The arguments are not case sensitive and can be ommitted.
 ECHO. & ECHO.
 ECHO Executing %~nx0 without any arguments will use the default ones:
