@@ -1,6 +1,6 @@
 #ifndef ISPP_INVOKED
 /*
- * (C) 2010-2026 see Authors.txt
+ * (C) 2010-2027 see Authors.txt
  *
  * This file is part of MPC-HC.
  *
@@ -57,7 +57,7 @@
 #endif
 
 #define MPC_COMP_NAME_STR       _T("MPC-HC Team")
-#define MPC_COPYRIGHT_STR       _T("Copyright 2002-2026 clsid2 and others")
+#define MPC_COPYRIGHT_STR       _T("Copyright 2002-2027 clsid2 and others")
 #define MPC_VERSION_COMMENTS    WEBSITE_URL
 
 
