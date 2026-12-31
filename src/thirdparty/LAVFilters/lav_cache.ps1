@@ -69,6 +69,8 @@ function Get-CacheKey {
         "target $Arch $Config $Toolchain"
         'mpc-hc tree ' + (Invoke-Git $lavDir rev-parse 'HEAD:./')
         'mpc-hc diff ' + (Get-Hash (Invoke-Git $lavDir diff HEAD --binary --ignore-submodules=all -- .))
+        'zlib tree ' + (Invoke-Git $lavDir rev-parse 'HEAD:../zlib')
+        'zlib diff ' + (Get-Hash (Invoke-Git $lavDir diff HEAD --binary -- ../zlib))
         'lav commit ' + (Invoke-Git $src rev-parse HEAD)
         'lav submodules ' + (Get-Hash (Invoke-Git $src submodule status --recursive))
         'lav diff ' + (Get-Hash (Invoke-Git $src diff HEAD --binary --ignore-submodules=all))

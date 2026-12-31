@@ -90,8 +90,11 @@ LAV Filters only has to be built again when its source or its build changes, so 
 development building **mpc-hc.sln** alone is enough after the first time.
 
 Alternatively, **build.bat** can build everything for you (run `build.bat help` for more info).
-It builds LAVFilters.sln at the same time as mpc-hc.sln, and writes the LAV Filters output to
-**bin\logs\lavfilters_Release_x64.log** (named after the configuration and platform).
+It builds LAVFilters.sln and then mpc-hc.sln. LAV Filters builds its own copy of zlib, so the two
+share nothing, and a cold build is quicker with both at once: run
+`src\thirdparty\LAVFilters\build_lavfilters.bat` in one console and `build.bat` with the **NoLAV**
+switch in another. Wait for LAV Filters to finish before packaging, since **Packages**,
+**Installer** and **7z** take LAV Filters from the bin folder.
 
 The "Release Lite"/"Debug Lite" configurations build the player without LAV Filters when using
 build.bat. The resulting binary will be missing the internal filter functionality, so don't use
@@ -159,5 +162,5 @@ update; the msvc README explains that.
 9. Optionally, `SET "MPCHC_LAV_CACHE=C:\lav-cache"` keeps the LAV Filters outputs of each build in that
    folder, so a later build of the same LAV Filters sources and tools, in this or another checkout,
    copies them instead of building them. The key covers the LAV Filters commit and its submodules,
-   uncommitted changes in them, mpc-hc's build scripts for them, and the gcc, ld, nasm, MSVC and SDK
+   uncommitted changes in them, mpc-hc's build scripts for them, the zlib sources, and the gcc, ld, nasm, MSVC and SDK
    versions. Each entry is about 160 MB; delete the folder whenever you like.

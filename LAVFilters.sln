@@ -4,10 +4,10 @@ VisualStudioVersion = 16.0.30002.166
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LAVFilters", "src\thirdparty\LAVFilters\LAVFilters.vcxproj", "{ED257874-E12E-4143-AF0A-0676DA3BB18C}"
 	ProjectSection(ProjectDependencies) = postProject
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49} = {2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C} = {927C67B9-DE66-4093-8DB6-C4A9B2C8066C}
 	EndProjectSection
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zlib", "src\thirdparty\zlib\zlib.vcxproj", "{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zlib", "src\thirdparty\LAVFilters\zlib\zlib.vcxproj", "{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -25,14 +25,14 @@ Global
 		{ED257874-E12E-4143-AF0A-0676DA3BB18C}.Release|Win32.Build.0 = Release|Win32
 		{ED257874-E12E-4143-AF0A-0676DA3BB18C}.Release|x64.ActiveCfg = Release|x64
 		{ED257874-E12E-4143-AF0A-0676DA3BB18C}.Release|x64.Build.0 = Release|x64
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Debug|Win32.ActiveCfg = Debug|Win32
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Debug|Win32.Build.0 = Debug|Win32
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Debug|x64.ActiveCfg = Debug|x64
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Debug|x64.Build.0 = Debug|x64
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Release|Win32.ActiveCfg = Release|Win32
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Release|Win32.Build.0 = Release|Win32
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Release|x64.ActiveCfg = Release|x64
-		{2FCD4B66-9CF9-4C8F-BC70-37CD20002D49}.Release|x64.Build.0 = Release|x64
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Debug|Win32.Build.0 = Debug|Win32
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Debug|x64.ActiveCfg = Debug|x64
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Debug|x64.Build.0 = Debug|x64
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Release|Win32.ActiveCfg = Release|Win32
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Release|Win32.Build.0 = Release|Win32
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Release|x64.ActiveCfg = Release|x64
+		{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- LAV Filters' own build of src\thirdparty\zlib, which ffmpeg links when MSVC builds it.
+     The same sources and settings as ..\..\zlib\zlib.vcxproj, without minizip, built into LAV's
+     src\bin_<platform>[d]\ so that LAVFilters.sln shares no files with mpc-hc.sln. -->
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{927C67B9-DE66-4093-8DB6-C4A9B2C8066C}</ProjectGuid>
+    <RootNamespace>zlib</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectName>zlib</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <Import Project="..\..\..\platform.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\..\..\common.props" />
+    <Import Project="..\..\..\common-3rd-party.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros">
+    <ZlibSrc>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\..\zlib'))</ZlibSrc>
+    <LavBinSuffix Condition="'$(Configuration)'=='Debug'">d</LavBinSuffix>
+    <LavBin>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..\src\bin_$(Platform)$(LavBinSuffix)'))</LavBin>
+  </PropertyGroup>
+  <PropertyGroup>
+    <IntDir>$(LavBin)thirdparty\msvc\zlib\</IntDir>
+    <OutDir>$(LavBin)lib\</OutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ZlibSrc);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_LIB;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(ZlibSrc)adler32.c" />
+    <ClCompile Include="$(ZlibSrc)compress.c" />
+    <ClCompile Include="$(ZlibSrc)crc32.c" />
+    <ClCompile Include="$(ZlibSrc)deflate.c" />
+    <ClCompile Include="$(ZlibSrc)gzclose.c" />
+    <ClCompile Include="$(ZlibSrc)gzlib.c" />
+    <ClCompile Include="$(ZlibSrc)gzread.c" />
+    <ClCompile Include="$(ZlibSrc)gzwrite.c" />
+    <ClCompile Include="$(ZlibSrc)infback.c" />
+    <ClCompile Include="$(ZlibSrc)inffast.c" />
+    <ClCompile Include="$(ZlibSrc)inflate.c" />
+    <ClCompile Include="$(ZlibSrc)inftrees.c" />
+    <ClCompile Include="$(ZlibSrc)trees.c" />
+    <ClCompile Include="$(ZlibSrc)uncompr.c" />
+    <ClCompile Include="$(ZlibSrc)zutil.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(ZlibSrc)crc32.h" />
+    <ClInclude Include="$(ZlibSrc)deflate.h" />
+    <ClInclude Include="$(ZlibSrc)gzguts.h" />
+    <ClInclude Include="$(ZlibSrc)inffast.h" />
+    <ClInclude Include="$(ZlibSrc)inffixed.h" />
+    <ClInclude Include="$(ZlibSrc)inflate.h" />
+    <ClInclude Include="$(ZlibSrc)inftrees.h" />
+    <ClInclude Include="$(ZlibSrc)trees.h" />
+    <ClInclude Include="$(ZlibSrc)zconf.h" />
+    <ClInclude Include="$(ZlibSrc)zlib.h" />
+    <ClInclude Include="$(ZlibSrc)zutil.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

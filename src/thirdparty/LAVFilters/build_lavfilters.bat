@@ -194,6 +194,20 @@ IF DEFINED MPCHC_LAV_CACHE IF /I "%BUILDTYPE%" == "Build" IF NOT DEFINED LAV_CAC
   IF DEFINED LAV_CACHE_HIT EXIT /B
 )
 
+REM ffmpeg links zlib when MSVC builds it: the MSVC toolchain, and Debug with GCC. zlib\zlib.vcxproj
+REM builds LAV Filters' own zlib.lib into %SRCFOLDER%\lib, so that LAV Filters doesn't depend on
+REM mpc-hc.sln and the two can be built at the same time.
+SET "LAV_ZLIB="
+IF /I "%TOOLCHAIN%" == "MSVC" SET "LAV_ZLIB=True"
+IF /I "%RELEASETYPE%" == "Debug" SET "LAV_ZLIB=True"
+IF DEFINED LAV_ZLIB (
+  MSBuild.exe zlib\zlib.vcxproj /nologo /consoleloggerparameters:Verbosity=minimal /nodeReuse:true /m /t:%BUILDTYPE% /property:Configuration=%RELEASETYPE%;Platform=%ARCHVS%
+  IF !ERRORLEVEL! NEQ 0 (
+    CALL "%COMMON%" :SubMsg "ERROR" "'MSBuild.exe zlib.vcxproj /t:%BUILDTYPE% /property:Configuration=%RELEASETYPE%;Platform=%ARCHVS%' failed!"
+    EXIT /B
+  )
+)
+
 REM Build FFmpeg (and, on the MSVC path, the external libraries it links against)
 IF /I "%TOOLCHAIN%" == "GCC" (
   REM The MSVC path leaves its ffmpeg DLLs in src\bin_<plat>[d]; the copy step below must not pick them up
