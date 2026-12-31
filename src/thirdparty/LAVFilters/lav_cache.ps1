@@ -55,6 +55,14 @@ function Get-CacheKey {
         $cmd = Get-Command $Exe -CommandType Application | Select-Object -First 1
         (& $cmd.Source @ExeArgs 2>&1 | Out-String) -split "`r?`n" | Where-Object { $_ } | Select-Object -First 1
     }
+    # A Visual Studio update can replace a compiler and linker inside a toolset folder of the same name,
+    # and not every LAV project uses the VCToolsVersion toolset (IntelQuickSyncDecoder is on v143), so
+    # key on the file versions in every installed toolset as well.
+    $msvcRoot = Split-Path -Parent ($env:VCToolsInstallDir.TrimEnd('\'))
+    if (-not (Test-Path -LiteralPath $msvcRoot)) { throw "no MSVC tools folder for '$env:VCToolsInstallDir'" }
+    $msvcFiles = @(foreach ($n in 'cl.exe', 'c1.dll', 'c1xx.dll', 'c2.dll', 'link.exe') { Get-ChildItem -Path (Join-Path $msvcRoot "*\bin\Host*\*\$n") -File })
+    if ($msvcFiles.Count -eq 0) { throw "no MSVC compiler found under '$msvcRoot'" }
+    $msvcFiles = ($msvcFiles | Sort-Object FullName | ForEach-Object { $_.FullName.Substring($msvcRoot.Length) + ' ' + $_.VersionInfo.FileVersion }) -join "`n"
     $src = Join-Path $lavDir 'src'
     $lines = @(
         'lav-cache 1'
@@ -66,6 +74,7 @@ function Get-CacheKey {
         'lav diff ' + (Get-Hash (Invoke-Git $src diff HEAD --binary --ignore-submodules=all))
         'lav submodule diff ' + (Get-Hash (Invoke-Git $src submodule foreach --recursive --quiet 'git diff HEAD --binary'))
         'msvc ' + $env:VCToolsVersion + ' sdk ' + $env:WindowsSDKVersion
+        'msvc files ' + (Get-Hash $msvcFiles)
         'nasm ' + (Get-FirstLine 'nasm' @('-v'))
     )
     if ($Toolchain -eq 'GCC') {
