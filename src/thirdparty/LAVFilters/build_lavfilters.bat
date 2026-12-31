@@ -138,6 +138,7 @@ SET START_DATE=%DATE%
 
 IF /I "%BUILDTYPE%" == "Rebuild" (
   SET "BUILDTYPE=Clean" & CALL :SubMake
+  SET "LAV_CACHE_SKIP=True"
   SET "BUILDTYPE=Build" & CALL :SubMake
   SET "BUILDTYPE=Rebuild"
   EXIT /B
@@ -165,6 +166,33 @@ EXIT /B
 IF %ERRORLEVEL% NEQ 0 EXIT /B
 
 IF /I "%ARCH%" == "x86" (SET "ARCHVS=Win32") ELSE (SET "ARCHVS=x64")
+
+IF /I "%RELEASETYPE%" == "Debug" (
+  SET "SRCFOLDER=src\bin_%ARCHVS%d"
+) ELSE (
+  SET "SRCFOLDER=src\bin_%ARCHVS%"
+)
+
+IF /I "%RELEASETYPE%" == "Debug" (
+  SET "DESTFOLDER=%BIN_DIR%\mpc-hc_%ARCH%_Debug"
+) ELSE (
+  SET "DESTFOLDER=%BIN_DIR%\mpc-hc_%ARCH%"
+)
+
+IF /I "%ARCH%" == "x64" (
+  SET "DESTFOLDER=%DESTFOLDER%\LAVFilters64"
+) ELSE (
+  SET "DESTFOLDER=%DESTFOLDER%\LAVFilters"
+)
+
+REM MPCHC_LAV_CACHE (build.user.bat) names a folder that keeps the outputs of earlier builds under
+REM a key made from everything that decides them (see lav_cache.ps1). A build whose key is there
+REM copies them instead of building.
+SET "LAV_CACHE_KEY="
+IF DEFINED MPCHC_LAV_CACHE IF /I "%BUILDTYPE%" == "Build" IF NOT DEFINED LAV_CACHE_SKIP (
+  CALL :SubCacheRestore
+  IF DEFINED LAV_CACHE_HIT EXIT /B
+)
 
 REM Build FFmpeg (and, on the MSVC path, the external libraries it links against)
 IF /I "%TOOLCHAIN%" == "GCC" (
@@ -197,24 +225,6 @@ IF %ERRORLEVEL% NEQ 0 (
 
 POPD
 
-IF /I "%RELEASETYPE%" == "Debug" (
-  SET "SRCFOLDER=src\bin_%ARCHVS%d"
-) ELSE (
-  SET "SRCFOLDER=src\bin_%ARCHVS%"
-)
-
-IF /I "%RELEASETYPE%" == "Debug" (
-  SET "DESTFOLDER=%BIN_DIR%\mpc-hc_%ARCH%_Debug"
-) ELSE (
-  SET "DESTFOLDER=%BIN_DIR%\mpc-hc_%ARCH%"
-)
-
-IF /I "%ARCH%" == "x64" (
-  SET "DESTFOLDER=%DESTFOLDER%\LAVFilters64"
-) ELSE (
-  SET "DESTFOLDER=%DESTFOLDER%\LAVFilters"
-)
-
 IF /I "%BUILDTYPE%" == "Build" (
   REM Copy LAVFilters files to MPC-HC output directory
   IF NOT EXIST %DESTFOLDER% MD %DESTFOLDER%
@@ -232,12 +242,33 @@ IF /I "%BUILDTYPE%" == "Build" (
   ) ELSE (
     COPY /Y /V %SRCFOLDER%\*.pdb %DESTFOLDER%
   )
+  IF DEFINED LAV_CACHE_KEY CALL :SubCacheStore
 ) ELSE IF /I "%BUILDTYPE%" == "Clean" (
   REM Remove LAVFilters files in MPC-HC output directory
   IF EXIST %DESTFOLDER% RD /Q /S %DESTFOLDER%
 )
 
 EXIT /B
+
+
+:SubCacheRestore
+SET "LAV_CACHE_HIT="
+FOR /F "tokens=1,2" %%A IN ('powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%FILE_DIR%lav_cache.ps1" -Mode Restore -Cache "%MPCHC_LAV_CACHE%" -Arch %ARCH% -Config %RELEASETYPE% -Toolchain %TOOLCHAIN% -Dest "%DESTFOLDER%"') DO (
+  SET "LAV_CACHE_KEY=%%B"
+  IF "%%A" == "hit" SET "LAV_CACHE_HIT=True"
+)
+IF DEFINED LAV_CACHE_HIT (
+  ECHO LAV Filters %ARCH% %RELEASETYPE%: copied from the cache, !LAV_CACHE_KEY!
+  SET "LAV_CACHE_KEY="
+) ELSE IF DEFINED LAV_CACHE_KEY (
+  ECHO LAV Filters %ARCH% %RELEASETYPE%: not in the cache, building !LAV_CACHE_KEY!
+)
+EXIT /B 0
+
+
+:SubCacheStore
+powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%FILE_DIR%lav_cache.ps1" -Mode Store -Cache "%MPCHC_LAV_CACHE%" -Arch %ARCH% -Config %RELEASETYPE% -Toolchain %TOOLCHAIN% -Dest "%DESTFOLDER%" -Src "%SRCFOLDER%" -FFmpegBuild "%SRCFOLDER%\thirdparty\ffmpeg" -Key %LAV_CACHE_KEY%
+EXIT /B 0
 
 
 :MissingVar
