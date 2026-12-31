@@ -94,10 +94,10 @@ private:
 
     CPlaylistItem* GetCur();
 
-    void AddItem(CString fn, bool insertAtCurrent = false);
+    POSITION AddItem(CString fn, bool insertAtCurrent = false);
     void AddItem(CString fn, std::list<CString>* subs);
     void AddItem(std::list<CString>& fns, std::list<CString>* subs = nullptr, CString label = _T(""), CString ydl_src = _T(""), CString ydl_ua = _T(""), CString cue = _T(""), std::list<CYoutubeDLInstance::YDLSubInfo>* ydl_subs = nullptr);
-    bool AddItemNoDuplicate(CString fn, bool insertAtCurrent = false);
+    bool AddItemNoDuplicate(CString fn, std::set<CString>& knownLower, bool insertAtCurrent = false);
     bool AddFromFilemask(CString mask, bool recurse_dirs, bool insertAtCurrent = false);
     bool AddItemsInFolder(CString folder, bool insertAtCurrent = false);
     void ParsePlayList(CString fn, std::list<CString>* subs, int redir_count = 0);

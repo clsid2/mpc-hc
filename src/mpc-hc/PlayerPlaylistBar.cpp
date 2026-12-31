@@ -257,10 +257,10 @@ void CPlayerPlaylistBar::LoadDuration(POSITION pos) {
     }
 }
 
-void CPlayerPlaylistBar::AddItem(CString fn, bool insertAtCurrent /*= false*/)
+POSITION CPlayerPlaylistBar::AddItem(CString fn, bool insertAtCurrent /*= false*/)
 {
     if (fn.IsEmpty()) {
-        return;
+        return nullptr;
     }
 
     CPlaylistItem pli;
@@ -274,6 +274,7 @@ void CPlayerPlaylistBar::AddItem(CString fn, bool insertAtCurrent /*= false*/)
         pos = m_pl.AddTail(pli);
     }
     LoadDuration(pos);
+    return pos;
 }
 
 void CPlayerPlaylistBar::AddItem(CString fn, std::list<CString>* subs)
@@ -395,21 +396,21 @@ void CPlayerPlaylistBar::ResolveLinkFiles(std::list<CString>& fns)
     }
 }
 
-bool CPlayerPlaylistBar::AddItemNoDuplicate(CString fn, bool insertAtCurrent /*= false*/)
+// knownLower holds the lower-cased file names of every playlist item. The caller keeps it across
+// a folder add, so checking each file is a lookup rather than a walk of the whole list.
+bool CPlayerPlaylistBar::AddItemNoDuplicate(CString fn, std::set<CString>& knownLower, bool insertAtCurrent /*= false*/)
 {
-    POSITION pos = m_pl.GetHeadPosition();
-    CString fnLower = CString(fn).MakeLower();
-    while (pos) {
-        const CPlaylistItem& pli = m_pl.GetNext(pos);
-        for (CString cur : pli.m_fns) {
-            if (cur.MakeLower() == fnLower) {
-                // duplicate
-                return false;
-            }
-        }
+    if (knownLower.count(CString(fn).MakeLower())) {
+        // duplicate
+        return false;
     }
 
-    AddItem(fn, insertAtCurrent);
+    if (POSITION pos = AddItem(fn, insertAtCurrent)) {
+        // AutoLoadFiles may have added audio files to the item
+        for (CString cur : m_pl.GetAt(pos).m_fns) {
+            knownLower.insert(cur.MakeLower());
+        }
+    }
     return true;
 }
 
@@ -421,9 +422,17 @@ bool CPlayerPlaylistBar::AddFromFilemask(CString mask, bool recurse_dirs, bool i
 
     std::set<CString, CStringUtils::LogicalLess> filelist;
     if (m_pMainFrame->WildcardFileSearch(mask, filelist, recurse_dirs)) {
+        std::set<CString> knownLower;
+        POSITION pos = m_pl.GetHeadPosition();
+        while (pos) {
+            for (CString cur : m_pl.GetNext(pos).m_fns) {
+                knownLower.insert(cur.MakeLower());
+            }
+        }
+
         auto it = filelist.begin();
         while (it != filelist.end()) {
-            if (AddItemNoDuplicate(*it, insertAtCurrent)) {
+            if (AddItemNoDuplicate(*it, knownLower, insertAtCurrent)) {
                 added = true;
             }
             it++;
