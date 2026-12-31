@@ -15260,36 +15260,6 @@ void CMainFrame::SetLoadState(MLS eState)
     UpdateControlState(UPDATE_CONTROLS_VISIBILITY);
 }
 
-MLS CMainFrame::GetLoadState() const
-{
-    return m_eMediaLoadState;
-}
-
-bool CMainFrame::IsStateLoaded()
-{
-    return m_eMediaLoadState == MLS::LOADED;
-}
-
-bool CMainFrame::IsStateLoadedOrLoading()
-{
-    return m_eMediaLoadState == MLS::LOADED || m_eMediaLoadState == MLS::LOADING;
-}
-
-inline bool CMainFrame::IsStateClosed()
-{
-    return m_eMediaLoadState == MLS::CLOSED;
-}
-
-bool CMainFrame::IsStateClosedOrLoaded()
-{
-    return m_eMediaLoadState == MLS::CLOSED || m_eMediaLoadState == MLS::LOADED;
-}
-
-inline bool CMainFrame::IsStateClosingAborting()
-{
-    return m_eMediaLoadState == MLS::CLOSING || m_eMediaLoadState == MLS::ABORTING;
-}
-
 void CMainFrame::SetPlayState(MPC_PLAYSTATE iState)
 {
     m_api.m_Lcd.SetPlayState((CMPC_Lcd::PlayState)iState);

@@ -1194,12 +1194,12 @@ public:
     int         m_nLockedZoomVideoWindow;
 
     void        SetLoadState(MLS eState);
-    MLS         GetLoadState() const;
-    bool        IsStateLoaded();
-    bool        IsStateLoadedOrLoading();
-    bool        IsStateClosed();
-    bool        IsStateClosedOrLoaded();
-    bool        IsStateClosingAborting();
+    MLS         GetLoadState() const { return m_eMediaLoadState; }
+    bool        IsStateLoaded() const { return m_eMediaLoadState == MLS::LOADED; }
+    bool        IsStateLoadedOrLoading() const { return m_eMediaLoadState == MLS::LOADED || m_eMediaLoadState == MLS::LOADING; }
+    bool        IsStateClosed() const { return m_eMediaLoadState == MLS::CLOSED; }
+    bool        IsStateClosedOrLoaded() const { return m_eMediaLoadState == MLS::CLOSED || m_eMediaLoadState == MLS::LOADED; }
+    bool        IsStateClosingAborting() const { return m_eMediaLoadState == MLS::CLOSING || m_eMediaLoadState == MLS::ABORTING; }
     void        SetPlayState(MPC_PLAYSTATE iState);
     bool        CreateFullScreenWindow(bool isD3D=true);
     void        SetupEVRColorControl();
