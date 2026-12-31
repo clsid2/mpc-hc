@@ -10,7 +10,6 @@
     <LavBin>$(LavSrc)bin_$(Platform)$(LavBinSuffix)\</LavBin>
     <LavArch Condition="'$(Platform)'=='x64'">64</LavArch>
     <LavArch Condition="'$(Platform)'=='Win32'">32</LavArch>
-    <MpcLib>$(MpcRoot)bin\lib\$(Configuration)_$(Platform)\</MpcLib>
     <FFmpegSrc>$(LavSrc)ffmpeg\</FFmpegSrc>
     <FFmpegCompiler Condition="'$(FFmpegCompiler)'==''">cl</FFmpegCompiler>
     <FFmpegGen>$(LavMsvcDir)ffmpeg\$(FFmpegCompiler)\generated\$(Platform)\</FFmpegGen>

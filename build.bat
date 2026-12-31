@@ -59,6 +59,7 @@ FOR %%G IN (%ARG%) DO (
   IF /I "%%G" == "7z"           SET "ZIP=True"           & SET /A VALID+=1
   IF /I "%%G" == "Lite"         SET "MPCHC_LITE=True"    & SET /A VALID+=1
   IF /I "%%G" == "LAVFilters"   SET "CLEAN=LAVFilters"   & SET /A VALID+=1
+  IF /I "%%G" == "NoLAV"        SET "NOLAV=True"         & SET /A VALID+=1
   IF /I "%%G" == "Silent"       SET "SILENT=True"        & SET /A VALID+=1
   IF /I "%%G" == "Nocolors"     SET "NOCOLORS=True"      & SET /A VALID+=1
   IF /I "%%G" == "Analyze"      SET "ANALYZE=True"       & SET /A VALID+=1
@@ -87,6 +88,7 @@ IF /I "%INSTALLER%" == "True"   IF "%NO_INST%" == "True" GOTO UnsupportedSwitch
 IF /I "%ZIP%" == "True"         IF "%NO_ZIP%" == "True"  GOTO UnsupportedSwitch
 IF /I "%MPCHC_LITE%" == "True"  IF "%NO_LITE%" == "True" GOTO UnsupportedSwitch
 IF /I "%CLEAN%" == "LAVFilters" IF "%NO_LAV%" == "True"  GOTO UnsupportedSwitch
+IF /I "%CLEAN%" == "LAVFilters" IF "%NOLAV%" == "True"   GOTO UnsupportedSwitch
 
 IF NOT EXIST "%MPCHC_VS_PATH%" CALL "%COMMON%" :SubVSPath
 IF NOT EXIST "!MPCHC_VS_PATH!" GOTO MissingVar
@@ -215,6 +217,11 @@ EXIT /B
 :SubMPCHC
 IF %ERRORLEVEL% NEQ 0 EXIT /B
 
+REM LAVFilters.sln is built first. The Lite configurations leave it out, and so does NoLAV, for
+REM running build_lavfilters.bat separately (at the same time, say).
+IF NOT DEFINED MPCHC_LITE IF NOT DEFINED NOLAV CALL :SubLAVFilters %1
+IF %ERRORLEVEL% NEQ 0 EXIT /B
+
 TITLE Compiling MPC-HC %COMPILER% - %BUILDCFG%^|%1...
 CALL "update_version.bat"
 
@@ -233,6 +240,23 @@ IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC *.dll %LAVFILTERSDIR%
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC *.ax %LAVFILTERSDIR%
 IF /I "%SIGN%" == "True" CALL :SubSign MPC-HC CrashReporterDialog.dll CrashReporter
 
+EXIT /B
+
+
+:SubLAVFilters
+IF %ERRORLEVEL% NEQ 0 EXIT /B
+
+TITLE Compiling LAV Filters %COMPILER% - %BUILDCFG%^|%1...
+MSBuild.exe LAVFilters.sln %MSBUILD_SWITCHES%^
+ /target:%BUILDTYPE% /property:Configuration=%BUILDCFG%;Platform=%1^
+ /flp1:LogFile="%LOG_DIR%\lavfilters_errors_%BUILDCFG%_%1.log";errorsonly;Verbosity=diagnostic^
+ /flp2:LogFile="%LOG_DIR%\lavfilters_warnings_%BUILDCFG%_%1.log";warningsonly;Verbosity=diagnostic
+IF %ERRORLEVEL% NEQ 0 (
+  CALL "%COMMON%" :SubMsg "ERROR" "LAVFilters.sln %BUILDCFG% %1 - Compilation failed!"
+  EXIT /B
+) ELSE (
+  CALL "%COMMON%" :SubMsg "INFO" "LAVFilters.sln %BUILDCFG% %1 compiled successfully"
+)
 EXIT /B
 
 
@@ -471,10 +495,13 @@ EXIT /B
 TITLE %~nx0 Help
 ECHO.
 ECHO Usage:
-ECHO %~nx0 [Clean^|Build^|Rebuild] [x86^|x64^|Both] [Main^|Resources^|MPCHC^|IconLib^|Translations^|Filters^|API^|All] [Debug^|Release] [Lite] [Packages^|Installer^|7z] [LAVFilters] [Analyze]
+ECHO %~nx0 [Clean^|Build^|Rebuild] [x86^|x64^|Both] [Main^|Resources^|MPCHC^|IconLib^|Translations^|Filters^|API^|All] [Debug^|Release] [Lite] [Packages^|Installer^|7z] [LAVFilters^|NoLAV] [Analyze]
 ECHO.
 ECHO Notes: You can also prefix the commands with "-", "--" or "/".
-ECHO        Debug only applies to mpc-hc.sln.
+ECHO        Debug only applies to mpc-hc.sln and LAVFilters.sln.
+ECHO        NoLAV skips LAVFilters.sln, so that src\thirdparty\LAVFilters\build_lavfilters.bat
+ECHO        can build LAV Filters separately. build_parallel.bat takes the same switches and
+ECHO        builds LAV Filters at the same time as the rest, which is quicker.
 ECHO        The arguments are not case sensitive and can be ommitted.
 ECHO. & ECHO.
 ECHO Executing %~nx0 without any arguments will use the default ones:

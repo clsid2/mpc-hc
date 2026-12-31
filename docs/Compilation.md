@@ -75,20 +75,31 @@ If you don't have Git installed the build still works, but the revision number w
 
 ## Part E: Compiling
 
-1. Open the solution file **C:\mpc-hc\mpc-hc.sln**.
+1. Open the solution file **C:\mpc-hc\LAVFilters.sln**.
    Change the solution's configuration to **Release** (in the toolbar).
-2. Press **F7** to build the solution. This also builds LAV Filters.
-3. You now have **mpc-hc.exe** under **C:\mpc-hc\bin\mpc-hc_x86** (or **mpc-hc64.exe** under **mpc-hc_x64**).
-4. Open the solution file **C:\mpc-hc\mpciconlib.sln**
-5. Press **F7** to build the solution.
-6. You now have **mpciconlib.dll** under **C:\mpc-hc\bin\mpc-hc_x86**
+2. Press **F7** to build the solution. You now have LAV Filters under
+   **C:\mpc-hc\bin\mpc-hc_x86\LAVFilters** (or **mpc-hc_x64\LAVFilters64**).
+3. Open the solution file **C:\mpc-hc\mpc-hc.sln**, change its configuration to **Release** and
+   press **F7**. It does not build LAV Filters.
+4. You now have **mpc-hc.exe** under **C:\mpc-hc\bin\mpc-hc_x86** (or **mpc-hc64.exe** under **mpc-hc_x64**).
+5. Open the solution file **C:\mpc-hc\mpciconlib.sln**
+6. Press **F7** to build the solution.
+7. You now have **mpciconlib.dll** under **C:\mpc-hc\bin\mpc-hc_x86**
+
+LAV Filters only has to be built again when its source or its build changes, so during
+development building **mpc-hc.sln** alone is enough after the first time.
 
 Alternatively, **build.bat** can build everything for you (run `build.bat help` for more info).
+It builds LAVFilters.sln and then mpc-hc.sln. LAV Filters builds its own copy of zlib, so the two
+share nothing, and a cold build is quicker with both at once. **build_parallel.bat** does that: it
+takes the same switches as build.bat, builds LAV Filters in the background (its output goes to
+`bin\logs\lavfilters_<config>_<platform>.log`), and makes any packages once both have finished.
+Switches that leave LAV Filters out, such as **Lite** or **Filters**, are passed to build.bat as
+they are.
 
-To build the player without LAV Filters, for quick builds during development, build only the
-**mpc-hc** project (right-click it in Solution Explorer) instead of the whole solution. The
-"Release Lite"/"Debug Lite" configurations do the same when using build.bat. The resulting
-binary will be missing the internal filter functionality, so don't use it for actual releases.
+The "Release Lite"/"Debug Lite" configurations build the player without LAV Filters when using
+build.bat. The resulting binary will be missing the internal filter functionality, so don't use
+it for actual releases.
 
 ## Part F: Translations (optional)
 
@@ -152,5 +163,5 @@ update; the msvc README explains that.
 9. Optionally, `SET "MPCHC_LAV_CACHE=C:\lav-cache"` keeps the LAV Filters outputs of each build in that
    folder, so a later build of the same LAV Filters sources and tools, in this or another checkout,
    copies them instead of building them. The key covers the LAV Filters commit and its submodules,
-   uncommitted changes in them, mpc-hc's build scripts for them, and the gcc, ld, nasm, MSVC and SDK
+   uncommitted changes in them, mpc-hc's build scripts for them, the zlib sources, and the gcc, ld, nasm, MSVC and SDK
    versions. Each entry is about 160 MB; delete the folder whenever you like.

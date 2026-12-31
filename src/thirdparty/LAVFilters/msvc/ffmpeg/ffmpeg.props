@@ -23,7 +23,7 @@
     <Link>
       <ModuleDefinitionFile>$(FFmpegGen)lib$(ProjectName)\$(FFmpegDllName).def</ModuleDefinitionFile>
       <ImportLibrary>$(LavBin)lib\$(ProjectName)-lav.lib</ImportLibrary>
-      <AdditionalLibraryDirectories>$(LavBin)lib;$(MpcLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(LavBin)lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>$(FFmpegLinkDeps)%(AdditionalDependencies)</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>libcmt;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
     </Link>
