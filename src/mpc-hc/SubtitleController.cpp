@@ -1772,9 +1772,9 @@ void CSubtitleController::UpdateSubtitleColorInfo()
     if (pBF) {
         CComPtr<IPin> pPin = GetFirstPin(pBF, PINDIR_OUTPUT);
         if (pPin) {
-            AM_MEDIA_TYPE mt;
+            CMediaType mt;
             if (SUCCEEDED(pPin->ConnectionMediaType(&mt))) {
-                m_graph.m_pCAP->SetVideoMediaType(CMediaType(mt));
+                m_graph.m_pCAP->SetVideoMediaType(mt);
             }
         }
     }
