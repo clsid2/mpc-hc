@@ -246,7 +246,8 @@ extern CStringW ShortenURL(const CStringW url, int targetLength = 100, bool retu
 //   - every '&' is escaped to "&&", so the text cannot silently claim a
 //     mnemonic (or lose a character to one);
 //   - tabs, which would otherwise split the label into a right-aligned
-//     accelerator column, and every other control character are replaced by a
+//     accelerator column, every other control character, the C1 controls and
+//     the bidi overrides and isolates that would reorder it, are replaced by a
 //     space, and leading and trailing whitespace is dropped;
 //   - the result is at most maxChars characters, truncated with a trailing
 //     ellipsis and never in the middle of a surrogate pair;
